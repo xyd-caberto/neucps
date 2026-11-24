@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Center for Philippine Studies | New Era University</title>
+  <meta name="description" content="The Center for Philippine Studies of New Era University: research, publications, and programs on Philippine history, culture, and heritage.">
+  <link rel="icon" href="assets/logo.jpg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- ============ SECTION 1: HEADER ============ -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="New Era University, Center for Philippine Studies – Home">
+        <img src="assets/logo.jpg" alt="" class="brand-logo" width="60" height="80">
+        <span class="brand-text">
+          <span class="brand-eyebrow">New Era University</span>
+          <span class="brand-title">Center for Philippine Studies</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle navigation menu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+        <ul>
+          <li><a href="index.html" class="active" aria-current="page">Home</a></li>
+          <li><a href="#bulletin">Bulletin</a></li>
+          <li><a href="#publications">Publications</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ SECTION 2: IMAGE CAROUSEL ============ -->
+    <section class="carousel" id="home" aria-roledescription="carousel" aria-label="Featured highlights">
+      <div class="carousel-track" id="carouselTrack">
+
+        <!-- Slide 1: uses the uploaded Philippine heritage banner -->
+        <article class="slide slide--banner is-active" role="group" aria-roledescription="slide" aria-label="1 of 3">
+          <img src="assets/banner.png" alt="Illustration of Filipino heritage: a couple in traditional attire, rice terraces, a whale shark, a sailboat, the Rizal Monument, Mayon Volcano, a bahay kubo and a jeepney under the Philippine flag." class="slide-img slide-img--banner">
+        </article>
+
+        <!-- Slide 2: placeholder – replace assets/hero-2.jpg with an uploaded photo -->
+        <article class="slide" role="group" aria-roledescription="slide" aria-label="2 of 3">
+          <img src="assets/hero-2.jpg" alt="Placeholder: Center for Philippine Studies research and programs" class="slide-img" data-placeholder="Slide 2 placeholder · add assets/hero-2.jpg">
+        </article>
+
+        <!-- Slide 3: placeholder – replace assets/hero-3.jpg with an uploaded photo -->
+        <article class="slide" role="group" aria-roledescription="slide" aria-label="3 of 3">
+          <img src="assets/hero-3.jpg" alt="Placeholder: Center for Philippine Studies community and heritage activities" class="slide-img" data-placeholder="Slide 3 placeholder · add assets/hero-3.jpg">
+        </article>
+      </div>
+
+      <!-- Shared hero text: one overlay, so it sits identically on every slide -->
+      <div class="hero-overlay">
+        <div class="hero-content">
+          <img class="hero-logo" src="assets/neu-logo.png" alt="New Era University" data-fallback-text="New Era University" data-fallback-class="hero-eyebrow">
+          <h1 class="hero-title">Center for Philippine Studies</h1>
+          <p class="hero-tagline">Preserving, studying, and celebrating Philippine history, culture, and heritage.</p>
+          <a class="btn-hero" href="bulletin.html">Read the Bulletin</a>
+        </div>
+      </div>
+
+      <button class="carousel-arrow carousel-arrow--prev" id="carouselPrev" aria-label="Previous slide">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="carousel-arrow carousel-arrow--next" id="carouselNext" aria-label="Next slide">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <div class="carousel-dots" id="carouselDots" role="tablist" aria-label="Choose slide"></div>
+      <div class="carousel-fade" aria-hidden="true"></div>
+    </section>
+
+    <!-- ============ SECTION 3: BULLETIN ============ -->
+    <section class="section section--bulletin" id="bulletin" aria-labelledby="bulletinTitle">
+      <div class="container">
+        <header class="section-head">
+          <div>
+            <p class="eyebrow eyebrow--blue">Latest Updates</p>
+            <h2 id="bulletinTitle">Bulletin</h2>
+          </div>
+          <a class="link-arrow" href="bulletin.html">View All Bulletins <span aria-hidden="true">→</span></a>
+        </header>
+
+        <!-- Sample content: replace titles, dates, descriptions and images with official announcements -->
+        <div class="card-grid">
+          <article class="card">
+            <div class="card-media"><img src="assets/news-1.jpg" alt="" loading="lazy" data-placeholder="News image 1 · assets/news-1.jpg"></div>
+            <div class="card-body">
+              <time class="card-date" datetime="2026-11-18">November 18, 2026</time>
+              <h3>Center Announces New Research Fellowship in Philippine Studies</h3>
+              <p>Faculty and graduate students are invited to submit proposals on Philippine history, language, and cultural heritage.</p>
+              <a class="card-link" href="#bulletin">Read More <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-media"><img src="assets/news-2.jpg" alt="" loading="lazy" data-placeholder="News image 2 · assets/news-2.jpg"></div>
+            <div class="card-body">
+              <time class="card-date" datetime="2026-11-10">November 10, 2026</time>
+              <h3>Call for Papers: Journal of Philippine Heritage</h3>
+              <p>The Center welcomes original scholarly articles and book reviews for its upcoming issue.</p>
+              <a class="card-link" href="#bulletin">Read More <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-media"><img src="assets/news-3.jpg" alt="" loading="lazy" data-placeholder="News image 3 · assets/news-3.jpg"></div>
+            <div class="card-body">
+              <time class="card-date" datetime="2026-10-29">October 29, 2026</time>
+              <h3>Partnership with Local Historical Societies Formalized</h3>
+              <p>A new memorandum of cooperation will support archival work and community-based heritage programs.</p>
+              <a class="card-link" href="#bulletin">Read More <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+        </div>
+
+        <div class="section-cta">
+          <a class="btn-bulletin" href="bulletin.html">
+            <span>View All Bulletins</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 4: UPCOMING EVENTS ============ -->
+    <section class="section section--events" id="events" aria-labelledby="eventsTitle">
+      <div class="container">
+        <header class="section-head">
+          <div>
+            <p class="eyebrow eyebrow--blue">Mark Your Calendar</p>
+            <h2 id="eventsTitle">Upcoming Events</h2>
+          </div>
+        </header>
+
+        <!-- Sample content: replace with official event details -->
+        <div class="card-grid">
+          <article class="card event-card">
+            <div class="card-media">
+              <img src="assets/event-1.jpg" alt="" loading="lazy" data-placeholder="Event image 1 · assets/event-1.jpg">
+              <div class="date-badge" aria-hidden="true"><span class="date-badge-month">Dec</span><span class="date-badge-day">04</span></div>
+            </div>
+            <div class="card-body">
+              <h3>Lecture Series: Voices of the Philippine Revolution</h3>
+              <ul class="meta">
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><time datetime="2026-12-04T14:00">December 4, 2026 · 2:00 PM</time></span></li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>New Era University, Quezon City</span></li>
+              </ul>
+              <p>An open lecture on primary sources and personal accounts from the revolutionary period.</p>
+            </div>
+          </article>
+
+          <article class="card event-card">
+            <div class="card-media">
+              <img src="assets/event-2.jpg" alt="" loading="lazy" data-placeholder="Event image 2 · assets/event-2.jpg">
+              <div class="date-badge" aria-hidden="true"><span class="date-badge-month">Dec</span><span class="date-badge-day">12</span></div>
+            </div>
+            <div class="card-body">
+              <h3>Heritage Forum: Traditional Crafts and Textiles</h3>
+              <ul class="meta">
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><time datetime="2026-12-12T09:00">December 12, 2026 · 9:00 AM</time></span></li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>University Auditorium</span></li>
+              </ul>
+              <p>Scholars and cultural practitioners discuss the preservation of indigenous weaving traditions.</p>
+            </div>
+          </article>
+
+          <article class="card event-card">
+            <div class="card-media">
+              <img src="assets/event-3.jpg" alt="" loading="lazy" data-placeholder="Event image 3 · assets/event-3.jpg">
+              <div class="date-badge" aria-hidden="true"><span class="date-badge-month">Jan</span><span class="date-badge-day">16</span></div>
+            </div>
+            <div class="card-body">
+              <h3>Book Launch: Essays on Philippine Language and Identity</h3>
+              <ul class="meta">
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><time datetime="2027-01-16T15:00">January 16, 2027 · 3:00 PM</time></span></li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Center for Philippine Studies</span></li>
+              </ul>
+              <p>Join the Center in launching its newest publication, with remarks from the contributing authors.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ SECTION 5: FOOTER ============ -->
+  <footer class="site-footer" id="publications">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo.jpg" alt="Center for Philippine Studies logo" class="footer-logo" width="60" height="80" loading="lazy">
+        <div>
+          <p class="footer-name">Center for Philippine Studies</p>
+          <p class="footer-sub">New Era University</p>
+        </div>
+      </div>
+
+      <address class="footer-contact">
+        <h2>Contact</h2>
+        <!-- Replace with the Center's official contact details -->
+        <p>No. 9 Central Avenue, New Era, Quezon City, Philippines</p>
+        <p><a href="mailto:cps@neu.edu.ph">cps@neu.edu.ph</a></p>
+        <p><a href="tel:+630000000000">+63 (00) 000-0000</a></p>
+      </address>
+
+      <!-- Social media: add official links here when provided.
+      <div class="footer-social">
+        <a href="#" aria-label="Facebook">…</a>
+      </div> -->
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <p>&copy; <span id="year">2026</span> Center for Philippine Studies, New Era University. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
