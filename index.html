@@ -30,10 +30,37 @@
       </button>
 
       <nav class="primary-nav" id="primaryNav" aria-label="Primary">
-        <ul>
-          <li><a href="index.html" class="active" aria-current="page">Home</a></li>
-          <li><a href="#bulletin">Bulletin</a></li>
-          <li><a href="#publications">Publications</a></li>
+        <ul class="nav-list">
+          <li class="nav-item"><a href="index.html" class="nav-link active" aria-current="page">Home</a></li>
+          <li class="nav-item has-dropdown">
+            <button class="nav-link nav-trigger" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menu-about">About <svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="dropdown" id="menu-about">
+              <li><a class="dropdown-link" href="about.html#mission">Mission and Vision</a></li>
+              <li><a class="dropdown-link" href="about.html#board">Current Board of Advisors</a></li>
+              <li><a class="dropdown-link" href="about.html#timeline">Timeline</a></li>
+            </ul>
+          </li>
+          <li class="nav-item has-dropdown">
+            <button class="nav-link nav-trigger" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menu-bulletin">Bulletin <svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="dropdown" id="menu-bulletin">
+              <li><a class="dropdown-link" href="bulletin.html#news">News</a></li>
+              <li><a class="dropdown-link" href="bulletin.html#announcements">Announcements</a></li>
+            </ul>
+          </li>
+          <li class="nav-item has-dropdown">
+            <button class="nav-link nav-trigger" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menu-publications">Publications <svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="dropdown" id="menu-publications">
+              <li><a class="dropdown-link" href="publications.html#journal">Journal</a></li>
+              <li><a class="dropdown-link" href="publications.html#books">Books</a></li>
+            </ul>
+          </li>
+          <li class="nav-item has-dropdown">
+            <button class="nav-link nav-trigger" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menu-programs">Programs <svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="dropdown" id="menu-programs">
+              <li><a class="dropdown-link" href="programs.html#hamm">HAMM</a></li>
+              <li><a class="dropdown-link" href="programs.html#kkp">KKP</a></li>
+            </ul>
+          </li>
         </ul>
       </nav>
     </div>
@@ -215,37 +242,10 @@
       </div>
     </div>
 
-    <!-- ============ ABOUT US ============ -->
-    <section class="section section--about" id="about" aria-labelledby="aboutTitle">
-      <div class="container about-layout">
-        <div class="about-copy">
-          <p class="eyebrow eyebrow--blue">About Us</p>
-          <h2 id="aboutTitle">Center for Philippine Studies</h2>
-          <!-- Sample text: replace with the Center's official description -->
-          <p>The Center for Philippine Studies at New Era University promotes the study, preservation, and appreciation of Philippine history, language, culture, and heritage.</p>
-          <p>Through research, publications, and public programs, the Center connects scholars, students, and communities with the Filipino story.</p>
-        </div>
-        <ul class="pillars">
-          <li class="pillar">
-            <span class="pillar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v14H6.5A2.5 2.5 0 004 19.5zM4 19.5A2.5 2.5 0 006.5 22H20v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <div><h3>Research</h3><p>Scholarly inquiry into the Filipino experience.</p></div>
-          </li>
-          <li class="pillar">
-            <span class="pillar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <div><h3>Preservation</h3><p>Safeguarding heritage for future generations.</p></div>
-          </li>
-          <li class="pillar">
-            <span class="pillar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <div><h3>Education</h3><p>Programs that bring Philippine studies to the community.</p></div>
-          </li>
-        </ul>
-      </div>
-    </section>
-
   </main>
 
   <!-- ============ SECTION 5: FOOTER ============ -->
-  <footer class="site-footer" id="publications">
+  <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-brand">
         <img src="assets/logo.jpg" alt="Center for Philippine Studies logo" class="footer-logo" width="60" height="80" loading="lazy">
