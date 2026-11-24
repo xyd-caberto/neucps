@@ -82,29 +82,50 @@
       <div class="carousel-fade" aria-hidden="true"></div>
     </section>
 
-    <!-- ============ SECTION 3: BULLETIN ============ -->
-    <section class="section section--bulletin" id="bulletin" aria-labelledby="bulletinTitle">
+    <!-- ============ SEARCH ============ -->
+    <section class="search-band" aria-label="Search">
       <div class="container">
-        <header class="section-head">
-          <div>
-            <p class="eyebrow eyebrow--blue">Latest Updates</p>
-            <h2 id="bulletinTitle">Bulletin</h2>
-          </div>
-          <a class="link-arrow" href="bulletin.html">View All Bulletins <span aria-hidden="true">→</span></a>
-        </header>
+        <form class="search-form" id="searchForm" role="search" novalidate>
+          <label class="visually-hidden" for="siteSearch">Search bulletins and events</label>
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <input id="siteSearch" class="search-input" type="search" name="q" placeholder="Search bulletins and events…" autocomplete="off" enterkeyhint="search">
+          <button type="button" class="search-clear" id="searchClear" aria-label="Clear search" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </button>
+          <button type="submit" class="search-submit">
+            <span class="search-submit-text">Search</span>
+            <svg class="search-submit-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </button>
+        </form>
+        <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
+      </div>
+    </section>
 
-        <!-- Sample content: replace titles, dates, descriptions and images with official announcements -->
-        <div class="card-grid">
-          <article class="card">
-            <div class="card-media"><img src="assets/news-1.jpg" alt="" loading="lazy" data-placeholder="News image 1 · assets/news-1.jpg"></div>
-            <div class="card-body">
-              <time class="card-date" datetime="2026-11-18">November 18, 2026</time>
-              <h3>Center Announces New Research Fellowship in Philippine Studies</h3>
-              <p>Faculty and graduate students are invited to submit proposals on Philippine history, language, and cultural heritage.</p>
-              <a class="card-link" href="#bulletin">Read More <span aria-hidden="true">→</span></a>
+    <!-- ============ BULLETIN (wide) + UPCOMING EVENTS (narrow) ============ -->
+    <div class="section section--content">
+      <div class="container content-layout">
+
+        <!-- Bulletin -->
+        <section class="bulletin" id="bulletin" aria-labelledby="bulletinTitle">
+          <header class="section-head">
+            <div>
+              <p class="eyebrow eyebrow--blue">Latest Updates</p>
+              <h2 id="bulletinTitle">Bulletin</h2>
             </div>
-          </article>
+            <a class="link-arrow" href="bulletin.html">View All Bulletins <span aria-hidden="true">→</span></a>
+          </header>
 
+          <!-- Sample content: replace titles, dates, descriptions and images with official announcements -->
+          <div class="bulletin-grid">
+            <article class="card card--featured">
+              <div class="card-media"><img src="assets/news-1.jpg" alt="" loading="lazy" data-placeholder="News image 1 · assets/news-1.jpg"></div>
+              <div class="card-body">
+                <time class="card-date" datetime="2026-11-18">November 18, 2026</time>
+                <h3>Center Announces New Research Fellowship in Philippine Studies</h3>
+                <p>Faculty and graduate students are invited to submit proposals on Philippine history, language, and cultural heritage.</p>
+                <a class="card-link" href="#bulletin">Read More <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
           <article class="card">
             <div class="card-media"><img src="assets/news-2.jpg" alt="" loading="lazy" data-placeholder="News image 2 · assets/news-2.jpg"></div>
             <div class="card-body">
@@ -114,7 +135,6 @@
               <a class="card-link" href="#bulletin">Read More <span aria-hidden="true">→</span></a>
             </div>
           </article>
-
           <article class="card">
             <div class="card-media"><img src="assets/news-3.jpg" alt="" loading="lazy" data-placeholder="News image 3 · assets/news-3.jpg"></div>
             <div class="card-body">
@@ -124,29 +144,28 @@
               <a class="card-link" href="#bulletin">Read More <span aria-hidden="true">→</span></a>
             </div>
           </article>
-        </div>
-
-        <div class="section-cta">
-          <a class="btn-bulletin" href="bulletin.html">
-            <span>View All Bulletins</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ SECTION 4: UPCOMING EVENTS ============ -->
-    <section class="section section--events" id="events" aria-labelledby="eventsTitle">
-      <div class="container">
-        <header class="section-head">
-          <div>
-            <p class="eyebrow eyebrow--blue">Mark Your Calendar</p>
-            <h2 id="eventsTitle">Upcoming Events</h2>
           </div>
-        </header>
+          <p class="empty-note" id="bulletinEmpty" hidden>No bulletins match your search.</p>
 
-        <!-- Sample content: replace with official event details -->
-        <div class="card-grid">
+          <div class="section-cta">
+            <a class="btn-bulletin" href="bulletin.html">
+              <span>View All Bulletins</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+        </section>
+
+        <!-- Upcoming Events -->
+        <section class="events-panel" id="events" aria-labelledby="eventsTitle">
+          <header class="section-head">
+            <div>
+              <p class="eyebrow eyebrow--blue">Mark Your Calendar</p>
+              <h2 id="eventsTitle">Upcoming Events</h2>
+            </div>
+          </header>
+
+          <!-- Sample content: replace with official event details -->
+          <div class="events-list">
           <article class="card event-card">
             <div class="card-media">
               <img src="assets/event-1.jpg" alt="" loading="lazy" data-placeholder="Event image 1 · assets/event-1.jpg">
@@ -161,7 +180,6 @@
               <p>An open lecture on primary sources and personal accounts from the revolutionary period.</p>
             </div>
           </article>
-
           <article class="card event-card">
             <div class="card-media">
               <img src="assets/event-2.jpg" alt="" loading="lazy" data-placeholder="Event image 2 · assets/event-2.jpg">
@@ -176,7 +194,6 @@
               <p>Scholars and cultural practitioners discuss the preservation of indigenous weaving traditions.</p>
             </div>
           </article>
-
           <article class="card event-card">
             <div class="card-media">
               <img src="assets/event-3.jpg" alt="" loading="lazy" data-placeholder="Event image 3 · assets/event-3.jpg">
@@ -191,7 +208,37 @@
               <p>Join the Center in launching its newest publication, with remarks from the contributing authors.</p>
             </div>
           </article>
+          </div>
+          <p class="empty-note" id="eventsEmpty" hidden>No events match your search.</p>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ============ ABOUT US ============ -->
+    <section class="section section--about" id="about" aria-labelledby="aboutTitle">
+      <div class="container about-layout">
+        <div class="about-copy">
+          <p class="eyebrow eyebrow--blue">About Us</p>
+          <h2 id="aboutTitle">Center for Philippine Studies</h2>
+          <!-- Sample text: replace with the Center's official description -->
+          <p>The Center for Philippine Studies at New Era University promotes the study, preservation, and appreciation of Philippine history, language, culture, and heritage.</p>
+          <p>Through research, publications, and public programs, the Center connects scholars, students, and communities with the Filipino story.</p>
         </div>
+        <ul class="pillars">
+          <li class="pillar">
+            <span class="pillar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v14H6.5A2.5 2.5 0 004 19.5zM4 19.5A2.5 2.5 0 006.5 22H20v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div><h3>Research</h3><p>Scholarly inquiry into the Filipino experience.</p></div>
+          </li>
+          <li class="pillar">
+            <span class="pillar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div><h3>Preservation</h3><p>Safeguarding heritage for future generations.</p></div>
+          </li>
+          <li class="pillar">
+            <span class="pillar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div><h3>Education</h3><p>Programs that bring Philippine studies to the community.</p></div>
+          </li>
+        </ul>
       </div>
     </section>
 
