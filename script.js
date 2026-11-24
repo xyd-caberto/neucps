@@ -16,12 +16,59 @@
   };
 
   navToggle.addEventListener('click', () => setNav(!nav.classList.contains('is-open')));
-  nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setNav(false)));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setNav(false); });
+  nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { setNav(false); closeAll(); }));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setNav(false); closeAll(); } });
   document.addEventListener('click', (e) => {
     if (!header.contains(e.target)) setNav(false);
+    if (!e.target.closest('.has-dropdown')) closeAll();
   });
-  window.matchMedia('(min-width: 769px)').addEventListener('change', () => setNav(false));
+  window.matchMedia('(min-width: 961px)').addEventListener('change', () => { setNav(false); closeAll(); });
+
+  /* ---------- Header: dropdown menus ----------
+     Desktop: open on hover or click (a click on a hover-opened menu "pins" it open).
+     Mobile: tap to expand/collapse as an accordion. */
+  const dropdownItems = Array.from(nav.querySelectorAll('.has-dropdown'));
+  const hoverMQ = window.matchMedia('(min-width: 961px) and (hover: hover)');
+  const closeTimers = new WeakMap();
+  let usingKeyboard = false;
+
+  function openItem(item, pinned = false) {
+    clearTimeout(closeTimers.get(item));
+    dropdownItems.forEach((other) => { if (other !== item) closeItem(other); });
+    item.classList.add('is-open');
+    item.querySelector('.nav-trigger').setAttribute('aria-expanded', 'true');
+    if (pinned) item.dataset.pinned = 'true';
+  }
+  function closeItem(item) {
+    clearTimeout(closeTimers.get(item));
+    item.classList.remove('is-open');
+    delete item.dataset.pinned;
+    item.querySelector('.nav-trigger').setAttribute('aria-expanded', 'false');
+  }
+  function closeAll() { dropdownItems.forEach(closeItem); }
+
+  document.addEventListener('keydown', () => { usingKeyboard = true; }, true);
+  document.addEventListener('pointerdown', () => { usingKeyboard = false; }, true);
+
+  dropdownItems.forEach((item) => {
+    const btn = item.querySelector('.nav-trigger');
+
+    btn.addEventListener('click', () => {
+      if (!item.classList.contains('is-open')) openItem(item, true);
+      else if (hoverMQ.matches && item.dataset.pinned !== 'true') item.dataset.pinned = 'true';
+      else closeItem(item);
+    });
+    item.addEventListener('mouseenter', () => { if (hoverMQ.matches) openItem(item, item.dataset.pinned === 'true'); });
+    item.addEventListener('mouseleave', () => {
+      if (hoverMQ.matches && item.dataset.pinned !== 'true') closeTimers.set(item, setTimeout(() => closeItem(item), 150));
+    });
+    item.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && item.classList.contains('is-open')) { closeItem(item); btn.focus(); e.stopPropagation(); }
+      if (e.key === 'ArrowDown' && e.target === btn) { e.preventDefault(); openItem(item, true); setTimeout(() => item.querySelector('.dropdown-link').focus(), 30); }
+    });
+    // Keyboard users tabbing out of the menu close it
+    item.addEventListener('focusout', (e) => { if (usingKeyboard && !item.contains(e.relatedTarget)) closeItem(item); });
+  });
 
   const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
   window.addEventListener('scroll', onScroll, { passive: true });
