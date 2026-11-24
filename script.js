@@ -137,6 +137,64 @@
   start();
   }
 
+  /* ---------- Search: live-filters the Bulletin and Event cards ---------- */
+  const searchForm = document.getElementById('searchForm');
+  if (searchForm) {
+    const input = document.getElementById('siteSearch');
+    const clearBtn = document.getElementById('searchClear');
+    const status = document.getElementById('searchStatus');
+    const groups = [
+      { list: document.querySelector('.bulletin-grid'), empty: document.getElementById('bulletinEmpty') },
+      { list: document.querySelector('.events-list'), empty: document.getElementById('eventsEmpty') },
+    ].filter((g) => g.list);
+
+    // Case- and accent-insensitive text of each card (image placeholders excluded)
+    const normalize = (str) => str.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const cards = groups.flatMap((g) =>
+      Array.from(g.list.querySelectorAll('.card')).map((el) => ({
+        el, group: g, text: normalize(el.querySelector('.card-body').textContent),
+      }))
+    );
+
+    function runSearch() {
+      const raw = input.value.trim();
+      const terms = normalize(raw).split(/\s+/).filter(Boolean);
+      let total = 0;
+
+      cards.forEach((c) => {
+        const match = terms.every((t) => c.text.includes(t));
+        c.el.hidden = !match;
+        if (match) total += 1;
+      });
+      groups.forEach((g) => {
+        const visible = Array.from(g.list.children).some((el) => !el.hidden);
+        if (g.empty) g.empty.hidden = visible || !terms.length;
+      });
+
+      clearBtn.hidden = !input.value;
+      if (!terms.length) status.textContent = '';
+      else if (total) status.textContent = `${total} result${total === 1 ? '' : 's'} for “${raw}”`;
+      else status.textContent = `No results for “${raw}”. Try a different keyword.`;
+      return total;
+    }
+
+    input.addEventListener('input', runSearch);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && input.value) { input.value = ''; runSearch(); }
+    });
+    clearBtn.addEventListener('click', () => { input.value = ''; runSearch(); input.focus(); });
+
+    searchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!runSearch()) return;
+      const first = cards.find((c) => !c.el.hidden);
+      if (first && input.value.trim()) {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        first.el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      }
+    });
+  }
+
   /* ---------- Footer year ---------- */
   const year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
