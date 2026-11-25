@@ -6,6 +6,8 @@
   const dashboardPanel = $('dashboardPanel');
   const loginForm = $('loginForm');
   const submitButton = loginForm.querySelector('button[type="submit"]');
+  const signOut = async () => { try { const { error } = await db.auth.signOut(); if (error) throw error; showLogin(); $('loginPassword').value = ''; } catch (error) { $('loginMessage').textContent = error.message || 'Could not sign out.'; } };
+  $('adminHeaderSignOut')?.addEventListener('click', signOut);
 
   const showLogin = () => {
     loginPanel.hidden = false;
@@ -70,11 +72,11 @@
     $('loginMessage').textContent = '';
 
     try {
-      const { error } = await db.auth.signInWithPassword({
+      const authResult = await Promise.race([db.auth.signInWithPassword({
         email: $('loginEmail').value.trim(),
         password: $('loginPassword').value
-      });
-      if (error) throw error;
+      }), new Promise((_, reject) => setTimeout(() => reject(new Error('Sign-in is taking too long. Check your connection and try again.')), 15000))]);
+      if (authResult.error) throw authResult.error;
       await checkAccess();
     } catch (error) {
       console.error('Administrator sign-in failed:', error);
@@ -86,17 +88,7 @@
     }
   });
 
-  $('signOutBtn').addEventListener('click', async () => {
-    try {
-      const { error } = await db.auth.signOut();
-      if (error) throw error;
-      showLogin();
-      $('loginPassword').value = '';
-    } catch (error) {
-      console.error('Sign out failed:', error);
-      window.alert(error.message || 'Could not sign out.');
-    }
-  });
+  $('signOutBtn')?.addEventListener('click', signOut);
 
   if (!db) {
     $('loginMessage').textContent = 'Unable to connect to Supabase. Check your connection and refresh the page.';
