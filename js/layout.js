@@ -135,7 +135,7 @@
         if (footerBottom) {
           const adminLink = document.createElement('a');
           adminLink.className = 'admin-entry';
-          adminLink.href = url('/admin.html');
+          adminLink.href = url('/admin/');
           adminLink.setAttribute('aria-label', 'Administrator login');
           adminLink.title = 'Administrator login';
           adminLink.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4.5 6v5.2c0 4.5 3.1 8.2 7.5 9.8 4.4-1.6 7.5-5.3 7.5-9.8V6L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 11.5v-1a2.5 2.5 0 0 1 5 0v1m-5.5 0h6v4h-6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Admin</span>';
