@@ -556,3 +556,130 @@
 #heroManager>.admin-button{margin-top:12px}
 .admin-body button:disabled{opacity:.58;cursor:wait}
 @media(max-width:720px){.content-object{grid-template-columns:1fr;padding:14px}.content-editor-actions{align-items:flex-start;flex-direction:column}.content-editor-actions>div{width:100%}.content-editor-actions .admin-button{flex:1}.content-manager-panel .hero-admin-slides{grid-template-columns:1fr}.content-array-head{align-items:flex-start}.content-editor-help{flex-direction:column;gap:4px}}
+
+/* Dashboard-only polish: preserve the existing NEU CPS visual language. */
+.admin-body #dashboardPanel{
+  max-width:1120px;
+  margin:0 auto;
+}
+.admin-body #dashboardPanel .admin-heading{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center;
+  column-gap:14px;
+  row-gap:12px;
+  padding:8px 0 22px;
+}
+.admin-body #dashboardPanel .admin-heading>div{min-width:0}
+.admin-body #dashboardPanel .admin-heading h1{
+  font-size:clamp(1.9rem,3vw,2.4rem);
+  line-height:1.16;
+}
+.admin-body #dashboardPanel .admin-nav-dropdown{margin-left:0}
+.admin-body #dashboardPanel .admin-stats{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+  margin:22px 0 26px;
+}
+.admin-body #dashboardPanel .admin-stats article{
+  min-width:0;
+  min-height:106px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:17px 19px;
+}
+.admin-body #dashboardPanel .admin-stats span{
+  font-size:clamp(1.7rem,2.5vw,2.05rem);
+  line-height:1.15;
+  font-variant-numeric:tabular-nums;
+}
+.admin-body #dashboardPanel .admin-stats small{
+  margin-top:7px;
+  line-height:1.35;
+}
+.admin-body #dashboardPanel .admin-overview{
+  margin-top:0;
+  padding:clamp(22px,3vw,30px);
+}
+.admin-body #dashboardPanel .admin-overview>h2{margin:.25rem 0 .5rem}
+.admin-body #dashboardPanel .admin-overview>p.admin-muted{
+  max-width:62ch;
+  line-height:1.55;
+}
+.admin-body #dashboardPanel .admin-overview-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  margin-top:22px;
+}
+.admin-body #dashboardPanel .admin-overview-card{
+  min-height:126px;
+  padding:18px;
+  gap:12px;
+  border-color:#e1e8f0;
+  box-shadow:0 1px 3px rgba(24,48,72,.025);
+}
+.admin-body #dashboardPanel .admin-overview-card>span:nth-child(2){gap:5px}
+.admin-body #dashboardPanel .admin-overview-card strong{
+  color:#234765;
+  font-size:.93rem;
+  line-height:1.35;
+}
+.admin-body #dashboardPanel .admin-overview-card small{
+  font-size:.8rem;
+  line-height:1.5;
+}
+.admin-body #dashboardPanel .admin-overview-icon{
+  flex-basis:42px;
+  width:42px;
+  height:42px;
+  font-size:1.3rem;
+}
+.admin-body #dashboardPanel .admin-overview-arrow{flex:none}
+.admin-body #dashboardPanel .admin-overview-card:focus-visible,
+.admin-body .site-header .admin-header-signout:focus-visible{
+  outline:3px solid rgba(49,95,136,.35);
+  outline-offset:3px;
+}
+.admin-body .site-header .admin-header-signout{
+  min-height:42px;
+  margin-left:0;
+  padding:.62rem 1rem;
+}
+@media(max-width:900px){
+  .admin-body #dashboardPanel .admin-heading{
+    grid-template-columns:minmax(0,1fr) auto;
+  }
+  .admin-body #dashboardPanel .admin-heading>div{grid-column:1/-1}
+  .admin-body #dashboardPanel .admin-nav-dropdown{justify-self:start}
+  .admin-body #dashboardPanel .admin-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .admin-body #dashboardPanel .admin-heading{
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    padding-bottom:18px;
+  }
+  .admin-body #dashboardPanel .admin-heading>div{grid-column:1/-1}
+  .admin-body #dashboardPanel .admin-heading h1{font-size:1.85rem}
+  .admin-body #dashboardPanel .admin-stats{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+    margin:16px 0 20px;
+  }
+  .admin-body #dashboardPanel .admin-stats article{
+    min-height:88px;
+    padding:13px 14px;
+  }
+  .admin-body #dashboardPanel .admin-stats span{font-size:1.7rem}
+  .admin-body #dashboardPanel .admin-overview{padding:19px 15px}
+  .admin-body #dashboardPanel .admin-overview-grid{grid-template-columns:1fr;gap:10px;margin-top:17px}
+  .admin-body #dashboardPanel .admin-overview-card{min-height:unset;padding:15px}
+  .admin-body .site-header .header-inner{gap:10px}
+  .admin-body .site-header .admin-header-signout{margin-left:auto;padding:.5rem .7rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .admin-body #dashboardPanel .admin-overview-card{transition:none}
+  .admin-body #dashboardPanel .admin-overview-card:hover{transform:none}
+}
+
