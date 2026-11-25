@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin Dashboard | Center for Philippine Studies</title>
+  <link rel="icon" href="assets/logo.jpg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+  <main class="admin-shell">
+    <header class="admin-topbar">
+      <a class="admin-brand" href="index.html">NEU <span>Center for Philippine Studies</span></a>
+      <a href="bulletin.html">View public bulletin ↗</a>
+    </header>
+
+    <section id="loginPanel" class="admin-panel admin-login">
+      <p class="eyebrow eyebrow--blue">Content Management</p>
+      <h1>Administrator sign in</h1>
+      <p class="admin-muted">Sign in with the administrator account authorized for this website.</p>
+      <form id="loginForm">
+        <label for="loginEmail">Email address</label>
+        <input id="loginEmail" type="email" autocomplete="username" required value="roddneycaberto@gmail.com">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" required>
+        <button class="btn btn-primary admin-submit" type="submit">Sign in</button>
+      </form>
+      <p id="loginMessage" class="admin-message" role="status"></p>
+    </section>
+
+    <section id="dashboardPanel" hidden>
+      <div class="admin-heading">
+        <div><p class="eyebrow eyebrow--blue">Website Management</p><h1>Content dashboard</h1><p id="signedInAs" class="admin-muted"></p></div>
+        <button id="signOutBtn" class="admin-secondary" type="button">Sign out</button>
+      </div>
+
+      <div class="admin-stats" aria-label="Content summary">
+        <article><span id="totalCount">0</span><small>Total posts</small></article>
+        <article><span id="publishedCount">0</span><small>Published</small></article>
+        <article><span id="draftCount">0</span><small>Drafts</small></article>
+      </div>
+
+      <section class="admin-panel">
+        <div class="admin-section-title"><div><p class="eyebrow eyebrow--blue">Create and edit</p><h2 id="editorTitle">New content</h2></div><button id="resetFormBtn" class="admin-secondary" type="button">Clear form</button></div>
+        <form id="postForm" class="post-form">
+          <input id="postId" type="hidden">
+          <div class="admin-form-grid">
+            <div><label for="postCategory">Content type</label><select id="postCategory"><option value="news">News</option><option value="announcement">Announcement</option></select></div>
+            <div><label for="postStatus">Status</label><select id="postStatus"><option value="draft">Save as draft</option><option value="published">Publish</option><option value="archived">Archive</option></select></div>
+          </div>
+          <label for="postTitle">Title</label><input id="postTitle" maxlength="180" required>
+          <label for="postSlug">URL slug</label><input id="postSlug" maxlength="200" required placeholder="automatically-created-from-title">
+          <label for="postExcerpt">Short summary</label><textarea id="postExcerpt" rows="3" maxlength="400" placeholder="A short introduction shown on the bulletin page."></textarea>
+          <label for="postContent">Article content</label><textarea id="postContent" rows="10" placeholder="Write the full article here. Plain text is supported."></textarea>
+          <label for="postImage">Cover image</label><input id="postImage" type="file" accept="image/png,image/jpeg,image/webp">
+          <p class="admin-hint">Images: JPG, PNG, or WebP. Maximum 5 MB.</p>
+          <div id="imagePreview" class="image-preview" hidden></div>
+          <button class="btn btn-primary admin-submit" type="submit">Save content</button>
+          <p id="editorMessage" class="admin-message" role="status"></p>
+        </form>
+      </section>
+
+      <section class="admin-panel">
+        <div class="admin-section-title"><div><p class="eyebrow eyebrow--blue">Manage website</p><h2>News and announcements</h2></div><button id="refreshBtn" class="admin-secondary" type="button">Refresh</button></div>
+        <div id="postsList" class="admin-posts" aria-live="polite"><p class="admin-muted">Loading content…</p></div>
+      </section>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
