@@ -46,6 +46,7 @@
           ${items}
         </ul>
       </nav>
+      ${document.body.dataset.nav === "admin" ? '<button class="admin-header-signout" id="adminHeaderSignOut" type="button">Sign out</button>' : ""}
     </div>
   </header>`;
   }
