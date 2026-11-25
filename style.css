@@ -812,3 +812,13 @@ address { font-style: normal; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* Website-wide image display preference, controlled from the admin content manager. */
+body[data-site-image-fit] img:not(.brand-logo):not(.footer-logo):not(.hero-logo):not(.slide-img){
+  object-fit:var(--cps-site-image-fit,cover)!important;
+  object-position:center;
+}
+body[data-site-image-fit="contain"] img:not(.brand-logo):not(.footer-logo):not(.hero-logo):not(.slide-img){
+  background-color:#f1f4f7;
+}
