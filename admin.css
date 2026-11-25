@@ -220,6 +220,6 @@
 .admin-nav-dropdown nav{position:absolute;top:calc(100% - 1px);right:0;min-width:220px;padding:.45rem;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 30px rgba(0,33,71,.16)}
 .admin-nav-dropdown nav a{display:block;padding:.8rem .9rem;border-radius:8px;color:var(--blue);font-weight:700;text-decoration:none}
 .admin-nav-dropdown nav a:hover,.admin-nav-dropdown nav a[aria-current="page"]{background:var(--light-blue)}
-.admin-events-shell{display:block;min-height:calc(100vh - var(--header-h) - 170px)}
+.admin-body .admin-shell.admin-events-shell{display:block;min-height:calc(100vh - var(--header-h) - 170px)}
 .admin-events-shell #eventsManager{margin-top:1.5rem}
 @media(max-width:640px){.admin-heading{flex-wrap:wrap}.admin-nav-dropdown{order:3}.admin-nav-dropdown nav{left:0;right:auto}}
