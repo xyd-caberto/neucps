@@ -195,3 +195,18 @@
 .status-archived{background:#edf0f4;color:#596575}
 @media(max-width:800px){.admin-filters{grid-template-columns:1fr 1fr}.admin-search-label{grid-column:1/-1}}
 @media(max-width:640px){.admin-stats{grid-template-columns:1fr 1fr}.admin-filters{grid-template-columns:1fr}.admin-search-label{grid-column:auto}.admin-post-actions{width:100%}.admin-post-actions button{flex:1}}
+
+/* Event manager and month calendar */
+.admin-calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:2rem 0 1rem}
+.admin-calendar-toolbar h3,.admin-event-list-heading h3{font-family:var(--font-display);color:var(--blue);font-size:1.2rem}
+.admin-calendar-toolbar>div{display:flex;gap:.4rem}
+.admin-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff}
+.admin-calendar-dayname{padding:.7rem .35rem;text-align:center;background:var(--light-blue);color:var(--blue);font-size:.78rem;font-weight:800}
+.admin-calendar-cell{min-height:94px;padding:.45rem;border-top:1px solid var(--border);border-right:1px solid var(--border);background:#fff}
+.admin-calendar-cell.is-outside{background:#f7f9fb;color:#a0aab5}
+.admin-calendar-cell.is-today{background:#f0f6fc}
+.admin-calendar-number{font-size:.8rem;font-weight:800}
+.admin-calendar-event{display:block;width:100%;margin-top:.3rem;padding:.25rem .35rem;border:0;border-radius:5px;background:#e7f0f8;color:var(--blue);font-size:.68rem;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.admin-calendar-event.is-cancelled{background:#fbeaea;color:#9b2525;text-decoration:line-through}
+.admin-event-list-heading{margin-top:2rem}
+@media(max-width:640px){.admin-calendar-cell{min-height:64px;padding:.25rem}.admin-calendar-dayname{font-size:.65rem}.admin-calendar-event{font-size:0;height:7px;padding:0;border-radius:99px}.admin-calendar-toolbar{align-items:flex-start;flex-direction:column}}
