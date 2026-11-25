@@ -27,13 +27,23 @@
         <div class="content-manager-heading"><div><p class="eyebrow eyebrow--blue">Manage website</p><h2>Website content editor</h2><p class="admin-muted">Choose a section, update the information using the guided fields, then save. No coding required.</p></div></div>
         <label for="contentKey">Choose a website section</label>
         <select id="contentKey">
-          <option value="homepage-hero">Homepage – Hero image carousel</option>
+          <option value="site-image-settings">Website-wide image display</option><option value="homepage-hero">Homepage – Hero image carousel</option>
           <optgroup label="Publication"><option value="journal">About the Journal</option><option value="editorial-board">Editorial Board</option><option value="editorial-policy">Editorial Policy</option><option value="volumes">Volumes and Articles</option><option value="books">Books</option></optgroup>
           <optgroup label="Readings"><option value="readings">Reading Categories and Articles</option></optgroup>
           <optgroup label="Videos"><option value="videos">Video Collections</option></optgroup>
           <optgroup label="Programs"><option value="programs">HAMM and Level Up</option></optgroup>
           <optgroup label="Authors"><option value="authors">Author Profiles</option></optgroup>
         </select>
+        <div id="imageSettingsManager" class="content-manager-section" hidden>
+          <h3>Website-wide image display</h3>
+          <p class="admin-muted">Choose how images should appear inside image areas and placeholders across the public website. This applies to news, announcements, events, books, publications, readings, author profiles, videos, and other content images. Homepage hero slides keep their own individual setting.</p>
+          <label for="siteImageFit">Default image display</label>
+          <select id="siteImageFit"><option value="cover">Fill image area (crop edges)</option><option value="contain">Fit entire image (show the whole image)</option></select>
+          <p class="admin-hint">Fill removes empty space but may crop the edges. Fit shows the complete image and may leave space around it.</p>
+          <div class="image-fit-demo" aria-hidden="true"><div class="image-fit-demo-frame"><span>Image preview</span></div><div class="image-fit-demo-labels"><span>Fill / crop</span><span>Fit / no crop</span></div></div>
+          <button id="saveImageSettings" class="admin-button admin-button-primary" type="button">Save website-wide setting</button>
+          <p id="imageSettingsStatus" class="admin-message" role="status"></p>
+        </div>
         <div id="heroManager" class="content-manager-section" hidden>
           <h3>Homepage hero images</h3><p class="admin-muted">Choose up to three images for the large carousel at the top of the homepage.</p>
           <div class="hero-admin-slides">
