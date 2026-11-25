@@ -30,7 +30,7 @@
       const {data,error}=await db.from('site_content').select('content').eq('content_key','homepage-hero').maybeSingle();
       if(error||!data?.content?.slides)return;
       const slides=document.querySelectorAll('#carouselTrack .slide');
-      data.content.slides.forEach((item,index)=>{const img=slides[index]?.querySelector('img');if(img&&item.src){img.src=item.src;if(item.alt)img.alt=item.alt;img.removeAttribute('data-placeholder');}});
+      data.content.slides.forEach((item,index)=>{const img=slides[index]?.querySelector('img');if(img&&item.src){img.src=item.src;if(item.alt)img.alt=item.alt;img.style.objectFit=item.fit==='contain'?'contain':'cover';img.removeAttribute('data-placeholder');}});
     }catch(error){console.warn('Could not load homepage hero settings:',error);}
   }
   async function load(){
