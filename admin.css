@@ -503,3 +503,10 @@
 .admin-overview-icon{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:10px;background:#edf4fa;color:#315f88;font-size:1.45rem}
 .admin-overview-arrow{color:#7891a8;font-size:1.25rem}
 @media(max-width:640px){.admin-overview-grid{grid-template-columns:1fr}.admin-overview-card{padding:17px}}
+
+/* Persistent sign-out action in the top-right site header */
+.admin-body .site-header .header-inner{position:relative;}
+.admin-body .admin-header-signout{flex:none;margin-left:1rem;padding:.62rem 1rem;border:1px solid #ead5d8;border-radius:9px;background:#fff;color:#9b3440;font:inherit;font-size:.84rem;font-weight:750;cursor:pointer;white-space:nowrap;}
+.admin-body .admin-header-signout:hover{background:#fff6f6;border-color:#c98b93;}
+.admin-body #signOutBtn,.admin-body #eventsSignOutBtn{display:none!important;}
+@media(max-width:760px){.admin-body .admin-header-signout{margin-left:.5rem;padding:.5rem .65rem;font-size:.75rem;}}
