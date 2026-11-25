@@ -5,12 +5,24 @@ export function load(name) {
   if (!cache.has(name)) {
     cache.set(
       name,
-      fetch(`/content/${name}.json`, { cache: 'no-cache' })
+      (async () => {
+        const db = window.cpsSupabase;
+        if (db) {
+          try {
+            const { data, error } = await db.from('site_content').select('content').eq('content_key', name).maybeSingle();
+            if (!error && data?.content) return data.content;
+          } catch (error) { console.warn('Using published file content for', name, error); }
+        }
+        return fetch(`/content/${name}.json`, { cache: 'no-cache' })
         .then((res) => {
           if (!res.ok) throw new Error(`Could not load content/${name}.json (HTTP ${res.status}).`);
           return res.json();
         })
-        .catch((err) => { cache.delete(name); throw err; })
+        .then(async (res) => {
+          if (!res.ok) throw new Error(`Could not load content/${name}.json (HTTP ${res.status}).`);
+          return res.json();
+        });
+      })().catch((err) => { cache.delete(name); throw err; })
     );
   }
   return cache.get(name);
