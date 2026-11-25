@@ -11,5 +11,3 @@
 /videos/*           /app.html  200
 /programs           /app.html  200
 /programs/*         /app.html  200
-/admin              /admin.html  200
-/admin/*            /admin.html  200
