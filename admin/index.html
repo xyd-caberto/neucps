@@ -16,7 +16,7 @@
   <script src="/js/layout.js"></script>
   <main id="adminMain" class="admin-shell">
     <section id="loginPanel" class="admin-panel admin-login">
-      <p class="eyebrow eyebrow--blue">Content Management</p>
+      <p class="eyebrow eyebrow--blue">Website Management</p>
       <h1>Administrator sign in</h1>
       <p class="admin-muted">Sign in with the administrator account authorized for this website.</p>
       <form id="loginForm">
@@ -31,12 +31,13 @@
 
     <section id="dashboardPanel" hidden>
       <div class="admin-heading">
-        <div><p class="eyebrow eyebrow--blue">Website Management</p><h1>Content dashboard</h1><p id="signedInAs" class="admin-muted"></p></div>
+        <div><p class="eyebrow eyebrow--blue">Website Management</p><h1>Admin dashboard</h1><p id="signedInAs" class="admin-muted"></p></div>
         <details class="admin-nav-dropdown">
           <summary>Dashboard navigation <span aria-hidden="true">▾</span></summary>
           <nav aria-label="Administrator sections">
-            <a href="/admin/">Content Management</a>
-            <a href="/admin/events.html">Events Calendar</a>
+            <a href="/admin/" aria-current="page">Dashboard</a>
+            <a href="/admin/news.html">News and announcements</a>
+            <a href="/admin/events.html">Events calendar</a>
           </nav>
         </details>
         <button id="signOutBtn" class="admin-secondary" type="button">Sign out</button>
@@ -49,44 +50,28 @@
         <article><span id="archivedCount">0</span><small>Archived</small></article>
       </div>
 
-      <section class="admin-panel">
-        <div class="admin-section-title"><div><p class="eyebrow eyebrow--blue">Create and edit</p><h2 id="editorTitle">New content</h2></div><button id="resetFormBtn" class="admin-secondary" type="button">Clear form</button></div>
-        <form id="postForm" class="post-form">
-          <input id="postId" type="hidden">
-          <div class="admin-form-grid">
-            <div><label for="postCategory">Content type</label><select id="postCategory"><option value="news">News</option><option value="announcement">Announcement</option></select></div>
-            <div><label for="postStatus">Status</label><select id="postStatus"><option value="draft">Save as draft</option><option value="published">Publish</option><option value="archived">Archive</option></select></div>
-          </div>
-          <label for="postTitle">Title</label><input id="postTitle" maxlength="180" required>
-          <label for="postSlug">URL slug</label><input id="postSlug" maxlength="200" required placeholder="automatically-created-from-title">
-          <label for="postExcerpt">Short summary</label><textarea id="postExcerpt" rows="3" maxlength="400" placeholder="A short introduction shown on the bulletin page."></textarea>
-          <label for="postContent">Article content</label><textarea id="postContent" rows="10" placeholder="Write the full article here. Plain text is supported."></textarea>
-          <label for="postImage">Cover image</label><input id="postImage" type="file" accept="image/png,image/jpeg,image/webp">
-          <p class="admin-hint">Images: JPG, PNG, or WebP. Maximum 5 MB.</p>
-          <div id="imagePreview" class="image-preview" hidden></div>
-          <button class="btn btn-primary admin-submit" type="submit">Save content</button>
-          <p id="editorMessage" class="admin-message" role="status"></p>
-        </form>
-      </section>
-
-      <section class="admin-panel">
-        <div class="admin-section-title"><div><p class="eyebrow eyebrow--blue">Manage website</p><h2>News and announcements</h2></div><button id="refreshBtn" class="admin-secondary" type="button">Refresh</button></div>
-        <div class="admin-filters" aria-label="Filter content">
-          <div><label for="postSearch">Search content</label><input id="postSearch" type="search" placeholder="Search by title, summary, or slug"></div>
-          <div><label for="categoryFilter">Type</label><select id="categoryFilter"><option value="all">All types</option><option value="news">News</option><option value="announcement">Announcements</option></select></div>
-          <div><label for="statusFilter">Status</label><select id="statusFilter"><option value="all">All statuses</option><option value="published">Published</option><option value="draft">Drafts</option><option value="archived">Archived</option></select></div>
-          <button id="clearFiltersBtn" class="admin-secondary" type="button">Clear filters</button>
+      <section class="admin-panel admin-overview">
+        <p class="eyebrow eyebrow--blue">Manage your website</p>
+        <h2>Choose a management area</h2>
+        <p class="admin-muted">Each area has its own page to keep the dashboard organized.</p>
+        <div class="admin-overview-grid">
+          <a class="admin-overview-card" href="/admin/news.html">
+            <span class="admin-overview-icon" aria-hidden="true">▤</span>
+            <span><strong>News and announcements</strong><small>Create, edit, publish, and manage website posts.</small></span>
+            <span class="admin-overview-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="admin-overview-card" href="/admin/events.html">
+            <span class="admin-overview-icon" aria-hidden="true">▦</span>
+            <span><strong>Events calendar</strong><small>Add events and manage upcoming activities.</small></span>
+            <span class="admin-overview-arrow" aria-hidden="true">→</span>
+          </a>
         </div>
-        <p id="postResults" class="admin-hint" aria-live="polite"></p>
-        <div id="postsList" class="admin-posts" aria-live="polite"><p class="admin-muted">Loading content…</p></div>
       </section>
-
     </section>
   </main>
   <div id="siteFooter"></div>
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/js/supabase-client.js"></script>
-  <script src="/admin.js"></script>
+  <script src="/admin-home.js"></script>
 </body>
 </html>
