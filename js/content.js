@@ -17,10 +17,6 @@ export function load(name) {
         .then((res) => {
           if (!res.ok) throw new Error(`Could not load content/${name}.json (HTTP ${res.status}).`);
           return res.json();
-        })
-        .then(async (res) => {
-          if (!res.ok) throw new Error(`Could not load content/${name}.json (HTTP ${res.status}).`);
-          return res.json();
         });
       })().catch((err) => { cache.delete(name); throw err; })
     );
