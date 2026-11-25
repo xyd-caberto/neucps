@@ -197,9 +197,9 @@
 
     // Case- and accent-insensitive text of each card (image placeholders excluded)
     const normalize = (str) => str.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    const cards = groups.flatMap((g) =>
+    const getCards = () => groups.flatMap((g) =>
       Array.from(g.list.querySelectorAll('.card')).map((el) => ({
-        el, group: g, text: normalize(el.querySelector('.card-body').textContent),
+        el, group: g, text: normalize(el.querySelector('.card-body')?.textContent || el.textContent),
       }))
     );
 
@@ -234,7 +234,7 @@
     searchForm.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!runSearch()) return;
-      const first = cards.find((c) => !c.el.hidden);
+      const first = getCards().find((c) => !c.el.hidden);
       if (first && input.value.trim()) {
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         first.el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
