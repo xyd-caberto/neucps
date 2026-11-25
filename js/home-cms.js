@@ -25,7 +25,16 @@
     const where=document.createElement('li');where.textContent=event.location||'Venue to be announced';meta.append(when,where);
     const desc=document.createElement('p');desc.textContent=event.description||'';body.append(title,meta,desc);card.append(body);return card;
   };
+  async function loadHero(){
+    try{
+      const {data,error}=await db.from('site_content').select('content').eq('content_key','homepage-hero').maybeSingle();
+      if(error||!data?.content?.slides)return;
+      const slides=document.querySelectorAll('#carouselTrack .slide');
+      data.content.slides.forEach((item,index)=>{const img=slides[index]?.querySelector('img');if(img&&item.src){img.src=item.src;if(item.alt)img.alt=item.alt;img.removeAttribute('data-placeholder');}});
+    }catch(error){console.warn('Could not load homepage hero settings:',error);}
+  }
   async function load(){
+    loadHero();
     const [postsResult,eventsResult]=await Promise.all([
       db.from('posts').select('id,title,excerpt,cover_image,published_at').eq('status','published').order('published_at',{ascending:false}).limit(3),
       db.from('events').select('id,title,event_date,start_time,location,description,cover_image').eq('status','published').gte('event_date',new Date().toISOString().slice(0,10)).order('event_date',{ascending:true}).order('start_time',{ascending:true}).limit(3)
