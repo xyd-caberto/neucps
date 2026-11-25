@@ -1,0 +1,39 @@
+(() => {
+  'use strict';
+  const db=window.cpsSupabase;
+  const bulletin=document.getElementById('homeBulletinGrid');
+  const eventList=document.getElementById('homeEventsList');
+  if(!db||!bulletin||!eventList)return;
+  const makeImage=(url,alt)=>{const wrap=document.createElement('div');wrap.className='card-media';if(url){const img=document.createElement('img');img.src=url;img.alt=alt||'';img.loading='lazy';wrap.append(img);}return wrap;};
+  const makeBulletin=post=>{
+    const card=document.createElement('article');card.className='card';
+    if(post.cover_image)card.append(makeImage(post.cover_image,''));
+    const body=document.createElement('div');body.className='card-body';
+    const date=document.createElement('time');date.className='card-date';if(post.published_at){date.dateTime=post.published_at;date.textContent=new Date(post.published_at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});}
+    const title=document.createElement('h3');title.textContent=post.title;
+    const desc=document.createElement('p');desc.textContent=post.excerpt||'';
+    const link=document.createElement('a');link.className='card-link';link.href='bulletin.html';link.textContent='Read More →';
+    body.append(date,title,desc,link);card.append(body);return card;
+  };
+  const makeEvent=event=>{
+    const card=document.createElement('article');card.className='card event-card';
+    const media=makeImage(event.cover_image,'');const badge=document.createElement('div');badge.className='date-badge';badge.setAttribute('aria-hidden','true');
+    const d=new Date(event.event_date+'T12:00:00');const m=document.createElement('span');m.className='date-badge-month';m.textContent=d.toLocaleDateString(undefined,{month:'short'});const day=document.createElement('span');day.className='date-badge-day';day.textContent=d.getDate();badge.append(m,day);media.append(badge);card.append(media);
+    const body=document.createElement('div');body.className='card-body';const title=document.createElement('h3');title.textContent=event.title;
+    const meta=document.createElement('ul');meta.className='meta';
+    const when=document.createElement('li');const time=document.createElement('time');time.dateTime=event.event_date+(event.start_time?'T'+event.start_time:'');time.textContent=d.toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'})+(event.start_time?' · '+new Date('2000-01-01T'+event.start_time).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'');when.append(time);
+    const where=document.createElement('li');where.textContent=event.location||'Venue to be announced';meta.append(when,where);
+    const desc=document.createElement('p');desc.textContent=event.description||'';body.append(title,meta,desc);card.append(body);return card;
+  };
+  async function load(){
+    const [postsResult,eventsResult]=await Promise.all([
+      db.from('posts').select('id,title,excerpt,cover_image,published_at').eq('status','published').order('published_at',{ascending:false}).limit(3),
+      db.from('events').select('id,title,event_date,start_time,location,description,cover_image').eq('status','published').gte('event_date',new Date().toISOString().slice(0,10)).order('event_date',{ascending:true}).order('start_time',{ascending:true}).limit(3)
+    ]);
+    bulletin.replaceChildren();eventList.replaceChildren();
+    if(postsResult.error){bulletin.textContent='Unable to load bulletins right now.';}else if(!postsResult.data.length){bulletin.textContent='No bulletins have been published yet.';}else postsResult.data.forEach(p=>bulletin.append(makeBulletin(p)));
+    if(eventsResult.error){eventList.textContent='Unable to load upcoming events right now.';}else if(!eventsResult.data.length){eventList.textContent='No upcoming events have been scheduled.';}else eventsResult.data.forEach(e=>eventList.append(makeEvent(e)));
+    document.dispatchEvent(new CustomEvent('cps:homepage-content-loaded'));
+  }
+  load();
+})();
