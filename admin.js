@@ -37,7 +37,9 @@
     await requireAdmin();
   });
 
-  $('signOutBtn').addEventListener('click', async () => { await client.auth.signOut(); showLogin(); });
+  const signOut = async () => { const { error } = await client.auth.signOut(); if (error) { message('loginMessage', error.message); return; } showLogin(); $('loginPassword').value = ''; };
+  $('signOutBtn')?.addEventListener('click', signOut);
+  $('adminHeaderSignOut')?.addEventListener('click', signOut);
   $('refreshBtn').addEventListener('click', loadPosts);
   ['postSearch', 'categoryFilter', 'statusFilter'].forEach(id => $(id).addEventListener(id === 'postSearch' ? 'input' : 'change', renderPosts));
   $('clearFiltersBtn').addEventListener('click', () => { $('postSearch').value = ''; $('categoryFilter').value = 'all'; $('statusFilter').value = 'all'; renderPosts(); });
