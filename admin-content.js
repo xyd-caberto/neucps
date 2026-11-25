@@ -100,7 +100,7 @@
     if(key==='homepage-hero'){
       const {data,error}=await db.from('site_content').select('content').eq('content_key',key).maybeSingle();if(error)throw error;
       const slides=data?.content?.slides||[];
-      [1,2,3].forEach(n=>{const slide=slides[n-1]||{};$('heroAlt'+n).value=slide.alt||'';$('heroStatus'+n).textContent=slide.src?'Current image saved':'Using the default homepage image';const preview=$('heroPreview'+n);if(slide.src){preview.src=slide.src;preview.hidden=false;}else preview.hidden=true;});
+      [1,2,3].forEach(n=>{const slide=slides[n-1]||{};$('heroAlt'+n).value=slide.alt||'';$('heroFit'+n).value=slide.fit==='contain'?'contain':'cover';$('heroStatus'+n).textContent=slide.src?'Current image saved':'Using the default homepage image';const preview=$('heroPreview'+n);if(slide.src){preview.src=slide.src;preview.hidden=false;}else preview.hidden=true;});
       say('Manage the three homepage hero slides here.',true);return;
     }
     say('Loading '+humanize(key)+'…');
@@ -129,7 +129,7 @@
   $('saveHero').addEventListener('click',async()=>{
     const button=$('saveHero');button.disabled=true;say('Uploading homepage images…');
     try{const {data:old}=await db.from('site_content').select('content').eq('content_key','homepage-hero').maybeSingle();const slides=old?.content?.slides||[];
-      for(let n=1;n<=3;n++){const file=$('heroFile'+n).files[0];let src=slides[n-1]?.src||'';if(file){if(!file.type.startsWith('image/'))throw new Error('Please choose image files only.');if(file.size>8*1024*1024)throw new Error('Each hero image must be 8 MB or smaller.');const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const path='homepage-hero/'+Date.now()+'-'+n+'.'+ext;const {error:uploadError}=await db.storage.from('cps-post-images').upload(path,file,{upsert:false,contentType:file.type});if(uploadError)throw uploadError;src=db.storage.from('cps-post-images').getPublicUrl(path).data.publicUrl;}slides[n-1]={src,alt:$('heroAlt'+n).value.trim()};}
+      for(let n=1;n<=3;n++){const file=$('heroFile'+n).files[0];let src=slides[n-1]?.src||'';if(file){if(!file.type.startsWith('image/'))throw new Error('Please choose image files only.');if(file.size>8*1024*1024)throw new Error('Each hero image must be 8 MB or smaller.');const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const path='homepage-hero/'+Date.now()+'-'+n+'.'+ext;const {error:uploadError}=await db.storage.from('cps-post-images').upload(path,file,{upsert:false,contentType:file.type});if(uploadError)throw uploadError;src=db.storage.from('cps-post-images').getPublicUrl(path).data.publicUrl;}slides[n-1]={src,alt:$('heroAlt'+n).value.trim(),fit:$('heroFit'+n).value==='contain'?'contain':'cover'};}
       const {error}=await db.from('site_content').upsert({content_key:'homepage-hero',content:{slides},updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:'content_key'});if(error)throw error;
       for(let n=1;n<=3;n++)$('heroStatus'+n).textContent='Saved';say('Homepage hero images saved. Refresh the homepage to see the changes.',true);
     }catch(error){say(error.message||'Could not save hero images.');}finally{button.disabled=false;}
