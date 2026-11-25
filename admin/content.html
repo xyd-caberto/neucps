@@ -24,11 +24,19 @@
         </nav></details>
       </div>
       <section class="admin-panel">
+        <p class="eyebrow eyebrow--blue">Homepage appearance</p><h2>Hero image carousel</h2>
+        <p class="admin-muted">Upload replacement images for the three large slides at the top of the homepage. Images are stored in the existing public CPS image bucket.</p>
+        <div class="hero-admin-slides">
+          <div class="hero-admin-slide"><h3>Slide 1</h3><img id="heroPreview1" class="hero-admin-preview" alt="Slide 1 preview" hidden><label for="heroFile1">Choose image</label><input id="heroFile1" type="file" accept="image/*"><label for="heroAlt1">Image description</label><input id="heroAlt1" type="text" placeholder="Describe the image"><p id="heroStatus1" class="admin-message" role="status"></p></div><div class="hero-admin-slide"><h3>Slide 2</h3><img id="heroPreview2" class="hero-admin-preview" alt="Slide 2 preview" hidden><label for="heroFile2">Choose image</label><input id="heroFile2" type="file" accept="image/*"><label for="heroAlt2">Image description</label><input id="heroAlt2" type="text" placeholder="Describe the image"><p id="heroStatus2" class="admin-message" role="status"></p></div><div class="hero-admin-slide"><h3>Slide 3</h3><img id="heroPreview3" class="hero-admin-preview" alt="Slide 3 preview" hidden><label for="heroFile3">Choose image</label><input id="heroFile3" type="file" accept="image/*"><label for="heroAlt3">Image description</label><input id="heroAlt3" type="text" placeholder="Describe the image"><p id="heroStatus3" class="admin-message" role="status"></p></div>
+        </div>
+        <button id="saveHero" class="btn btn-primary admin-submit" type="button">Upload and save hero images</button>
+      </section>
+      <section class="admin-panel">
         <p class="eyebrow eyebrow--blue">Publication · Readings · Videos · Programs</p><h2>Edit website sections</h2>
         <p class="admin-muted">Choose a content collection, edit its JSON data, then save. The public pages will use the saved Supabase version. Keep the existing field names and structure so page layouts continue to work.</p>
         <label for="contentKey">Content collection</label>
         <select id="contentKey">
-          <option value="journal">Publication – About the Journal</option><option value="editorial-board">Publication – Editorial Board</option>
+          <option value="homepage-hero">Homepage – Hero carousel settings</option><option value="journal">Publication – About the Journal</option><option value="editorial-board">Publication – Editorial Board</option>
           <option value="editorial-policy">Publication – Editorial Policy</option><option value="volumes">Publication – Volumes and articles</option>
           <option value="books">Publication – Books</option><option value="readings">Readings – Categories and articles</option>
           <option value="videos">Videos – Collections and videos</option><option value="programs">Programs – HAMM and Level Up</option>
