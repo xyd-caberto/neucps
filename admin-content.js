@@ -56,7 +56,7 @@
         const itemHead=document.createElement('div');itemHead.className='content-item-head';
         const itemTitle=document.createElement('strong');itemTitle.textContent=(typeof item==='object'&&item!==null?(item.title||item.name||item.label||item.number||item.id||humanize(key).replace(/s$/,'')):(humanize(key).replace(/s$/,'')+' '+(index+1)));
         itemHead.append(itemTitle);
-        const remove=document.createElement('button');remove.type='button';remove.className='admin-action admin-action-remove';remove.textContent='Remove';remove.addEventListener('click',()=>{value.splice(index,1);onChange(value);});
+        const remove=document.createElement('button');remove.type='button';remove.className='admin-action admin-action-remove';remove.textContent='Remove';remove.addEventListener('click',()=>{value.splice(index,1);onChange(value);redraw();});
         itemHead.append(remove);card.append(itemHead);
         const child=renderNode(item,'Item '+(index+1),updated=>{value[index]=updated;onChange(value);},depth+1);
         card.append(child);list.append(card);
@@ -71,7 +71,7 @@
           if('label' in fresh) fresh.label='';
           if('placeholder' in fresh) fresh.placeholder=false;
         } else fresh='';
-        value.push(fresh);onChange(value);
+        value.push(fresh);onChange(value);redraw();
       });
       redraw();fragment.append(section);return fragment;
     }
