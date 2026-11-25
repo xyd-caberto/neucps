@@ -144,15 +144,20 @@
       cover = client.storage.from('cps-post-images').getPublicUrl(path).data.publicUrl;
     }
     const status = $('postStatus').value;
+    const existing = posts.find(post => post.id === $('postId').value);
+    const now = new Date().toISOString();
     const record = {
       title, slug, category: $('postCategory').value, excerpt: $('postExcerpt').value.trim(),
-      content: $('postContent').value, cover_image: cover, status,
-      published_at: status === 'published' ? new Date().toISOString() : null
+      content: $('postContent').value, cover_image: cover, status, updated_at: now,
+      published_at: status === 'published' ? (existing?.published_at || now) : null
     };
     let result;
     if ($('postId').value) result = await client.from('posts').update(record).eq('id', $('postId').value);
     else result = await client.from('posts').insert({ ...record, author_id: user.id });
-    if (result.error) {\n      const detail = result.error.code === '23505' ? 'That URL slug is already in use. Please choose a different slug.' : result.error.message;\n      return message('editorMessage', detail);\n    }
+    if (result.error) {
+      const detail = result.error.code === '23505' ? 'That URL slug is already in use. Please choose a different slug.' : result.error.message;
+      return message('editorMessage', detail);
+    }
     message('editorMessage', 'Content saved successfully.', true);
     resetForm(); await loadPosts();
   });
