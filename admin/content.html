@@ -23,28 +23,30 @@
           <a href="/admin/">Dashboard</a><a href="/admin/news.html">News and announcements</a><a href="/admin/events.html">Events calendar</a><a href="/admin/content.html" aria-current="page">Website content</a>
         </nav></details>
       </div>
-      <section class="admin-panel">
-        <p class="eyebrow eyebrow--blue">Homepage appearance</p><h2>Hero image carousel</h2>
-        <p class="admin-muted">Upload replacement images for the three large slides at the top of the homepage. Images are stored in the existing public CPS image bucket.</p>
-        <div class="hero-admin-slides">
-          <div class="hero-admin-slide"><h3>Slide 1</h3><img id="heroPreview1" class="hero-admin-preview" alt="Slide 1 preview" hidden><label for="heroFile1">Choose image</label><input id="heroFile1" type="file" accept="image/*"><label for="heroAlt1">Image description</label><input id="heroAlt1" type="text" placeholder="Describe the image"><p id="heroStatus1" class="admin-message" role="status"></p></div><div class="hero-admin-slide"><h3>Slide 2</h3><img id="heroPreview2" class="hero-admin-preview" alt="Slide 2 preview" hidden><label for="heroFile2">Choose image</label><input id="heroFile2" type="file" accept="image/*"><label for="heroAlt2">Image description</label><input id="heroAlt2" type="text" placeholder="Describe the image"><p id="heroStatus2" class="admin-message" role="status"></p></div><div class="hero-admin-slide"><h3>Slide 3</h3><img id="heroPreview3" class="hero-admin-preview" alt="Slide 3 preview" hidden><label for="heroFile3">Choose image</label><input id="heroFile3" type="file" accept="image/*"><label for="heroAlt3">Image description</label><input id="heroAlt3" type="text" placeholder="Describe the image"><p id="heroStatus3" class="admin-message" role="status"></p></div>
-        </div>
-        <button id="saveHero" class="btn btn-primary admin-submit" type="button">Upload and save hero images</button>
-      </section>
-      <section class="admin-panel">
-        <p class="eyebrow eyebrow--blue">Publication · Readings · Videos · Programs</p><h2>Edit website sections</h2>
-        <p class="admin-muted">Choose a content collection, edit its JSON data, then save. The public pages will use the saved Supabase version. Keep the existing field names and structure so page layouts continue to work.</p>
-        <label for="contentKey">Content collection</label>
+      <section class="admin-panel content-manager-panel">
+        <div class="content-manager-heading"><div><p class="eyebrow eyebrow--blue">Manage website</p><h2>Website content editor</h2><p class="admin-muted">Choose a section, update the information using the guided fields, then save. No coding required.</p></div></div>
+        <label for="contentKey">Choose a website section</label>
         <select id="contentKey">
-          <option value="homepage-hero">Homepage – Hero carousel settings</option><option value="journal">Publication – About the Journal</option><option value="editorial-board">Publication – Editorial Board</option>
-          <option value="editorial-policy">Publication – Editorial Policy</option><option value="volumes">Publication – Volumes and articles</option>
-          <option value="books">Publication – Books</option><option value="readings">Readings – Categories and articles</option>
-          <option value="videos">Videos – Collections and videos</option><option value="programs">Programs – HAMM and Level Up</option>
-          <option value="authors">Author profiles</option>
+          <option value="homepage-hero">Homepage – Hero image carousel</option>
+          <optgroup label="Publication"><option value="journal">About the Journal</option><option value="editorial-board">Editorial Board</option><option value="editorial-policy">Editorial Policy</option><option value="volumes">Volumes and Articles</option><option value="books">Books</option></optgroup>
+          <optgroup label="Readings"><option value="readings">Reading Categories and Articles</option></optgroup>
+          <optgroup label="Videos"><option value="videos">Video Collections</option></optgroup>
+          <optgroup label="Programs"><option value="programs">HAMM and Level Up</option></optgroup>
+          <optgroup label="Authors"><option value="authors">Author Profiles</option></optgroup>
         </select>
-        <label for="contentJson">Content data (JSON)</label><textarea id="contentJson" rows="22" spellcheck="false" style="font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88rem"></textarea>
-        <div class="admin-section-title" style="margin-top:1rem"><p id="contentStatus" class="admin-message" role="status"></p><div><button id="reloadContent" class="admin-secondary" type="button">Discard changes / Reload</button> <button id="saveContent" class="btn btn-primary admin-submit" type="button">Save website content</button></div></div>
+        <div id="heroManager" class="content-manager-section" hidden>
+          <h3>Homepage hero images</h3><p class="admin-muted">Choose up to three images for the large carousel at the top of the homepage.</p>
+          <div class="hero-admin-slides">
+            <div class="hero-admin-slide"><h3>Slide 1</h3><img id="heroPreview1" class="hero-admin-preview" alt="Slide 1 preview" hidden><label for="heroFile1">Image file</label><input id="heroFile1" type="file" accept="image/*"><label for="heroAlt1">Image description</label><input id="heroAlt1" type="text" placeholder="Describe this image"><p id="heroStatus1" class="admin-message" role="status"></p></div><div class="hero-admin-slide"><h3>Slide 2</h3><img id="heroPreview2" class="hero-admin-preview" alt="Slide 2 preview" hidden><label for="heroFile2">Image file</label><input id="heroFile2" type="file" accept="image/*"><label for="heroAlt2">Image description</label><input id="heroAlt2" type="text" placeholder="Describe this image"><p id="heroStatus2" class="admin-message" role="status"></p></div><div class="hero-admin-slide"><h3>Slide 3</h3><img id="heroPreview3" class="hero-admin-preview" alt="Slide 3 preview" hidden><label for="heroFile3">Image file</label><input id="heroFile3" type="file" accept="image/*"><label for="heroAlt3">Image description</label><input id="heroAlt3" type="text" placeholder="Describe this image"><p id="heroStatus3" class="admin-message" role="status"></p></div>
+          </div><button id="saveHero" class="admin-button admin-button-primary" type="button">Save hero images</button>
+        </div>
+        <div id="collectionEditor" class="content-manager-section">
+          <div class="content-editor-help"><strong>Easy editing</strong><span>Fill in the fields below. Use “Add” to create another item, or “Remove” to delete one. Changes appear on the public website after saving.</span></div>
+          <div id="contentEditor" class="content-editor"></div>
+          <div class="content-editor-actions"><p id="contentStatus" class="admin-message" role="status"></p><div><button id="reloadContent" class="admin-button admin-button-light" type="button">Discard changes</button><button id="saveContent" class="admin-button admin-button-primary" type="button">Save changes</button></div></div>
+        </div>
       </section>
+
     </section>
   </main>
   <div id="siteFooter"></div>
