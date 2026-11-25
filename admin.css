@@ -510,3 +510,5 @@
 .admin-body .admin-header-signout:hover{background:#fff6f6;border-color:#c98b93;}
 .admin-body #signOutBtn,.admin-body #eventsSignOutBtn{display:none!important;}
 @media(max-width:760px){.admin-body .admin-header-signout{margin-left:.5rem;padding:.5rem .65rem;font-size:.75rem;}}
+
+.hero-admin-slides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.25rem 0}.hero-admin-slide{min-width:0;padding:1rem;border:1px solid #e2e7ee;border-radius:12px;background:#fbfcfe}.hero-admin-slide h3{margin:0 0 .75rem}.hero-admin-slide input{width:100%;margin:.35rem 0 .8rem}.hero-admin-preview{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin-bottom:.8rem;background:#e9edf2}@media(max-width:760px){.hero-admin-slides{grid-template-columns:1fr}}
