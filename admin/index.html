@@ -39,6 +39,7 @@
         <article><span id="totalCount">0</span><small>Total posts</small></article>
         <article><span id="publishedCount">0</span><small>Published</small></article>
         <article><span id="draftCount">0</span><small>Drafts</small></article>
+        <article><span id="archivedCount">0</span><small>Archived</small></article>
       </div>
 
       <section class="admin-panel">
@@ -63,6 +64,16 @@
 
       <section class="admin-panel">
         <div class="admin-section-title"><div><p class="eyebrow eyebrow--blue">Manage website</p><h2>News and announcements</h2></div><button id="refreshBtn" class="admin-secondary" type="button">Refresh</button></div>
+        <div class="admin-filters" aria-label="Filter content">
+          <label class="admin-search-label" for="postSearch">Search content</label>
+          <input id="postSearch" type="search" placeholder="Search by title, summary, or slug">
+          <label for="categoryFilter">Type</label>
+          <select id="categoryFilter"><option value="all">All types</option><option value="news">News</option><option value="announcement">Announcements</option></select>
+          <label for="statusFilter">Status</label>
+          <select id="statusFilter"><option value="all">All statuses</option><option value="published">Published</option><option value="draft">Drafts</option><option value="archived">Archived</option></select>
+          <button id="clearFiltersBtn" class="admin-secondary" type="button">Clear filters</button>
+        </div>
+        <p id="postResults" class="admin-hint" aria-live="polite"></p>
         <div id="postsList" class="admin-posts" aria-live="polite"><p class="admin-muted">Loading content…</p></div>
       </section>
     </section>
