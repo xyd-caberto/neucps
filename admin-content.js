@@ -15,7 +15,7 @@
     const {data:admin,error:adminError}=await db.from('admin_users').select('user_id').eq('user_id',current.id).maybeSingle();
     if(adminError) throw adminError;
     if(!admin){await db.auth.signOut();showLogin();$('loginMessage').textContent='This account is not authorized.';return false;}
-    user=current;showDashboard();await loadContent();return true;
+    user=current;showDashboard();try{await loadContent();}catch(contentError){console.error('Could not load website content:',contentError);say(contentError.message||'Could not load website content.');}return true;
   }
   async function loadContent(){
     const key=$('contentKey').value;
