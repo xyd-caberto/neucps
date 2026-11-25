@@ -1,0 +1,48 @@
+(() => {
+  'use strict';
+  const client = window.cpsSupabase;
+  const containers = { news: document.getElementById('newsPosts'), announcement: document.getElementById('announcementPosts') };
+  if (!client) { Object.values(containers).forEach(el => { if (el) el.textContent = 'Content is temporarily unavailable.'; }); return; }
+
+  function makePost(post) {
+    const article = document.createElement('article'); article.className = 'cms-post';
+    if (post.cover_image) {
+      const img = document.createElement('img'); img.className = 'cms-post-image'; img.src = post.cover_image; img.alt = ''; img.loading = 'lazy';
+      article.append(img);
+    }
+    const body = document.createElement('div'); body.className = 'cms-post-body';
+    const date = document.createElement('p'); date.className = 'cms-post-date';
+    date.textContent = post.published_at ? new Date(post.published_at).toLocaleDateString(undefined, { year:'numeric', month:'long', day:'numeric' }) : '';
+    const title = document.createElement('h3'); title.textContent = post.title;
+    const excerpt = document.createElement('p'); excerpt.textContent = post.excerpt || '';
+    body.append(date, title, excerpt);
+    if (post.content) {
+      const details = document.createElement('details'); details.className = 'cms-post-details';
+      const summary = document.createElement('summary'); summary.textContent = 'Read more';
+      const content = document.createElement('p'); content.textContent = post.content;
+      details.append(summary, content); body.append(details);
+    }
+    article.append(body); return article;
+  }
+
+  async function load() {
+    const { data, error } = await client.from('posts').select('id,title,category,excerpt,content,cover_image,published_at').eq('status','published').order('published_at',{ascending:false});
+    if (error) {
+      Object.values(containers).forEach(el => { if (el) el.textContent = 'Unable to load updates right now.'; });
+      console.error('Bulletin content error:', error.message); return;
+    }
+    for (const [category, host] of Object.entries(containers)) {
+      if (!host) continue;
+      host.replaceChildren();
+      const matching = (data || []).filter(post => post.category === category);
+      if (!matching.length) {
+        const empty = document.createElement('div'); empty.className = 'empty-card';
+        const copy = document.createElement('div');
+        const heading = document.createElement('h3'); heading.textContent = category === 'news' ? 'News' : 'Announcements';
+        const desc = document.createElement('p'); desc.textContent = category === 'news' ? 'News articles will be posted here.' : 'Institutional announcements will be posted here.';
+        copy.append(heading, desc); empty.append(copy); host.append(empty);
+      } else matching.forEach(post => host.append(makePost(post)));
+    }
+  }
+  load();
+})();
