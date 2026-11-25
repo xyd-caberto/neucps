@@ -28,6 +28,7 @@
             <a href="/admin/">Dashboard</a>
             <a href="/admin/news.html">News and announcements</a>
             <a href="/admin/events.html" aria-current="page">Events calendar</a>
+            <a href="/admin/content.html">Website content</a>
           </nav>
         </details>
         <button id="eventsSignOutBtn" class="admin-secondary" type="button">Sign out</button>
@@ -78,7 +79,9 @@
       if (error || !admin) { await db.auth.signOut(); window.location.replace('/admin/'); return; }
       document.getElementById('eventsSignedInAs').textContent = 'Signed in as ' + user.email;
       document.getElementById('eventsDashboard').hidden = false;
-      document.getElementById('eventsSignOutBtn').addEventListener('click', async () => { await db.auth.signOut(); window.location.replace('/admin/'); });
+      const signOut = async () => { await db.auth.signOut(); window.location.replace('/admin/'); };
+      document.getElementById('eventsSignOutBtn')?.addEventListener('click', signOut);
+      document.getElementById('adminHeaderSignOut')?.addEventListener('click', signOut);
     })();
   </script>
   <script src="/admin-events.js"></script>
