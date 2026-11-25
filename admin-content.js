@@ -95,8 +95,16 @@
 
   async function loadContent(){
     const key=$('contentKey').value;
-    $('collectionEditor').hidden=key==='homepage-hero';
+    $('collectionEditor').hidden=key==='homepage-hero'||key==='site-image-settings';
     $('heroManager').hidden=key!=='homepage-hero';
+    $('imageSettingsManager').hidden=key!=='site-image-settings';
+    if(key==='site-image-settings'){
+      const {data,error}=await db.from('site_content').select('content').eq('content_key','site-image-settings').maybeSingle();
+      if(error)throw error;
+      $('siteImageFit').value=data?.content?.fit==='contain'?'contain':'cover';
+      $('imageSettingsStatus').textContent='Current website-wide setting loaded.';
+      return;
+    }
     if(key==='homepage-hero'){
       const {data,error}=await db.from('site_content').select('content').eq('content_key',key).maybeSingle();if(error)throw error;
       const slides=data?.content?.slides||[];
@@ -133,6 +141,21 @@
       const {error}=await db.from('site_content').upsert({content_key:'homepage-hero',content:{slides},updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:'content_key'});if(error)throw error;
       for(let n=1;n<=3;n++)$('heroStatus'+n).textContent='Saved';say('Homepage hero images saved. Refresh the homepage to see the changes.',true);
     }catch(error){say(error.message||'Could not save hero images.');}finally{button.disabled=false;}
+  });
+
+  $('saveImageSettings').addEventListener('click',async()=>{
+    const button=$('saveImageSettings');button.disabled=true;
+    $('imageSettingsStatus').textContent='Saving website-wide image setting…';
+    try{
+      const fit=$('siteImageFit').value==='contain'?'contain':'cover';
+      const {error}=await db.from('site_content').upsert({content_key:'site-image-settings',content:{fit},updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:'content_key'});
+      if(error)throw error;
+      $('imageSettingsStatus').textContent='Website-wide image setting saved. Refresh the public pages to see the change.';
+      $('imageSettingsStatus').classList.add('success');
+    }catch(error){
+      $('imageSettingsStatus').textContent=error.message||'Could not save image settings.';
+      $('imageSettingsStatus').classList.remove('success');
+    }finally{button.disabled=false;}
   });
 
   $('contentKey').addEventListener('change',()=>loadContent().catch(e=>say(e.message)));
