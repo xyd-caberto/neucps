@@ -34,10 +34,7 @@
             <h2 id="newsTitle">News</h2>
           </div>
         </header>
-          <div class="empty-card">
-            <span class="pillar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <div><h3>News</h3><p>News articles will be posted here.</p></div>
-          </div>
+          <div id="newsPosts" class="cms-post-grid"><p class="cms-empty">Loading news…</p></div>
       </div>
     </section>
 
@@ -49,16 +46,16 @@
             <h2 id="announcementsTitle">Announcements</h2>
           </div>
         </header>
-          <div class="empty-card">
-            <span class="pillar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <div><h3>Announcements</h3><p>Institutional announcements will be posted here.</p></div>
-          </div>
+          <div id="announcementPosts" class="cms-post-grid"><p class="cms-empty">Loading announcements…</p></div>
       </div>
     </section>
   </main>
 
   <div id="siteFooter"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/bulletin-cms.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
