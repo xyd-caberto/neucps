@@ -126,7 +126,28 @@
   }
   function renderFooter() {
     const host = document.getElementById('siteFooter');
-    if (host) host.outerHTML = footerHTML();
+    if (host) {
+      host.outerHTML = footerHTML();
+
+      // Keep the administrator entry discreet and show it only on the homepage.
+      if (document.body.dataset.nav === 'home') {
+        const footerBottom = document.querySelector('.footer-bottom .container');
+        if (footerBottom) {
+          const adminLink = document.createElement('a');
+          adminLink.className = 'admin-entry';
+          adminLink.href = url('/admin.html');
+          adminLink.setAttribute('aria-label', 'Administrator login');
+          adminLink.title = 'Administrator login';
+          adminLink.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4.5 6v5.2c0 4.5 3.1 8.2 7.5 9.8 4.4-1.6 7.5-5.3 7.5-9.8V6L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 11.5v-1a2.5 2.5 0 0 1 5 0v1m-5.5 0h6v4h-6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Admin</span>';
+          adminLink.style.cssText = 'display:inline-flex;align-items:center;gap:.35rem;margin-left:1rem;padding:.25rem .55rem;border:1px solid rgba(255,255,255,.28);border-radius:999px;color:rgba(255,255,255,.78);font-size:.78rem;line-height:1.2;text-decoration:none;vertical-align:middle;transition:color .2s ease,border-color .2s ease;';
+          const icon = adminLink.querySelector('svg');
+          icon.style.cssText = 'width:14px;height:14px;flex:none;';
+          adminLink.addEventListener('mouseenter', () => { adminLink.style.color = '#ffffff'; adminLink.style.borderColor = 'rgba(255,255,255,.7)'; });
+          adminLink.addEventListener('mouseleave', () => { adminLink.style.color = 'rgba(255,255,255,.78)'; adminLink.style.borderColor = 'rgba(255,255,255,.28)'; });
+          footerBottom.querySelector('p')?.append(' ', adminLink);
+        }
+      }
+    }
   }
 
   window.CPS_LAYOUT = { setActive, renderHeader, renderFooter };
