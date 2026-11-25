@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Events Calendar | Center for Philippine Studies</title>
+  <link rel="icon" href="/assets/logo.jpg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body class="admin-body" data-nav="admin">
+  <a class="skip-link" href="#adminMain">Skip to content</a>
+  <div id="siteHeader"></div>
+  <script src="/js/nav-config.js"></script>
+  <script src="/js/layout.js"></script>
+  <main id="adminMain" class="admin-shell admin-events-shell">
+    <section id="eventsAccessPanel" class="admin-panel" hidden>
+      <p class="eyebrow eyebrow--blue">Website Management</p>
+      <h1>Checking administrator access…</h1>
+    </section>
+    <section id="eventsDashboard" hidden>
+      <div class="admin-heading">
+        <div><p class="eyebrow eyebrow--blue">Website Management</p><h1>Events calendar</h1><p id="eventsSignedInAs" class="admin-muted"></p></div>
+        <details class="admin-nav-dropdown">
+          <summary>Dashboard navigation <span aria-hidden="true">▾</span></summary>
+          <nav aria-label="Administrator sections">
+            <a href="/admin/">Content Management</a>
+            <a href="/admin/events.html" aria-current="page">Events Calendar</a>
+          </nav>
+        </details>
+        <button id="eventsSignOutBtn" class="admin-secondary" type="button">Sign out</button>
+      </div>
+            <section class="admin-panel" id="eventsManager">
+        <div class="admin-section-title"><div><p class="eyebrow eyebrow--blue">Plan and publish</p><h2>Events and calendar</h2><p class="admin-muted">Manage upcoming activities displayed on the homepage.</p></div><button id="eventResetBtn" class="admin-secondary" type="button">New event</button></div>
+        <form id="eventForm" class="post-form">
+          <input id="eventId" type="hidden">
+          <div class="admin-form-grid">
+            <div><label for="eventTitle">Event title</label><input id="eventTitle" maxlength="180" required></div>
+            <div><label for="eventStatus">Status</label><select id="eventStatus"><option value="draft">Draft</option><option value="published">Publish on website</option><option value="cancelled">Cancelled</option></select></div>
+          </div>
+          <div class="admin-form-grid">
+            <div><label for="eventDate">Date</label><input id="eventDate" type="date" required></div>
+            <div><label for="eventLocation">Venue / Location</label><input id="eventLocation" maxlength="200" placeholder="New Era University, Quezon City"></div>
+          </div>
+          <div class="admin-form-grid">
+            <div><label for="eventStart">Start time</label><input id="eventStart" type="time"></div>
+            <div><label for="eventEnd">End time</label><input id="eventEnd" type="time"></div>
+          </div>
+          <label for="eventDescription">Description</label><textarea id="eventDescription" rows="4" maxlength="1200" placeholder="Describe the event, audience, and important details."></textarea>
+          <label for="eventImage">Event cover image</label><input id="eventImage" type="file" accept="image/png,image/jpeg,image/webp">
+          <p class="admin-hint">Optional. JPG, PNG, or WebP, maximum 5 MB.</p>
+          <div id="eventImagePreview" class="image-preview" hidden></div>
+          <button class="btn btn-primary admin-submit" type="submit">Save event</button>
+          <p id="eventMessage" class="admin-message" role="status"></p>
+        </form>
+        <div class="admin-calendar-toolbar">
+          <h3 id="calendarMonthLabel">Event calendar</h3>
+          <div><button id="calendarPrev" class="admin-secondary" type="button" aria-label="Previous month">←</button><button id="calendarToday" class="admin-secondary" type="button">Today</button><button id="calendarNext" class="admin-secondary" type="button" aria-label="Next month">→</button></div>
+        </div>
+        <div id="eventCalendar" class="admin-calendar" aria-label="Monthly event calendar"></div>
+        <div class="admin-section-title admin-event-list-heading"><h3>All events</h3><button id="refreshEventsBtn" class="admin-secondary" type="button">Refresh events</button></div>
+        <div id="eventsAdminList" class="admin-posts" aria-live="polite"><p class="admin-muted">Loading events…</p></div>
+      </section>
+    </section>
+  </main>
+  <div id="siteFooter"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/js/supabase-client.js"></script>
+  <script>
+    (async () => {
+      const db = window.cpsSupabase;
+      if (!db) { window.location.replace('/admin/'); return; }
+      const { data: { user } } = await db.auth.getUser();
+      if (!user) { window.location.replace('/admin/'); return; }
+      const { data: admin, error } = await db.from('admin_users').select('user_id').eq('user_id', user.id).maybeSingle();
+      if (error || !admin) { await db.auth.signOut(); window.location.replace('/admin/'); return; }
+      document.getElementById('eventsSignedInAs').textContent = 'Signed in as ' + user.email;
+      document.getElementById('eventsDashboard').hidden = false;
+      document.getElementById('eventsSignOutBtn').addEventListener('click', async () => { await db.auth.signOut(); window.location.replace('/admin/'); });
+    })();
+  </script>
+  <script src="/admin-events.js"></script>
+</body>
+</html>
