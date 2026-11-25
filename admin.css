@@ -683,3 +683,58 @@
   .admin-body #dashboardPanel .admin-overview-card:hover{transform:none}
 }
 
+/* One consistent button treatment across the admin dashboard. */
+.admin-body #dashboardPanel .admin-nav-dropdown summary,
+.admin-body .site-header .admin-header-signout{
+  box-sizing:border-box;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-width:116px;
+  min-height:42px;
+  padding:0 14px;
+  border:1px solid #d8e1eb;
+  border-radius:8px;
+  background:#fff;
+  color:#244968;
+  font:inherit;
+  font-size:.86rem;
+  font-weight:700;
+  line-height:1;
+  text-decoration:none;
+  white-space:nowrap;
+  box-shadow:0 1px 2px rgba(20,45,70,.04);
+  cursor:pointer;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease;
+}
+.admin-body #dashboardPanel .admin-nav-dropdown summary:hover,
+.admin-body .site-header .admin-header-signout:hover{
+  background:#f2f7fb;
+  border-color:#9db4ca;
+  color:#173b5d;
+}
+.admin-body #dashboardPanel .admin-nav-dropdown[open] summary{
+  background:#edf4fa;
+  border-color:#9db4ca;
+  color:#173b5d;
+}
+.admin-body #dashboardPanel .admin-nav-dropdown summary:focus-visible,
+.admin-body .site-header .admin-header-signout:focus-visible{
+  outline:3px solid rgba(49,95,136,.28);
+  outline-offset:2px;
+}
+.admin-body .site-header .admin-header-signout:active,
+.admin-body #dashboardPanel .admin-nav-dropdown summary:active{
+  background:#e8f0f7;
+}
+@media(max-width:640px){
+  .admin-body #dashboardPanel .admin-nav-dropdown summary,
+  .admin-body .site-header .admin-header-signout{
+    min-width:104px;
+    min-height:40px;
+    padding:0 12px;
+    font-size:.8rem;
+  }
+}
+
