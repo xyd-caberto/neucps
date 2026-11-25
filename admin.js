@@ -39,6 +39,8 @@
 
   $('signOutBtn').addEventListener('click', async () => { await client.auth.signOut(); showLogin(); });
   $('refreshBtn').addEventListener('click', loadPosts);
+  ['postSearch', 'categoryFilter', 'statusFilter'].forEach(id => $(id).addEventListener(id === 'postSearch' ? 'input' : 'change', renderPosts));
+  $('clearFiltersBtn').addEventListener('click', () => { $('postSearch').value = ''; $('categoryFilter').value = 'all'; $('statusFilter').value = 'all'; renderPosts(); });
   $('resetFormBtn').addEventListener('click', resetForm);
   $('postTitle').addEventListener('input', () => { if (!$('postId').value) $('postSlug').value = slugify($('postTitle').value); });
   $('postImage').addEventListener('change', () => {
@@ -57,25 +59,56 @@
     $('totalCount').textContent = posts.length;
     $('publishedCount').textContent = posts.filter(p => p.status === 'published').length;
     $('draftCount').textContent = posts.filter(p => p.status === 'draft').length;
+    $('archivedCount').textContent = posts.filter(p => p.status === 'archived').length;
     renderPosts();
   }
 
   function renderPosts() {
     const host = $('postsList');
     host.replaceChildren();
-    if (!posts.length) { host.textContent = 'No content yet. Create your first news article or announcement above.'; return; }
-    posts.forEach(post => {
+    const query = $('postSearch').value.trim().toLowerCase();
+    const category = $('categoryFilter').value;
+    const statusFilter = $('statusFilter').value;
+    const visible = posts.filter(post => {
+      const matchesText = !query || [post.title, post.excerpt, post.slug, post.content].some(value => (value || '').toLowerCase().includes(query));
+      return matchesText && (category === 'all' || post.category === category) && (statusFilter === 'all' || post.status === statusFilter);
+    });
+    $('postResults').textContent = 'Showing ' + visible.length + ' of ' + posts.length + ' posts';
+    if (!visible.length) {
+      host.textContent = posts.length ? 'No posts match these filters.' : 'No content yet. Create your first news article or announcement above.';
+      return;
+    }
+    visible.forEach(post => {
       const item = document.createElement('article'); item.className = 'admin-post';
-      const info = document.createElement('div');
+      const info = document.createElement('div'); info.className = 'admin-post-info';
       const title = document.createElement('h3'); title.textContent = post.title;
-      const meta = document.createElement('p'); meta.textContent = post.category + ' · ' + new Date(post.created_at).toLocaleDateString();
-      const status = document.createElement('span'); status.className = 'status-pill'; status.textContent = post.status;
+      const meta = document.createElement('p');
+      const date = post.updated_at || post.created_at;
+      meta.textContent = (post.category === 'news' ? 'News' : 'Announcement') + ' · Updated ' + new Date(date).toLocaleDateString();
+      const status = document.createElement('span'); status.className = 'status-pill status-' + post.status; status.textContent = post.status;
       info.append(title, meta, status);
       const actions = document.createElement('div'); actions.className = 'admin-post-actions';
       const edit = document.createElement('button'); edit.type = 'button'; edit.textContent = 'Edit'; edit.addEventListener('click', () => editPost(post));
+      const stateAction = document.createElement('button'); stateAction.type = 'button';
+      if (post.status === 'published') { stateAction.textContent = 'Move to draft'; stateAction.addEventListener('click', () => changeStatus(post, 'draft')); }
+      else { stateAction.textContent = post.status === 'archived' ? 'Restore draft' : 'Publish'; stateAction.addEventListener('click', () => changeStatus(post, post.status === 'archived' ? 'draft' : 'published')); }
+      actions.append(edit, stateAction);
+      if (post.status !== 'archived') {
+        const archive = document.createElement('button'); archive.type = 'button'; archive.textContent = 'Archive'; archive.addEventListener('click', () => changeStatus(post, 'archived')); actions.append(archive);
+      }
       const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'danger'; remove.textContent = 'Delete'; remove.addEventListener('click', () => deletePost(post));
-      actions.append(edit, remove); item.append(info, actions); host.append(item);
+      actions.append(remove); item.append(info, actions); host.append(item);
     });
+  }
+
+  async function changeStatus(post, status) {
+    const label = status === 'published' ? 'publish' : status === 'archived' ? 'archive' : 'move to drafts';
+    if (status === 'archived' && !window.confirm('Archive "' + post.title + '"? It will no longer appear publicly.')) return;
+    const now = new Date().toISOString();
+    const publishedAt = status === 'published' ? (post.published_at || now) : null;
+    const { error } = await client.from('posts').update({ status, published_at: publishedAt, updated_at: now }).eq('id', post.id);
+    if (error) { window.alert('Could not ' + label + ': ' + error.message); return; }
+    await loadPosts();
   }
 
   function editPost(post) {
@@ -119,7 +152,7 @@
     let result;
     if ($('postId').value) result = await client.from('posts').update(record).eq('id', $('postId').value);
     else result = await client.from('posts').insert({ ...record, author_id: user.id });
-    if (result.error) return message('editorMessage', result.error.message);
+    if (result.error) {\n      const detail = result.error.code === '23505' ? 'That URL slug is already in use. Please choose a different slug.' : result.error.message;\n      return message('editorMessage', detail);\n    }
     message('editorMessage', 'Content saved successfully.', true);
     resetForm(); await loadPosts();
   });
