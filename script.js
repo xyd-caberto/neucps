@@ -231,6 +231,8 @@
     });
     clearBtn.addEventListener('click', () => { input.value = ''; runSearch(); input.focus(); });
 
+    document.addEventListener('cps:homepage-content-loaded', runSearch);
+
     searchForm.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!runSearch()) return;
