@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow"><title>Website Content | Center for Philippine Studies</title>
+  <link rel="icon" href="/assets/logo.jpg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/admin.css">
+</head>
+<body class="admin-body" data-nav="admin">
+  <a class="skip-link" href="#adminMain">Skip to content</a><div id="siteHeader"></div>
+  <script src="/js/nav-config.js"></script><script src="/js/layout.js"></script>
+  <main id="adminMain" class="admin-shell">
+    <section id="loginPanel" class="admin-panel admin-login">
+      <p class="eyebrow eyebrow--blue">Website Management</p><h1>Administrator sign in</h1>
+      <p class="admin-muted">Sign in with the authorized website administrator account.</p>
+      <form id="loginForm"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="username" required value="roddneycaberto@gmail.com">
+        <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required>
+        <button class="btn btn-primary admin-submit" type="submit">Sign in</button></form>
+      <p id="loginMessage" class="admin-message" role="status"></p>
+    </section>
+    <section id="contentDashboard" hidden>
+      <div class="admin-heading"><div><p class="eyebrow eyebrow--blue">Manage website</p><h1>Website content</h1><p id="signedInAs" class="admin-muted"></p></div>
+        <details class="admin-nav-dropdown"><summary>Dashboard navigation <span aria-hidden="true">▾</span></summary><nav aria-label="Administrator sections">
+          <a href="/admin/">Dashboard</a><a href="/admin/news.html">News and announcements</a><a href="/admin/events.html">Events calendar</a><a href="/admin/content.html" aria-current="page">Website content</a>
+        </nav></details>
+      </div>
+      <section class="admin-panel">
+        <p class="eyebrow eyebrow--blue">Publication · Readings · Videos · Programs</p><h2>Edit website sections</h2>
+        <p class="admin-muted">Choose a content collection, edit its JSON data, then save. The public pages will use the saved Supabase version. Keep the existing field names and structure so page layouts continue to work.</p>
+        <label for="contentKey">Content collection</label>
+        <select id="contentKey">
+          <option value="journal">Publication – About the Journal</option><option value="editorial-board">Publication – Editorial Board</option>
+          <option value="editorial-policy">Publication – Editorial Policy</option><option value="volumes">Publication – Volumes and articles</option>
+          <option value="books">Publication – Books</option><option value="readings">Readings – Categories and articles</option>
+          <option value="videos">Videos – Collections and videos</option><option value="programs">Programs – HAMM and Level Up</option>
+          <option value="authors">Author profiles</option>
+        </select>
+        <label for="contentJson">Content data (JSON)</label><textarea id="contentJson" rows="22" spellcheck="false" style="font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88rem"></textarea>
+        <div class="admin-section-title" style="margin-top:1rem"><p id="contentStatus" class="admin-message" role="status"></p><div><button id="reloadContent" class="admin-secondary" type="button">Discard changes / Reload</button> <button id="saveContent" class="btn btn-primary admin-submit" type="button">Save website content</button></div></div>
+      </section>
+    </section>
+  </main>
+  <div id="siteFooter"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/supabase-client.js"></script><script src="/admin-content.js"></script>
+</body></html>
