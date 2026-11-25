@@ -38,3 +38,26 @@
 .status-pill{display:inline-block;margin-top:.35rem;padding:.2rem .65rem;border-radius:999px;background:var(--light-blue);color:var(--blue);font-size:.75rem;font-weight:700;text-transform:capitalize}
 .admin-body .site-footer{margin-top:1rem}
 @media(max-width:640px){.admin-shell{width:calc(100% - 2rem)}.admin-form-grid,.admin-stats{grid-template-columns:1fr}.admin-post{align-items:flex-start;flex-direction:column}.admin-heading,.admin-section-title{align-items:flex-start;flex-direction:column}.admin-heading #signOutBtn,.admin-section-title button{align-self:flex-start}}
+
+
+/* Admin-only header: keep the site identity, replace navigation with a dashboard label. */
+.admin-body .site-header .primary-nav{display:none!important}
+.admin-body .site-header .header-inner::after{
+  content:"ADMIN DASHBOARD";
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:.45rem .9rem;
+  border:1px solid var(--border);
+  border-left:3px solid var(--red);
+  border-radius:999px;
+  background:var(--light-blue);
+  color:var(--blue);
+  font-size:.72rem;
+  font-weight:800;
+  letter-spacing:.12em;
+  white-space:nowrap;
+}
+@media(max-width:1180px){
+  .admin-body .site-header .nav-toggle{display:none!important}
+}
