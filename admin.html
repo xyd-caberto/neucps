@@ -9,13 +9,12 @@
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/admin.css">
 </head>
-<body class="admin-body">
-  <main class="admin-shell">
-    <header class="admin-topbar">
-      <a class="admin-brand" href="index.html">NEU <span>Center for Philippine Studies</span></a>
-      <a href="bulletin.html">View public bulletin ↗</a>
-    </header>
-
+<body class="admin-body" data-nav="admin">
+  <a class="skip-link" href="#adminMain">Skip to content</a>
+  <div id="siteHeader"></div>
+  <script src="/js/nav-config.js"></script>
+  <script src="/js/layout.js"></script>
+  <main id="adminMain" class="admin-shell">
     <section id="loginPanel" class="admin-panel admin-login">
       <p class="eyebrow eyebrow--blue">Content Management</p>
       <h1>Administrator sign in</h1>
@@ -68,6 +67,7 @@
       </section>
     </section>
   </main>
+  <div id="siteFooter"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/js/supabase-client.js"></script>
