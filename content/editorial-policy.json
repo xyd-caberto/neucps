@@ -1,0 +1,33 @@
+{
+  "_help": "Editorial policy sections. body = list of paragraphs. documents = downloadable files under /documents/ (leave file empty until uploaded).",
+  "intro": "Placeholder: short introduction to the journal's editorial policy.",
+  "sections": [
+    {
+      "id": "publication-ethics",
+      "title": "Publication Ethics",
+      "body": [
+        "Placeholder: publication ethics statement."
+      ]
+    },
+    {
+      "id": "peer-review",
+      "title": "Peer Review",
+      "body": [
+        "Placeholder: peer review process."
+      ]
+    },
+    {
+      "id": "submission-policies",
+      "title": "Submission Policies",
+      "body": [
+        "Placeholder: submission guidelines and policies."
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "label": "Editorial policy document (PDF)",
+      "file": ""
+    }
+  ]
+}

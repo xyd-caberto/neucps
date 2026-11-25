@@ -1,0 +1,85 @@
+{
+  "_help": "Video galleries. For each video set ONE of: embedUrl (YouTube/Vimeo embed link, https only), file (self-hosted video under /assets/videos/), or externalUrl (opens in a new tab). thumbnail = image under /assets/thumbnails/. Route: /videos/<categorySlug>/<videoId>.",
+  "categories": [
+    {
+      "slug": "rizal-lecture-series",
+      "title": "Rizal Lecture Series",
+      "description": "Placeholder: description of the Rizal Lecture Series video collection.",
+      "videos": [
+        {
+          "id": "video-1",
+          "title": "Video title placeholder 1",
+          "date": "",
+          "description": "Video description placeholder. Replace with a short summary of the video.",
+          "thumbnail": "",
+          "embedUrl": "",
+          "file": "",
+          "externalUrl": "",
+          "placeholder": true
+        },
+        {
+          "id": "video-2",
+          "title": "Video title placeholder 2",
+          "date": "",
+          "description": "Video description placeholder. Replace with a short summary of the video.",
+          "thumbnail": "",
+          "embedUrl": "",
+          "file": "",
+          "externalUrl": "",
+          "placeholder": true
+        },
+        {
+          "id": "video-3",
+          "title": "Video title placeholder 3",
+          "date": "",
+          "description": "Video description placeholder. Replace with a short summary of the video.",
+          "thumbnail": "",
+          "embedUrl": "",
+          "file": "",
+          "externalUrl": "",
+          "placeholder": true
+        }
+      ]
+    },
+    {
+      "slug": "kasaysayan-at-kulturang-pilipino",
+      "title": "Kasaysayan at Kulturang Pilipino",
+      "description": "Placeholder: description of the Kasaysayan at Kulturang Pilipino video collection.",
+      "videos": [
+        {
+          "id": "video-1",
+          "title": "Video title placeholder 1",
+          "date": "",
+          "description": "Video description placeholder. Replace with a short summary of the video.",
+          "thumbnail": "",
+          "embedUrl": "",
+          "file": "",
+          "externalUrl": "",
+          "placeholder": true
+        },
+        {
+          "id": "video-2",
+          "title": "Video title placeholder 2",
+          "date": "",
+          "description": "Video description placeholder. Replace with a short summary of the video.",
+          "thumbnail": "",
+          "embedUrl": "",
+          "file": "",
+          "externalUrl": "",
+          "placeholder": true
+        },
+        {
+          "id": "video-3",
+          "title": "Video title placeholder 3",
+          "date": "",
+          "description": "Video description placeholder. Replace with a short summary of the video.",
+          "thumbnail": "",
+          "embedUrl": "",
+          "file": "",
+          "externalUrl": "",
+          "placeholder": true
+        }
+      ]
+    }
+  ]
+}

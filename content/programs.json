@@ -1,0 +1,101 @@
+{
+  "_help": "Programs. photos[].src = image under /assets/programs/ ; resources[] = file under /documents/programs/ or an external url. Route: /programs/<slug>.",
+  "programs": [
+    {
+      "slug": "hamm",
+      "title": "HAMM",
+      "tagline": "Program tagline placeholder",
+      "description": [
+        "Placeholder: program description."
+      ],
+      "objectives": [
+        "Objective placeholder 1",
+        "Objective placeholder 2",
+        "Objective placeholder 3"
+      ],
+      "activities": [
+        "Activity placeholder 1",
+        "Activity placeholder 2",
+        "Activity placeholder 3"
+      ],
+      "photos": [
+        {
+          "src": "",
+          "caption": "Photograph caption placeholder"
+        },
+        {
+          "src": "",
+          "caption": "Photograph caption placeholder"
+        },
+        {
+          "src": "",
+          "caption": "Photograph caption placeholder"
+        },
+        {
+          "src": "",
+          "caption": "Photograph caption placeholder"
+        }
+      ],
+      "resources": [
+        {
+          "label": "Related resource placeholder 1",
+          "file": "",
+          "url": ""
+        },
+        {
+          "label": "Related resource placeholder 2",
+          "file": "",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "slug": "level-up",
+      "title": "Level Up",
+      "tagline": "Program tagline placeholder",
+      "description": [
+        "Placeholder: program description."
+      ],
+      "objectives": [
+        "Objective placeholder 1",
+        "Objective placeholder 2",
+        "Objective placeholder 3"
+      ],
+      "activities": [
+        "Activity placeholder 1",
+        "Activity placeholder 2",
+        "Activity placeholder 3"
+      ],
+      "photos": [
+        {
+          "src": "",
+          "caption": "Photograph caption placeholder"
+        },
+        {
+          "src": "",
+          "caption": "Photograph caption placeholder"
+        },
+        {
+          "src": "",
+          "caption": "Photograph caption placeholder"
+        },
+        {
+          "src": "",
+          "caption": "Photograph caption placeholder"
+        }
+      ],
+      "resources": [
+        {
+          "label": "Related resource placeholder 1",
+          "file": "",
+          "url": ""
+        },
+        {
+          "label": "Related resource placeholder 2",
+          "file": "",
+          "url": ""
+        }
+      ]
+    }
+  ]
+}

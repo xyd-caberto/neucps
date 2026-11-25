@@ -1,0 +1,265 @@
+{
+  "_help": "Reading categories and their articles. thumbnail = image under /assets/thumbnails/ ; document = file under /documents/articles/ ; date = ISO date (YYYY-MM-DD) ; body = list of paragraphs. Route: /readings/<categorySlug>/<articleId>.",
+  "categories": [
+    {
+      "slug": "history-and-culture",
+      "title": "History and Culture",
+      "description": "Placeholder: description of the History and Culture category.",
+      "articles": [
+        {
+          "id": "article-1",
+          "title": "Article title placeholder 1",
+          "authors": [
+            "author-1"
+          ],
+          "date": "",
+          "description": "Article description placeholder. Replace with a short summary of the article.",
+          "thumbnail": "",
+          "document": "",
+          "body": [
+            "Placeholder: article text will appear here. Alternatively, upload a document and set the \"document\" field."
+          ],
+          "placeholder": true
+        },
+        {
+          "id": "article-2",
+          "title": "Article title placeholder 2",
+          "authors": [
+            "author-2"
+          ],
+          "date": "",
+          "description": "Article description placeholder. Replace with a short summary of the article.",
+          "thumbnail": "",
+          "document": "",
+          "body": [
+            "Placeholder: article text will appear here. Alternatively, upload a document and set the \"document\" field."
+          ],
+          "placeholder": true
+        },
+        {
+          "id": "article-3",
+          "title": "Article title placeholder 3",
+          "authors": [
+            "author-3"
+          ],
+          "date": "",
+          "description": "Article description placeholder. Replace with a short summary of the article.",
+          "thumbnail": "",
+          "document": "",
+          "body": [
+            "Placeholder: article text will appear here. Alternatively, upload a document and set the \"document\" field."
+          ],
+          "placeholder": true
+        }
+      ]
+    },
+    {
+      "slug": "economy-and-governance",
+      "title": "Economy and Governance",
+      "description": "Placeholder: description of the Economy and Governance category.",
+      "articles": [
+        {
+          "id": "article-1",
+          "title": "Article title placeholder 1",
+          "authors": [
+            "author-1"
+          ],
+          "date": "",
+          "description": "Article description placeholder. Replace with a short summary of the article.",
+          "thumbnail": "",
+          "document": "",
+          "body": [
+            "Placeholder: article text will appear here. Alternatively, upload a document and set the \"document\" field."
+          ],
+          "placeholder": true
+        },
+        {
+          "id": "article-2",
+          "title": "Article title placeholder 2",
+          "authors": [
+            "author-2"
+          ],
+          "date": "",
+          "description": "Article description placeholder. Replace with a short summary of the article.",
+          "thumbnail": "",
+          "document": "",
+          "body": [
+            "Placeholder: article text will appear here. Alternatively, upload a document and set the \"document\" field."
+          ],
+          "placeholder": true
+        },
+        {
+          "id": "article-3",
+          "title": "Article title placeholder 3",
+          "authors": [
+            "author-3"
+          ],
+          "date": "",
+          "description": "Article description placeholder. Replace with a short summary of the article.",
+          "thumbnail": "",
+          "document": "",
+          "body": [
+            "Placeholder: article text will appear here. Alternatively, upload a document and set the \"document\" field."
+          ],
+          "placeholder": true
+        }
+      ]
+    },
+    {
+      "slug": "literature",
+      "title": "Literature",
+      "description": "Placeholder: description of the Literature category.",
+      "articles": [
+        {
+          "id": "article-1",
+          "title": "Article title placeholder 1",
+          "authors": [
+            "author-1"
+          ],
+          "date": "",
+          "description": "Article description placeholder. Replace with a short summary of the article.",
+          "thumbnail": "",
+          "document": "",
+          "body": [
+            "Placeholder: article text will appear here. Alternatively, upload a document and set the \"document\" field."
+          ],
+          "placeholder": true
+        },
+        {
+          "id": "article-2",
+          "title": "Article title placeholder 2",
+          "authors": [
+            "author-2"
+          ],
+          "date": "",
+          "description": "Article description placeholder. Replace with a short summary of the article.",
+          "thumbnail": "",
+          "document": "",
+          "body": [
+            "Placeholder: article text will appear here. Alternatively, upload a document and set the \"document\" field."
+          ],
+          "placeholder": true
+        },
+        {
+          "id": "article-3",
+          "title": "Article title placeholder 3",
+          "authors": [
+            "author-3"
+          ],
+          "date": "",
+          "description": "Article description placeholder. Replace with a short summary of the article.",
+          "thumbnail": "",
+          "document": "",
+          "body": [
+            "Placeholder: article text will appear here. Alternatively, upload a document and set the \"document\" field."
+          ],
+          "placeholder": true
+        }
+      ]
+    },
+    {
+      "slug": "sports-and-leisure",
+      "title": "Sports and Leisure",
+      "description": "Placeholder: description of the Sports and Leisure category.",
+      "articles": [
+        {
+          "id": "article-1",
+          "title": "Article title placeholder 1",
+          "authors": [
+            "author-1"
+          ],
+          "date": "",
+          "description": "Article description placeholder. Replace with a short summary of the article.",
+          "thumbnail": "",
+          "document": "",
+          "body": [
+            "Placeholder: article text will appear here. Alternatively, upload a document and set the \"document\" field."
+          ],
+          "placeholder": true
+        },
+        {
+          "id": "article-2",
+          "title": "Article title placeholder 2",
+          "authors": [
+            "author-2"
+          ],
+          "date": "",
+          "description": "Article description placeholder. Replace with a short summary of the article.",
+          "thumbnail": "",
+          "document": "",
+          "body": [
+            "Placeholder: article text will appear here. Alternatively, upload a document and set the \"document\" field."
+          ],
+          "placeholder": true
+        },
+        {
+          "id": "article-3",
+          "title": "Article title placeholder 3",
+          "authors": [
+            "author-3"
+          ],
+          "date": "",
+          "description": "Article description placeholder. Replace with a short summary of the article.",
+          "thumbnail": "",
+          "document": "",
+          "body": [
+            "Placeholder: article text will appear here. Alternatively, upload a document and set the \"document\" field."
+          ],
+          "placeholder": true
+        }
+      ]
+    },
+    {
+      "slug": "feature-articles",
+      "title": "Feature Articles",
+      "description": "Placeholder: description of the Feature Articles category.",
+      "articles": [
+        {
+          "id": "article-1",
+          "title": "Article title placeholder 1",
+          "authors": [
+            "author-1"
+          ],
+          "date": "",
+          "description": "Article description placeholder. Replace with a short summary of the article.",
+          "thumbnail": "",
+          "document": "",
+          "body": [
+            "Placeholder: article text will appear here. Alternatively, upload a document and set the \"document\" field."
+          ],
+          "placeholder": true
+        },
+        {
+          "id": "article-2",
+          "title": "Article title placeholder 2",
+          "authors": [
+            "author-2"
+          ],
+          "date": "",
+          "description": "Article description placeholder. Replace with a short summary of the article.",
+          "thumbnail": "",
+          "document": "",
+          "body": [
+            "Placeholder: article text will appear here. Alternatively, upload a document and set the \"document\" field."
+          ],
+          "placeholder": true
+        },
+        {
+          "id": "article-3",
+          "title": "Article title placeholder 3",
+          "authors": [
+            "author-3"
+          ],
+          "date": "",
+          "description": "Article description placeholder. Replace with a short summary of the article.",
+          "thumbnail": "",
+          "document": "",
+          "body": [
+            "Placeholder: article text will appear here. Alternatively, upload a document and set the \"document\" field."
+          ],
+          "placeholder": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "_help": "Author profiles. Articles, books and volumes refer to authors by id. photo = path under /assets/authors/ (e.g. /assets/authors/jane-doe.jpg).",
+  "authors": [
+    {
+      "id": "author-1",
+      "name": "Author name placeholder 1",
+      "affiliation": "Affiliation placeholder",
+      "photo": "",
+      "bio": "Author biography placeholder. Replace with the author's profile text.",
+      "placeholder": true
+    },
+    {
+      "id": "author-2",
+      "name": "Author name placeholder 2",
+      "affiliation": "Affiliation placeholder",
+      "photo": "",
+      "bio": "Author biography placeholder. Replace with the author's profile text.",
+      "placeholder": true
+    },
+    {
+      "id": "author-3",
+      "name": "Author name placeholder 3",
+      "affiliation": "Affiliation placeholder",
+      "photo": "",
+      "bio": "Author biography placeholder. Replace with the author's profile text.",
+      "placeholder": true
+    }
+  ]
+}

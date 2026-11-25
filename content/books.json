@@ -1,0 +1,44 @@
+{
+  "_help": "Books. cover = image under /assets/covers/ ; pdf = file under /documents/books/ ; date = ISO date (YYYY-MM-DD) ; purchaseUrl optional. Route: /publication/books/<id>.",
+  "books": [
+    {
+      "id": "book-1",
+      "title": "Book title placeholder 1",
+      "authors": [
+        "author-1"
+      ],
+      "date": "",
+      "description": "Book description placeholder. Replace with the book's summary.",
+      "cover": "",
+      "pdf": "",
+      "purchaseUrl": "",
+      "placeholder": true
+    },
+    {
+      "id": "book-2",
+      "title": "Book title placeholder 2",
+      "authors": [
+        "author-2"
+      ],
+      "date": "",
+      "description": "Book description placeholder. Replace with the book's summary.",
+      "cover": "",
+      "pdf": "",
+      "purchaseUrl": "",
+      "placeholder": true
+    },
+    {
+      "id": "book-3",
+      "title": "Book title placeholder 3",
+      "authors": [
+        "author-3"
+      ],
+      "date": "",
+      "description": "Book description placeholder. Replace with the book's summary.",
+      "cover": "",
+      "pdf": "",
+      "purchaseUrl": "",
+      "placeholder": true
+    }
+  ]
+}

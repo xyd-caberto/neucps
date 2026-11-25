@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Center for Philippine Studies | New Era University</title>
+  <meta name="description" content="Publications, readings, videos and programs of the Center for Philippine Studies at New Era University.">
+  <link rel="icon" href="/assets/logo.jpg">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!--
+    Application shell for every routed page (/publication, /readings, /videos, /programs).
+    The server returns this file for those URLs; js/router.js renders the page into #app.
+  -->
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div id="siteHeader"></div>
+  <script src="/js/nav-config.js"></script>
+  <script src="/js/layout.js"></script>
+
+  <main id="main">
+    <div id="app">
+      <div class="loading" role="status"><span class="loading__dot"></span><span class="loading__dot"></span><span class="loading__dot"></span><span class="visually-hidden">Loading…</span></div>
+      <noscript><p class="container section">This page needs JavaScript to display its content.</p></noscript>
+    </div>
+  </main>
+  <p class="visually-hidden" id="routeAnnouncer" role="status" aria-live="polite"></p>
+
+  <div id="siteFooter"></div>
+
+  <script src="/script.js"></script>
+  <script type="module" src="/js/router.js"></script>
+</body>
+</html>

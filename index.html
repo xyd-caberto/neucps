@@ -8,63 +8,14 @@
   <link rel="icon" href="assets/logo.jpg">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-nav="home">
 
   <a class="skip-link" href="#main">Skip to main content</a>
 
   <!-- ============ SECTION 1: HEADER ============ -->
-  <header class="site-header" id="top">
-    <div class="container header-inner">
-      <a class="brand" href="index.html" aria-label="New Era University, Center for Philippine Studies – Home">
-        <img src="assets/logo.jpg" alt="" class="brand-logo" width="60" height="80">
-        <span class="brand-text">
-          <span class="brand-eyebrow">New Era University</span>
-          <span class="brand-title">Center for Philippine Studies</span>
-        </span>
-      </a>
-
-      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle navigation menu">
-        <span class="nav-toggle-bar"></span>
-        <span class="nav-toggle-bar"></span>
-        <span class="nav-toggle-bar"></span>
-      </button>
-
-      <nav class="primary-nav" id="primaryNav" aria-label="Primary">
-        <ul class="nav-list">
-          <li class="nav-item"><a href="index.html" class="nav-link active" aria-current="page">Home</a></li>
-          <li class="nav-item has-dropdown">
-            <button class="nav-link nav-trigger" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menu-about">About <svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <ul class="dropdown" id="menu-about">
-              <li><a class="dropdown-link" href="about.html#mission">Mission and Vision</a></li>
-              <li><a class="dropdown-link" href="about.html#board">Current Board of Advisors</a></li>
-              <li><a class="dropdown-link" href="about.html#timeline">Timeline</a></li>
-            </ul>
-          </li>
-          <li class="nav-item has-dropdown">
-            <button class="nav-link nav-trigger" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menu-bulletin">Bulletin <svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <ul class="dropdown" id="menu-bulletin">
-              <li><a class="dropdown-link" href="bulletin.html#news">News</a></li>
-              <li><a class="dropdown-link" href="bulletin.html#announcements">Announcements</a></li>
-            </ul>
-          </li>
-          <li class="nav-item has-dropdown">
-            <button class="nav-link nav-trigger" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menu-publications">Publications <svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <ul class="dropdown" id="menu-publications">
-              <li><a class="dropdown-link" href="publications.html#journal">Journal</a></li>
-              <li><a class="dropdown-link" href="publications.html#books">Books</a></li>
-            </ul>
-          </li>
-          <li class="nav-item has-dropdown">
-            <button class="nav-link nav-trigger" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menu-programs">Programs <svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <ul class="dropdown" id="menu-programs">
-              <li><a class="dropdown-link" href="programs.html#hamm">HAMM</a></li>
-              <li><a class="dropdown-link" href="programs.html#kkp">KKP</a></li>
-            </ul>
-          </li>
-        </ul>
-      </nav>
-    </div>
-  </header>
+  <div id="siteHeader"></div>
+  <script src="js/nav-config.js"></script>
+  <script src="js/layout.js"></script>
 
   <main id="main">
 
@@ -244,36 +195,7 @@
 
   </main>
 
-  <!-- ============ SECTION 5: FOOTER ============ -->
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <img src="assets/logo.jpg" alt="Center for Philippine Studies logo" class="footer-logo" width="60" height="80" loading="lazy">
-        <div>
-          <p class="footer-name">Center for Philippine Studies</p>
-          <p class="footer-sub">New Era University</p>
-        </div>
-      </div>
-
-      <address class="footer-contact">
-        <h2>Contact</h2>
-        <!-- Replace with the Center's official contact details -->
-        <p>No. 9 Central Avenue, New Era, Quezon City, Philippines</p>
-        <p><a href="mailto:cps@neu.edu.ph">cps@neu.edu.ph</a></p>
-        <p><a href="tel:+630000000000">+63 (00) 000-0000</a></p>
-      </address>
-
-      <!-- Social media: add official links here when provided.
-      <div class="footer-social">
-        <a href="#" aria-label="Facebook">…</a>
-      </div> -->
-    </div>
-    <div class="footer-bottom">
-      <div class="container">
-        <p>&copy; <span id="year">2026</span> Center for Philippine Studies, New Era University. All rights reserved.</p>
-      </div>
-    </div>
-  </footer>
+  <div id="siteFooter"></div>
 
   <script src="script.js"></script>
 </body>

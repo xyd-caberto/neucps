@@ -1,0 +1,26 @@
+{
+  "_help": "Content of the Publication landing page (About the Journal). Plain text – not clickable.",
+  "title": "Journal title placeholder",
+  "about": [
+    "Placeholder: introductory information about the journal will appear here. Replace this paragraph with the journal's description, scope and aims.",
+    "Placeholder: add a second paragraph about the journal's history, audience or focus areas."
+  ],
+  "facts": [
+    {
+      "label": "Publisher",
+      "value": "Placeholder"
+    },
+    {
+      "label": "ISSN",
+      "value": "Placeholder"
+    },
+    {
+      "label": "Frequency",
+      "value": "Placeholder"
+    },
+    {
+      "label": "Language",
+      "value": "Placeholder"
+    }
+  ]
+}

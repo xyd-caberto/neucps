@@ -1,0 +1,13 @@
+# Netlify / Cloudflare Pages: clean URLs for the routed sections.
+# Unknown URLs automatically get 404.html.
+/publications.html  /publication      301
+/programs.html      /programs/hamm    301
+
+/publication        /app.html  200
+/publication/*      /app.html  200
+/readings           /app.html  200
+/readings/*         /app.html  200
+/videos             /app.html  200
+/videos/*           /app.html  200
+/programs           /app.html  200
+/programs/*         /app.html  200

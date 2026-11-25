@@ -22,13 +22,13 @@
     if (!header.contains(e.target)) setNav(false);
     if (!e.target.closest('.has-dropdown')) closeAll();
   });
-  window.matchMedia('(min-width: 961px)').addEventListener('change', () => { setNav(false); closeAll(); });
+  window.matchMedia('(min-width: 1181px)').addEventListener('change', () => { setNav(false); closeAll(); });
 
   /* ---------- Header: dropdown menus ----------
      Desktop: open on hover or click (a click on a hover-opened menu "pins" it open).
      Mobile: tap to expand/collapse as an accordion. */
   const dropdownItems = Array.from(nav.querySelectorAll('.has-dropdown'));
-  const hoverMQ = window.matchMedia('(min-width: 961px) and (hover: hover)');
+  const hoverMQ = window.matchMedia('(min-width: 1181px) and (hover: hover)');
   const closeTimers = new WeakMap();
   let usingKeyboard = false;
 

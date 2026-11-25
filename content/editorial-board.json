@@ -1,0 +1,42 @@
+{
+  "_help": "Editorial board members. photo = path under /assets/authors/ . profileUrl is optional.",
+  "intro": "Placeholder: introduction to the editorial board.",
+  "members": [
+    {
+      "id": "member-1",
+      "name": "Member name placeholder 1",
+      "position": "Position placeholder",
+      "affiliation": "Affiliation placeholder",
+      "photo": "",
+      "profileUrl": "",
+      "placeholder": true
+    },
+    {
+      "id": "member-2",
+      "name": "Member name placeholder 2",
+      "position": "Position placeholder",
+      "affiliation": "Affiliation placeholder",
+      "photo": "",
+      "profileUrl": "",
+      "placeholder": true
+    },
+    {
+      "id": "member-3",
+      "name": "Member name placeholder 3",
+      "position": "Position placeholder",
+      "affiliation": "Affiliation placeholder",
+      "photo": "",
+      "profileUrl": "",
+      "placeholder": true
+    },
+    {
+      "id": "member-4",
+      "name": "Member name placeholder 4",
+      "position": "Position placeholder",
+      "affiliation": "Affiliation placeholder",
+      "photo": "",
+      "profileUrl": "",
+      "placeholder": true
+    }
+  ]
+}

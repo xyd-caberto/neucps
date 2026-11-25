@@ -1,0 +1,140 @@
+{
+  "_help": "Journal volumes. cover = image under /assets/covers/ ; pdf = file under /documents/volumes/ ; each article may have its own pdf under /documents/articles/. Route: /publication/volumes/<id>/<articleId>.",
+  "volumes": [
+    {
+      "id": "volume-1",
+      "number": "1",
+      "year": "YYYY",
+      "title": "Volume title placeholder",
+      "description": "Volume description placeholder. Replace with a short summary of this volume's contents.",
+      "cover": "",
+      "pdf": "",
+      "placeholder": true,
+      "articles": [
+        {
+          "id": "article-1",
+          "title": "Article title placeholder 1",
+          "authors": [
+            "author-1"
+          ],
+          "pages": "",
+          "abstract": "Abstract placeholder. Replace with the article abstract.",
+          "pdf": "",
+          "placeholder": true
+        },
+        {
+          "id": "article-2",
+          "title": "Article title placeholder 2",
+          "authors": [
+            "author-2"
+          ],
+          "pages": "",
+          "abstract": "Abstract placeholder. Replace with the article abstract.",
+          "pdf": "",
+          "placeholder": true
+        },
+        {
+          "id": "article-3",
+          "title": "Article title placeholder 3",
+          "authors": [
+            "author-3"
+          ],
+          "pages": "",
+          "abstract": "Abstract placeholder. Replace with the article abstract.",
+          "pdf": "",
+          "placeholder": true
+        }
+      ]
+    },
+    {
+      "id": "volume-2",
+      "number": "2",
+      "year": "YYYY",
+      "title": "Volume title placeholder",
+      "description": "Volume description placeholder. Replace with a short summary of this volume's contents.",
+      "cover": "",
+      "pdf": "",
+      "placeholder": true,
+      "articles": [
+        {
+          "id": "article-1",
+          "title": "Article title placeholder 1",
+          "authors": [
+            "author-1"
+          ],
+          "pages": "",
+          "abstract": "Abstract placeholder. Replace with the article abstract.",
+          "pdf": "",
+          "placeholder": true
+        },
+        {
+          "id": "article-2",
+          "title": "Article title placeholder 2",
+          "authors": [
+            "author-2"
+          ],
+          "pages": "",
+          "abstract": "Abstract placeholder. Replace with the article abstract.",
+          "pdf": "",
+          "placeholder": true
+        },
+        {
+          "id": "article-3",
+          "title": "Article title placeholder 3",
+          "authors": [
+            "author-3"
+          ],
+          "pages": "",
+          "abstract": "Abstract placeholder. Replace with the article abstract.",
+          "pdf": "",
+          "placeholder": true
+        }
+      ]
+    },
+    {
+      "id": "volume-3",
+      "number": "3",
+      "year": "YYYY",
+      "title": "Volume title placeholder",
+      "description": "Volume description placeholder. Replace with a short summary of this volume's contents.",
+      "cover": "",
+      "pdf": "",
+      "placeholder": true,
+      "articles": [
+        {
+          "id": "article-1",
+          "title": "Article title placeholder 1",
+          "authors": [
+            "author-1"
+          ],
+          "pages": "",
+          "abstract": "Abstract placeholder. Replace with the article abstract.",
+          "pdf": "",
+          "placeholder": true
+        },
+        {
+          "id": "article-2",
+          "title": "Article title placeholder 2",
+          "authors": [
+            "author-2"
+          ],
+          "pages": "",
+          "abstract": "Abstract placeholder. Replace with the article abstract.",
+          "pdf": "",
+          "placeholder": true
+        },
+        {
+          "id": "article-3",
+          "title": "Article title placeholder 3",
+          "authors": [
+            "author-3"
+          ],
+          "pages": "",
+          "abstract": "Abstract placeholder. Replace with the article abstract.",
+          "pdf": "",
+          "placeholder": true
+        }
+      ]
+    }
+  ]
+}

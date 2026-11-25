@@ -1,0 +1,155 @@
+/* =========================================================
+   Client-side router (History API, no dependencies).
+   The server maps /publication, /readings, /videos and
+   /programs (and everything below them) to app.html – see
+   server.js, .htaccess and _redirects.
+   ========================================================= */
+import * as V from './views.js';
+import { esc } from './components.js';
+
+const app = document.getElementById('app');
+const announcer = document.getElementById('routeAnnouncer');
+const SPA_PATH = /^\/(publication|readings|videos|programs)(\/|$)/;
+
+/* Route table: pattern -> view. ":name" segments become params. */
+const ROUTES = [
+  ['/publication', V.publicationHome],
+  ['/publication/editorial-board', V.editorialBoard],
+  ['/publication/editorial-policy', V.editorialPolicy],
+  ['/publication/volumes', V.volumesIndex],
+  ['/publication/volumes/:volumeId', V.volumeDetail],
+  ['/publication/volumes/:volumeId/:articleId', V.volumeArticle],
+  ['/publication/books', V.booksIndex],
+  ['/publication/books/:bookId', V.bookDetail],
+  ['/readings', V.sectionIndex('readings')],
+  ['/readings/:category', V.readingsCategory],
+  ['/readings/:category/:articleId', V.readingArticle],
+  ['/videos', V.sectionIndex('videos')],
+  ['/videos/:category', V.videoGallery],
+  ['/videos/:category/:videoId', V.videoDetail],
+  ['/programs', V.sectionIndex('programs')],
+  ['/programs/:slug', V.programPage],
+].map(([pattern, view]) => {
+  const keys = [];
+  const source = pattern.split('/').map((seg) => (seg.startsWith(':') ? (keys.push(seg.slice(1)), '([^/]+)') : seg)).join('/');
+  return { re: new RegExp(`^${source}$`), keys, view };
+});
+
+const normalize = (p) => (p.replace(/\/{2,}/g, '/').replace(/(.)\/$/, '$1'));
+
+function match(pathname) {
+  for (const r of ROUTES) {
+    const m = r.re.exec(pathname);
+    if (m) {
+      try { return { view: r.view, params: Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])])) }; }
+      catch { return null; }
+    }
+  }
+  return null;
+}
+
+/* Keep unknown URLs out of search indexes (the server can't return a 404 status for them on static hosts) */
+function setRobots(noindex) {
+  let meta = document.querySelector('meta[name="robots"]');
+  if (noindex && !meta) { meta = document.createElement('meta'); meta.name = 'robots'; meta.content = 'noindex'; document.head.append(meta); }
+  else if (!noindex && meta) meta.remove();
+}
+
+/* ---------- Render ---------- */
+let renderToken = 0;
+
+async function render(pathname, { focus = true, scrollY = null } = {}) {
+  const token = ++renderToken;
+  const found = match(pathname);
+  const spinner = setTimeout(() => {
+    if (token === renderToken) app.innerHTML = '<div class="loading" role="status"><span class="loading__dot"></span><span class="loading__dot"></span><span class="loading__dot"></span><span class="visually-hidden">Loading…</span></div>';
+  }, 150);
+
+  let view;
+  try {
+    view = found ? await found.view(found.params) : V.notFoundView();
+  } catch (err) {
+    view = err instanceof V.NotFound ? V.notFoundView() : (console.error(err), V.errorView(err));
+  }
+  clearTimeout(spinner);
+  if (token !== renderToken) return; // a newer navigation superseded this one
+
+  app.innerHTML = view.html;
+  document.title = view.title;
+  announcer.textContent = view.title.split(' | ')[0];
+  window.CPS_LAYOUT?.setActive(pathname);
+  setRobots(view.notFound);
+  view.after?.(app);
+  initReveal(app);
+
+  const hashTarget = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (hashTarget) hashTarget.scrollIntoView();
+  else window.scrollTo(0, scrollY ?? 0);
+  if (focus) document.getElementById('pageTitle')?.focus({ preventScroll: true });
+}
+
+/* ---------- Scroll-in animation (fade + one-off sheen on volume/book covers) ---------- */
+function initReveal(root) {
+  const items = Array.from(root.querySelectorAll('.reveal'));
+  const settle = (el, delay) => setTimeout(() => { el.style.transitionDelay = ''; el.classList.add('is-settled'); }, delay + 900);
+  if (!('IntersectionObserver' in window)) { items.forEach((el) => el.classList.add('is-visible', 'is-settled')); return; }
+  let batch = 0;
+  const io = new IntersectionObserver((entries) => {
+    batch = 0;
+    entries.filter((e) => e.isIntersecting).forEach((e) => {
+      const el = e.target;
+      const delay = Math.min(batch++, 8) * 80;
+      el.style.transitionDelay = `${delay}ms`;
+      el.style.setProperty('--d', `${delay}ms`);
+      el.classList.add('is-visible');
+      settle(el, delay);
+      io.unobserve(el);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
+  items.forEach((el) => io.observe(el));
+}
+
+/* ---------- Navigation ---------- */
+function navigate(to) {
+  history.replaceState({ scrollY: window.scrollY }, '');
+  history.pushState({}, '', to);
+  render(normalize(location.pathname));
+}
+
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest('a[href]');
+  if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+  const url = new URL(a.href, location.href);
+  if (url.origin !== location.origin || !SPA_PATH.test(url.pathname)) return; // normal page load
+  if (url.pathname === location.pathname && url.search === location.search) {
+    if (url.hash) return; // in-page anchor: let the browser scroll
+    e.preventDefault();
+    return;
+  }
+  e.preventDefault();
+  navigate(url.pathname + url.search + url.hash);
+});
+
+window.addEventListener('popstate', () => render(normalize(location.pathname), { focus: false, scrollY: history.state?.scrollY ?? 0 }));
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+/* Images whose file is missing fall back to the labelled placeholder */
+document.addEventListener('error', (e) => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement) || !img.parentElement) return;
+  if (img.dataset.ph !== undefined) {
+    const holder = img.parentElement;
+    holder.classList.add('is-placeholder');
+    holder.insertAdjacentHTML('afterbegin', `<span class="placeholder-label">${esc(img.dataset.ph)}</span>`);
+    img.remove();
+  } else if (img.hasAttribute('data-ph-avatar')) {
+    img.parentElement.classList.add('is-placeholder');
+    img.remove();
+  }
+}, true);
+
+/* ---------- Start ---------- */
+const initial = normalize(location.pathname);
+if (initial !== location.pathname) history.replaceState({}, '', initial + location.search + location.hash); // drop trailing slash
+render(initial, { focus: false });
