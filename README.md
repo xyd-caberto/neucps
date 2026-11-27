@@ -39,6 +39,8 @@ One dashboard with a collapsible sidebar (`admin/index.html`, code in `admin/js/
 - **Forms:** fields are defined in `admin/js/schemas.js`.
 - **Images:** display settings (alt text, fit, focal point, ratio, size, mobile image) are saved beside each image and applied by `js/cms-site.js`. Crop and resize save a new file and keep the original.
 - **Media library:** use *Import earlier uploads* once to list files uploaded before the upgrade. Files referenced by content or drafts cannot be deleted.
+- **Content blocks:** run `supabase/cms-blocks.sql` once (after `cms-upgrade.sql`) to enable blocks on bulletin posts. Section pages need no extra SQL. All blocks are drawn by `js/blocks.js`, which rebuilds rich text from an allow-list. A *Hidden* block is not shown, but its text is still in the published data, so don't use it for private material.
+- **Autosave:** saves drafts after a pause and never publishes. For published bulletins and events it keeps a private recovery copy. New items are autosaved only after the first manual save.
 - Once a section has been published from the CMS, `site_content` takes priority over the matching `content/*.json` file.
 
 ## Deployment

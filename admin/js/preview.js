@@ -21,8 +21,8 @@ export function previewPage(route, docs) {
   show((frame) => { frame.src = `${path}?preview=1${hash ? `#${hash}` : ''}`; });
 }
 
-export function previewCard({ title, kicker, text, body = [], image, imageSettings = {} }) {
+export function previewCard({ title, kicker, text, body = [], blocks = [], image, imageSettings = {} }) {
   const card = pub.grid([pub.card({ media: image ? { src: image, alt: imageSettings.alt || '', kind: 'thumb', settings: imageSettings } : null, kicker, title: title || 'Untitled', text })]);
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="${location.origin}/"><link rel="stylesheet" href="/style.css"><style>.reveal{opacity:1!important;transform:none!important}</style></head><body><section class="section"><div class="container">${card}<div class="article"><div class="prose">${pub.paragraphs(body)}</div></div></div></section><script src="/js/cms-site.js"><\/script></body></html>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="${location.origin}/"><link rel="stylesheet" href="/style.css"><style>.reveal{opacity:1!important;transform:none!important}</style></head><body><section class="section"><div class="container">${card}<div class="article"><div class="prose">${pub.paragraphs(body)}</div>${window.cpsBlocks.html(blocks)}</div></div></section><script src="/js/cms-site.js"><\/script></body></html>`;
   show((frame) => { frame.srcdoc = html; });
 }

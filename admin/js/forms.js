@@ -2,6 +2,7 @@
 import { h, button, labelled, select, confirmDialog, busy, state, toast } from './ui.js';
 import { imageField, pickAsset, upload, TYPES, kindOf } from './media.js';
 import { uniqueId, validUrl } from './model.js';
+import { richTextField, blocksField, validateBlocks } from './blocks-editor.js';
 
 export function renderFields(fields, data, changed, ctx = {}) {
   return fields.map((f) => field(f, data, changed, ctx));
@@ -17,6 +18,9 @@ function field(f, data, changed, ctx) {
       changed();
     }, f.note);
   }
+  if (f.type === 'richtext') return richTextField(label, data[f.name] || '', set);
+  if (f.type === 'blocks') return blocksField(label, data, f.name, changed, ctx);
+  if (f.type === 'select') return labelled(label, select(f.options, data[f.name] || f.options[0][0], set));
   if (f.type === 'file') {
     const kind = f.accept || 'document';
     const input = h('input', { value: data[f.name] || '', placeholder: 'No file selected', onInput: (e) => set(e.target.value.trim()) });
@@ -79,6 +83,7 @@ export function validate(fields, data, prefix = '') {
     const v = data[f.name];
     if (f.required && !String(v ?? '').trim()) problems.push(`${prefix}${f.label} is required.`);
     if ((f.type === 'url' || f.type === 'file') && v && !validUrl(v, f)) problems.push(`${prefix}${f.label} is not a valid link.`);
+    if (f.type === 'blocks') problems.push(...validateBlocks(v, prefix));
     if (f.type === 'repeater') (v || []).forEach((row, i) => problems.push(...validate(f.fields, row, `${prefix}${f.label} ${i + 1}: `)));
   }
   return problems;

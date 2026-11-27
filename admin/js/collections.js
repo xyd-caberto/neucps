@@ -6,7 +6,7 @@ import * as M from './model.js';
 import { loadDoc, update } from './store.js';
 import { renderFields, validate } from './forms.js';
 import { previewPage } from './preview.js';
-import { needsSetup } from './media.js';
+import { createAutosave } from './autosave.js';
 
 const TITLES = { volumes: 'Volumes', books: 'Books', readings: 'Readings', videos: 'Videos', 'editorial-board': 'Editorial Board', authors: 'Authors', programs: 'Programs' };
 const titleOf = (def, x) => x[def.titleKey || 'title'] || '(untitled)';
@@ -122,7 +122,18 @@ async function entryEditor(root, def, key, id) {
   const saved = h('span', { class: 'save-state', role: 'status' });
   const showStatus = (d) => status.replaceChildren(pill(isNew ? 'draft' : M.statusOf(d.working, d.published, def, item[def.idKey])));
   let current = doc;
-  const changed = () => { state.dirty = true; saved.textContent = 'Unsaved changes'; };
+  // New entries are not autosaved: their web address is fixed by the first save.
+  const auto = createAutosave({ view: root, status: saved, enabled: () => state.setup.drafts && !isNew, persist: async () => {
+    const issues = validate(def.fields, item);
+    if (issues.length) throw new Error(issues[0]);
+    current = await update(key, ({ published, working }) => {
+      if (!M.find(working, def, item[def.idKey])) throw new Error('This entry was deleted elsewhere.');
+      return { published, working: M.put(working, def, item, group) };
+    });
+    showStatus(current);
+    return 'Draft autosaved';
+  } });
+  const changed = () => auto.touch();
 
   const ensureId = (d) => {
     if (item[def.idKey]) return;
@@ -132,7 +143,7 @@ async function entryEditor(root, def, key, id) {
   async function save(publish, btn) {
     const issues = validate(def.fields, item);
     if (issues.length) return problems(issues);
-    return busy(btn, async () => {
+    return busy(btn, () => auto.exclusive(async () => {
       const wasNew = isNew;
       current = await update(key, ({ published, working }) => {
         if (wasNew) ensureId({ working, published });
@@ -140,10 +151,11 @@ async function entryEditor(root, def, key, id) {
         const next = M.put(working, def, item, group);
         return { working: next, published: publish ? M.publishEntry(published, next, def, item[def.idKey]) : published };
       });
-      isNew = false; state.dirty = false; saved.textContent = `Saved at ${new Date().toLocaleTimeString()}`; showStatus(current);
+      isNew = false; saved.textContent = `Saved at ${new Date().toLocaleTimeString()}`; showStatus(current);
       toast(publish ? 'Published. The public website is updated.' : 'Draft saved. The public website is unchanged.');
       if (wasNew) { replaceUrl(`#/collection/${key}/edit/${encodeURIComponent(item[def.idKey])}`); }
-    });
+      return true;
+    }));
   }
 
   function preview() {
@@ -177,9 +189,18 @@ export async function singlePage(root, name) {
   let doc = await loadDoc(def.key);
   const data = M.clone(doc.working);
   const status = h('span'); const saved = h('span', { class: 'save-state', role: 'status' });
-  const touched = () => { state.dirty = true; saved.textContent = 'Unsaved changes'; };
+  const auto = createAutosave({ view: root, status: saved, enabled: () => state.setup.drafts, persist: async () => {
+    const issues = validate(def.fields, data);
+    if (issues.length) throw new Error(issues[0]);
+    doc = await update(def.key, ({ published, working }) => ({ published, working: merge(working) }));
+    showStatus();
+    return 'Draft autosaved';
+  } });
+  const touched = () => auto.touch();
   const mine = (source) => Object.fromEntries(def.fields.flatMap((f) => [f.name, `${f.name}Settings`]).map((n) => [n, source[n]]));
-  const showStatus = () => status.replaceChildren(pill(M.same(mine(doc.working), mine(doc.published)) ? 'published' : 'changed'));
+  // An empty list means the same as no list, so it is not an "unpublished change".
+  const filled = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && !(Array.isArray(v) && !v.length)));
+  const showStatus = () => status.replaceChildren(pill(M.same(filled(mine(doc.working)), filled(mine(doc.published))) ? 'published' : 'changed'));
   // Only this page's fields are written, so lists sharing the document are left alone.
   const merge = (target) => {
     const next = { ...target };
@@ -189,18 +210,20 @@ export async function singlePage(root, name) {
   const save = (publish, btn) => {
     const issues = validate(def.fields, data);
     if (issues.length) return problems(issues);
-    return busy(btn, async () => {
+    return busy(btn, () => auto.exclusive(async () => {
       doc = await update(def.key, ({ published, working }) => ({ working: merge(working), published: publish ? merge(published) : published }));
-      state.dirty = false; saved.textContent = `Saved at ${new Date().toLocaleTimeString()}`; showStatus();
+      saved.textContent = `Saved at ${new Date().toLocaleTimeString()}`; showStatus();
       toast(publish ? 'Published. The public website is updated.' : 'Draft saved. The public website is unchanged.');
-    });
+      return true;
+    }));
   };
   const discard = async (e) => {
     const btn = e.target;
     if (!await confirmDialog('Discard draft changes?', 'This page returns to the published version.', 'Discard')) return;
     for (const f of def.fields) for (const n of [f.name, `${f.name}Settings`]) { if (doc.published[n] === undefined) delete data[n]; else data[n] = M.clone(doc.published[n]); }
+    state.dirty = true;
     await save(false, btn);
-    await singlePage(root, name);
+    if (!state.dirty) await singlePage(root, name);
   };
   const preview = () => previewPage(def.route, { [def.key]: merge(doc.working) });
   root.replaceChildren(pageHead(def.title, 'Changes reach the public website only when you publish.'), draftNotice() || '',

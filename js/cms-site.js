@@ -100,6 +100,9 @@
     };
     list('board', a.board, (m) => card(m.photo, m.photoSettings, 'square', m.name, m.position, m.name, m.affiliation));
     list('timeline', a.timeline, (t) => card(t.image, t.imageSettings, 'thumb', '', t.date, t.title, t.text));
+    q('#main .cms-blocks-section')?.remove();
+    const extra = window.cpsBlocks?.render(a.blocks);
+    if (extra?.childElementCount) { const section = el('section', 'section cms-blocks-section'); const box = el('div', 'container'); box.append(extra); section.append(box); q('#main').append(section); }
   }
 
   const db = window.cpsSupabase;

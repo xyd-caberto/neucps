@@ -41,6 +41,7 @@ export async function publicationHome() {
         <dl class="facts">${facts}</dl>
       </div>
     </section>
+    ${j.blocks?.length ? ui.section({ body: ui.blocks(j.blocks) }) : ''}
     ${ui.section({ id: 'explore', eyebrow: 'Publication', title: 'Explore', body: explore, alt: true })}`;
   return page({ title: 'Publication', lead: j.title, crumbs: [{ label: 'Publication' }], body });
 }
@@ -65,7 +66,7 @@ export async function editorialPolicy() {
     title: 'Policies', eyebrow: 'Editorial Policy',
     body: `<div class="policy-layout">
       <aside class="toc" aria-label="On this page"><p class="toc__title">On this page</p><ul>${toc}</ul></aside>
-      <div class="policy-content">${d.intro ? `<p class="section-intro">${esc(d.intro)}</p>` : ''}${blocks}${docs ? `<div class="actions">${docs}</div>` : ''}</div>
+      <div class="policy-content">${d.intro ? `<p class="section-intro">${esc(d.intro)}</p>` : ''}${blocks}${ui.blocks(d.blocks)}${docs ? `<div class="actions">${docs}</div>` : ''}</div>
     </div>`,
   });
   return page({ title: 'Editorial Policy', crumbs: [PUBLICATION, { label: 'Editorial Policy' }], body });
@@ -107,6 +108,7 @@ export async function volumeDetail({ volumeId }) {
         </div>
       </div>
     </div></section>
+    ${v.blocks?.length ? ui.section({ body: ui.blocks(v.blocks) }) : ''}
     ${ui.section({ id: 'articles', eyebrow: `Volume ${v.number}`, title: 'Articles', alt: true,
       body: (rows.length ? `<div class="article-list">${rows.join('')}</div>` : ui.emptyState('No articles yet', 'Add articles to this volume in content/volumes.json.')) + ui.pager(prev, next) })}`;
   return page({ title: `Volume ${v.number}`, lead: `${v.title} · ${v.year}`, crumbs: [PUBLICATION, { label: 'Volumes', href: '/publication/volumes' }, { label: `Volume ${v.number}` }], body });
@@ -127,6 +129,7 @@ export async function volumeArticle({ volumeId, articleId }) {
       ${ui.metaList([['Authors', ui.authorNames(a.authors, authors)], ['Volume', `${v.number} (${v.year})`], ['Pages', a.pages]])}
       <h2>Abstract</h2>
       <div class="prose">${ui.paragraphs([a.abstract])}</div>
+      ${ui.blocks(a.blocks)}
       <div class="actions">${ui.docButton(a.pdf, 'Read article (PDF)')}<a class="btn btn-outline" href="${base}">Back to Volume ${esc(v.number)}</a></div>
       ${(a.authors || []).length ? `<h2>About the author${a.authors.length > 1 ? 's' : ''}</h2>${ui.authorList(a.authors, authors)}` : ''}
       ${ui.pager(prev, next)}
@@ -171,6 +174,7 @@ export async function bookDetail({ bookId }) {
         </div>
       </div>
     </div></section>
+    ${b.blocks?.length ? ui.section({ body: ui.blocks(b.blocks) }) : ''}
     ${(b.authors || []).length ? ui.section({ title: 'About the author' + (b.authors.length > 1 ? 's' : ''), alt: true, body: ui.authorList(b.authors, authors) + ui.pager(prev, next) }) : ''}`;
   return page({ title: b.title, lead: ui.authorNames(b.authors, authors), crumbs: [PUBLICATION, { label: 'Books', href: '/publication/books' }, { label: 'Book' }], body });
 }
@@ -212,6 +216,7 @@ export async function readingArticle({ category, articleId }) {
       ${ui.metaList([['Authors', ui.authorNames(a.authors, authors)], ['Date', ui.fmtDate(a.date) || 'Date placeholder'], ['Category', cat.title]])}
       <p class="lead-text">${esc(a.description)}</p>
       <div class="prose">${ui.paragraphs(a.body)}</div>
+      ${ui.blocks(a.blocks)}
       <div class="actions">${ui.docButton(a.document, 'Open article document')}<a class="btn btn-outline" href="/readings/${esc(cat.slug)}">More in ${esc(cat.title)}</a></div>
       ${(a.authors || []).length ? `<h2>About the author${a.authors.length > 1 ? 's' : ''}</h2>${ui.authorList(a.authors, authors)}` : ''}
       ${ui.pager(prev, next)}
@@ -249,6 +254,7 @@ export async function videoDetail({ category, videoId }) {
       ${ui.videoPlayer(v)}
       ${ui.metaList([['Date', ui.fmtDate(v.date) || 'Date placeholder'], ['Collection', cat.title]])}
       <p class="lead-text">${esc(v.description)}</p>
+      ${ui.blocks(v.blocks)}
       <div class="actions">${ui.linkButton(v.externalUrl, 'Watch on external site')}<a class="btn btn-outline" href="/videos/${esc(cat.slug)}">More in ${esc(cat.title)}</a></div>
       ${ui.pager(prev, next)}
     </div>`,
@@ -269,6 +275,7 @@ export async function programPage({ slug }) {
     ui.section({ id: 'description', eyebrow: p.title, title: 'Description', body: `<div class="prose">${ui.paragraphs(p.description)}</div>` }),
     ui.section({ id: 'objectives', eyebrow: p.title, title: 'Objectives', alt: true, body: ui.bullets(p.objectives) }),
     ui.section({ id: 'activities', eyebrow: p.title, title: 'Activities', body: ui.bullets(p.activities) }),
+    p.blocks?.length ? ui.section({ id: 'more', body: ui.blocks(p.blocks) }) : '',
     ui.section({ id: 'photographs', eyebrow: p.title, title: 'Photographs', alt: true, body: photos ? `<div class="gallery">${photos}</div>` : ui.emptyState('No photographs yet', 'Add photos in content/programs.json.') }),
     ui.section({ id: 'resources', eyebrow: p.title, title: 'Related Resources', body: resources ? `<ul class="resource-list">${resources}</ul>` : ui.emptyState('No resources yet', 'Add resources in content/programs.json.') }),
   ].join('');
