@@ -4,10 +4,10 @@
   const bulletin=document.getElementById('homeBulletinGrid');
   const eventList=document.getElementById('homeEventsList');
   if(!db||!bulletin||!eventList)return;
-  const makeImage=(url,alt)=>{const wrap=document.createElement('div');wrap.className='card-media';if(url){const img=document.createElement('img');img.src=url;img.alt=alt||'';img.loading='lazy';wrap.append(img);}return wrap;};
+  const makeImage=(url,alt,settings)=>{const wrap=document.createElement('div');wrap.className='card-media';if(url){const img=document.createElement('img');img.src=url;img.alt=settings?.alt||alt||'';img.loading='lazy';if(settings&&Object.keys(settings).length)img.dataset.cmsImage=JSON.stringify(settings);wrap.append(img);}return wrap;};
   const makeBulletin=post=>{
     const card=document.createElement('article');card.className='card';
-    if(post.cover_image)card.append(makeImage(post.cover_image,''));
+    if(post.cover_image)card.append(makeImage(post.cover_image,'',post.cover_settings));
     const body=document.createElement('div');body.className='card-body';
     const date=document.createElement('time');date.className='card-date';if(post.published_at){date.dateTime=post.published_at;date.textContent=new Date(post.published_at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});}
     const title=document.createElement('h3');title.textContent=post.title;
@@ -17,7 +17,7 @@
   };
   const makeEvent=event=>{
     const card=document.createElement('article');card.className='card event-card';
-    const media=makeImage(event.cover_image,'');const badge=document.createElement('div');badge.className='date-badge';badge.setAttribute('aria-hidden','true');
+    const media=makeImage(event.cover_image,'',event.cover_settings);const badge=document.createElement('div');badge.className='date-badge';badge.setAttribute('aria-hidden','true');
     const d=new Date(event.event_date+'T12:00:00');const m=document.createElement('span');m.className='date-badge-month';m.textContent=d.toLocaleDateString(undefined,{month:'short'});const day=document.createElement('span');day.className='date-badge-day';day.textContent=d.getDate();badge.append(m,day);media.append(badge);card.append(media);
     const body=document.createElement('div');body.className='card-body';const title=document.createElement('h3');title.textContent=event.title;
     const meta=document.createElement('ul');meta.className='meta';
@@ -27,17 +27,19 @@
   };
   async function loadHero(){
     try{
-      const {data,error}=await db.from('site_content').select('content').eq('content_key','homepage-hero').maybeSingle();
+      let preview=null;
+      if(new URLSearchParams(location.search).has('preview')){try{preview=JSON.parse(sessionStorage.getItem('cps-preview:homepage-hero'));}catch{}}
+      const {data,error}=preview?{data:{content:preview},error:null}:await db.from('site_content').select('content').eq('content_key','homepage-hero').maybeSingle();
       if(error||!data?.content?.slides)return;
       const slides=document.querySelectorAll('#carouselTrack .slide');
-      data.content.slides.forEach((item,index)=>{const img=slides[index]?.querySelector('img');if(img&&item.src){img.src=item.src;if(item.alt)img.alt=item.alt;img.style.objectFit=item.fit==='contain'?'contain':'cover';img.removeAttribute('data-placeholder');}});
+      data.content.slides.forEach((item,index)=>{const img=slides[index]?.querySelector('img');if(img&&item.src){img.src=item.src;if(item.alt)img.alt=item.alt;img.style.objectFit=item.fit==='contain'?'contain':'cover';img.removeAttribute('data-placeholder');delete img.dataset.desktopSrc;window.cpsApplyImage?.(img,item.imageSettings);}});
     }catch(error){console.warn('Could not load homepage hero settings:',error);}
   }
   async function load(){
     loadHero();
     const [postsResult,eventsResult]=await Promise.all([
-      db.from('posts').select('id,title,excerpt,cover_image,published_at').eq('status','published').order('published_at',{ascending:false}).limit(3),
-      db.from('events').select('id,title,event_date,start_time,location,description,cover_image').eq('status','published').gte('event_date',new Date().toISOString().slice(0,10)).order('event_date',{ascending:true}).order('start_time',{ascending:true}).limit(3)
+      db.from('posts').select('*').eq('status','published').order('published_at',{ascending:false}).limit(3),
+      db.from('events').select('*').eq('status','published').gte('event_date',new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)).order('event_date',{ascending:true}).order('start_time',{ascending:true}).limit(3)
     ]);
     bulletin.replaceChildren();eventList.replaceChildren();
     if(postsResult.error){bulletin.textContent='Unable to load bulletins right now.';}else if(!postsResult.data.length){bulletin.textContent='No bulletins have been published yet.';}else postsResult.data.forEach(p=>bulletin.append(makeBulletin(p)));

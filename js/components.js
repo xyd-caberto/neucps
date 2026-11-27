@@ -33,10 +33,12 @@ export const ICON = {
 };
 
 /* ---------- Media (cover / thumbnail / photo) ---------- */
-export function media({ src, alt = '', label = 'Image placeholder', kind = 'thumb', badge = false, play = false }) {
+const imageAttr = (settings) => (settings && Object.keys(settings).length ? ` data-cms-image="${esc(JSON.stringify(settings))}"` : '');
+
+export function media({ src, alt = '', label = 'Image placeholder', kind = 'thumb', badge = false, play = false, settings }) {
   const url = safeUrl(src);
   const inner = url
-    ? `<img src="${esc(url)}" alt="${esc(alt)}" loading="lazy" data-ph="${esc(label)}">`
+    ? `<img src="${esc(url)}" alt="${esc(settings?.alt || alt)}" loading="lazy" data-ph="${esc(label)}"${imageAttr(settings)}>`
     : `<span class="placeholder-label">${esc(label)}</span>`;
   return `<div class="card-media card-media--${kind}${play ? ' card-media--play' : ''}${url ? '' : ' is-placeholder'}">${inner}${badge ? '<span class="badge-ph">Placeholder</span>' : ''}${play ? `<span class="play-badge">${ICON.play}</span>` : ''}</div>`;
 }
@@ -109,7 +111,7 @@ export const authorNames = (ids, map) =>
 export function authorBox(a) {
   const url = safeUrl(a.photo);
   return `<div class="author-box">
-      <div class="avatar${url ? '' : ' is-placeholder'}">${url ? `<img src="${esc(url)}" alt="${esc(a.name)}" loading="lazy" data-ph-avatar>` : ICON.person}</div>
+      <div class="avatar${url ? '' : ' is-placeholder'}">${url ? `<img src="${esc(url)}" alt="${esc(a.photoSettings?.alt || a.name)}" loading="lazy" data-ph-avatar${imageAttr(a.photoSettings)}>` : ICON.person}</div>
       <div><h3>${esc(a.name)}</h3>${a.affiliation ? `<p class="author-affil">${esc(a.affiliation)}</p>` : ''}${a.bio ? `<p>${esc(a.bio)}</p>` : ''}</div>
     </div>`;
 }

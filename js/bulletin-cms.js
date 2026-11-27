@@ -7,8 +7,10 @@
   function makePost(post) {
     const article = document.createElement('article'); article.className = 'cms-post';
     if (post.cover_image) {
-      const img = document.createElement('img'); img.className = 'cms-post-image'; img.src = post.cover_image; img.alt = ''; img.loading = 'lazy';
-      article.append(img);
+      const img = document.createElement('img'); img.className = 'cms-post-image'; img.src = post.cover_image; img.alt = post.cover_settings?.alt || ''; img.loading = 'lazy';
+      if (post.cover_settings && Object.keys(post.cover_settings).length) img.dataset.cmsImage = JSON.stringify(post.cover_settings);
+      const frame = document.createElement('div'); frame.className = 'cms-post-media'; frame.append(img);
+      article.append(frame);
     }
     const body = document.createElement('div'); body.className = 'cms-post-body';
     const date = document.createElement('p'); date.className = 'cms-post-date';
@@ -26,7 +28,7 @@
   }
 
   async function load() {
-    const { data, error } = await client.from('posts').select('id,title,category,excerpt,content,cover_image,published_at').eq('status','published').order('published_at',{ascending:false});
+    const { data, error } = await client.from('posts').select('*').eq('status','published').order('published_at',{ascending:false});
     if (error) {
       Object.values(containers).forEach(el => { if (el) el.textContent = 'Unable to load updates right now.'; });
       console.error('Bulletin content error:', error.message); return;

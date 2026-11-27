@@ -7,73 +7,54 @@
   <title>Admin Dashboard | Center for Philippine Studies</title>
   <link rel="icon" href="/assets/logo.jpg">
   <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/admin.css">
+  <link rel="stylesheet" href="/admin/admin.css">
 </head>
-<body class="admin-body" data-nav="admin">
-  <a class="skip-link" href="#adminMain">Skip to content</a>
-  <div id="siteHeader"></div>
-  <script src="/js/nav-config.js"></script>
-  <script src="/js/layout.js"></script>
-  <main id="adminMain" class="admin-shell">
-    <section id="loginPanel" class="admin-panel admin-login">
-      <p class="eyebrow eyebrow--blue">Website Management</p>
+<body class="cms">
+  <section id="login" class="login" hidden>
+    <div class="login-card">
+      <img src="/assets/logo.jpg" alt="" width="60" height="80">
+      <p class="login-brand">Center for Philippine Studies<span>New Era University</span></p>
       <h1>Administrator sign in</h1>
-      <p class="admin-muted">Sign in with the administrator account authorized for this website.</p>
       <form id="loginForm">
         <label for="loginEmail">Email address</label>
-        <input id="loginEmail" type="email" autocomplete="username" required value="roddneycaberto@gmail.com">
+        <input id="loginEmail" type="email" autocomplete="username" required>
         <label for="loginPassword">Password</label>
         <input id="loginPassword" type="password" autocomplete="current-password" required>
-        <button class="btn btn-primary admin-submit" type="submit">Sign in</button>
+        <button class="btn-a btn-a--primary" type="submit">Sign in</button>
       </form>
-      <p id="loginMessage" class="admin-message" role="status"></p>
-    </section>
+      <p id="loginMessage" class="login-message" role="alert"></p>
+      <a href="/">Back to the website</a>
+    </div>
+  </section>
 
-    <section id="dashboardPanel" hidden>
-      <div class="admin-heading">
-        <div><p class="eyebrow eyebrow--blue">Website Management</p><h1>Admin dashboard</h1><p id="signedInAs" class="admin-muted"></p></div>
-        <details class="admin-nav-dropdown">
-          <summary>Dashboard navigation <span aria-hidden="true">▾</span></summary>
-          <nav aria-label="Administrator sections">
-            <a href="/admin/" aria-current="page">Dashboard</a>
-            <a href="/admin/news.html">News and announcements</a>
-            <a href="/admin/events.html">Events calendar</a>
-            <a href="/admin/content.html">Website content</a>
-          </nav>
-        </details>
-        <button id="signOutBtn" class="admin-secondary" type="button">Sign out</button>
+  <div id="app" class="app" hidden>
+    <a class="skip-link" id="skipLink" href="#view">Skip to content</a>
+    <aside id="sidebar" class="sidebar">
+      <div class="side-brand">
+        <img src="/assets/logo.jpg" alt="NEU CPS" width="36" height="48">
+        <span class="nav-label">Center for Philippine Studies<small>New Era University</small></span>
+        <button id="drawerClose" class="drawer-close" type="button" aria-label="Close navigation">×</button>
+        <button id="collapseBtn" class="collapse-btn" type="button" aria-controls="sidebar"></button>
       </div>
-
-      <div class="admin-stats" aria-label="Content summary">
-        <article><span id="totalCount">0</span><small>Total posts</small></article>
-        <article><span id="publishedCount">0</span><small>Published</small></article>
-        <article><span id="draftCount">0</span><small>Drafts</small></article>
-        <article><span id="archivedCount">0</span><small>Archived</small></article>
+      <nav aria-label="Administrator sections"><ul id="navList"></ul></nav>
+      <div class="side-foot">
+        <div class="profile"><span id="profileInitial" class="avatar-a" aria-hidden="true"></span><span class="nav-label">Administrator<small id="profileEmail"></small></span></div>
+        <a id="viewSite" class="nav-item-a" href="/" target="_blank" rel="noopener" title="View website"><span class="nav-label">View website</span></a>
+        <button id="logoutBtn" class="nav-item-a" type="button" title="Log out"><span class="nav-label">Log out</span></button>
       </div>
+    </aside>
+    <div id="scrim" class="scrim"></div>
+    <div id="mainColumn" class="main-column">
+      <div class="mobile-bar"><button id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"></button><img src="/assets/logo.jpg" alt="" width="27" height="36"><strong>NEU CPS Admin</strong></div>
+      <p id="setupBanner" class="notice notice--banner" hidden>Some features are off: run <code>supabase/cms-upgrade.sql</code> once in the Supabase SQL Editor, then reload.</p>
+      <main id="view" tabindex="-1"></main>
+    </div>
+    <div id="navTooltip" class="nav-tooltip" role="tooltip" hidden></div>
+  </div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
 
-      <section class="admin-panel admin-overview">
-        <p class="eyebrow eyebrow--blue">Manage your website</p>
-        <h2>Choose a management area</h2>
-        <p class="admin-muted">Each area has its own page to keep the dashboard organized.</p>
-        <div class="admin-overview-grid">
-          <a class="admin-overview-card" href="/admin/news.html">
-            <span class="admin-overview-icon" aria-hidden="true">▤</span>
-            <span><strong>News and announcements</strong><small>Create, edit, publish, and manage website posts.</small></span>
-            <span class="admin-overview-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="admin-overview-card" href="/admin/content.html"><span class="admin-overview-icon" aria-hidden="true">▧</span><span><strong>Website content</strong><small>Manage publications, readings, videos, programs, and authors.</small></span><span class="admin-overview-arrow" aria-hidden="true">→</span></a>
-          <a class="admin-overview-card" href="/admin/events.html">
-            <span class="admin-overview-icon" aria-hidden="true">▦</span>
-            <span><strong>Events calendar</strong><small>Add events and manage upcoming activities.</small></span>
-            <span class="admin-overview-arrow" aria-hidden="true">→</span>
-          </a>
-        </div>
-      </section>
-    </section>
-  </main>
-  <div id="siteFooter"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/js/supabase-client.js"></script>
-  <script src="/admin-home.js"></script>
+  <script type="module" src="/admin/js/main.js"></script>
 </body>
 </html>

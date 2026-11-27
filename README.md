@@ -30,6 +30,17 @@ Routed pages (`/publication`, `/readings`, `/videos`, `/programs`) need an HTTP 
 ## Adding content
 Add an object to the relevant JSON array with a unique `id`; its page and card appear automatically. Fill `cover`/`thumbnail`/`pdf` with paths, `video.embed` (https URL) or `video.file`. Empty fields render as clearly labelled "not yet uploaded" placeholders.
 
+## Admin CMS (`/admin/`)
+One dashboard with a collapsible sidebar (`admin/index.html`, code in `admin/js/`). The old `news.html`, `events.html` and `content.html` addresses redirect to it.
+
+**One-time setup:** run `supabase/cms-upgrade.sql` in the Supabase SQL Editor (after `schema.sql`, `events.sql`, `site-content.sql`). It only adds things: `content_drafts` (admin-only), `media_assets` (admin-only) and a `cover_settings` column on `posts` and `events`. Until it has run, the dashboard shows a notice, section content can only be published directly, and the media library is off.
+
+- **Sections:** published content lives in `site_content`; unpublished work lives in `content_drafts`. Publishing one entry leaves other drafts private. Delete, unpublish and reordering take effect on the live site immediately.
+- **Forms:** fields are defined in `admin/js/schemas.js`.
+- **Images:** display settings (alt text, fit, focal point, ratio, size, mobile image) are saved beside each image and applied by `js/cms-site.js`. Crop and resize save a new file and keep the original.
+- **Media library:** use *Import earlier uploads* once to list files uploaded before the upgrade. Files referenced by content or drafts cannot be deleted.
+- Once a section has been published from the CMS, `site_content` takes priority over the matching `content/*.json` file.
+
 ## Deployment
 - Netlify / Cloudflare Pages: `_redirects` included.
 - Apache: `.htaccess` included.

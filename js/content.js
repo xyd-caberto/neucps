@@ -6,6 +6,13 @@ export function load(name) {
     cache.set(
       name,
       (async () => {
+        // Admin preview: unsaved content handed over through this tab's sessionStorage.
+        if (new URLSearchParams(location.search).has('preview')) {
+          try {
+            const draft = JSON.parse(sessionStorage.getItem(`cps-preview:${name}`));
+            if (draft) return draft;
+          } catch { /* fall through to published content */ }
+        }
         const db = window.cpsSupabase;
         if (db) {
           try {
