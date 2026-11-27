@@ -1,16 +1,16 @@
-# Netlify / Cloudflare Pages: clean URLs for the routed sections.
-# Unknown URLs automatically get 404.html.
-# Serve the legacy /app URL with the SPA shell; router.js canonicalizes it
-# to /publication in the browser without a second HTTP redirect.
-/app                /app.html          200
+# Cloudflare Workers Static Assets uses auto-trailing-slash HTML handling:
+# /app.html canonicalizes to /app. Do not rewrite /app back to /app.html,
+# or any SPA rewrite through /app.html can create a redirect loop.
+# The extensionless /app path automatically serves app.html.
+# Legacy CMS links to /app are handled by js/router.js.
 /publications.html  /publication      301
 /programs.html      /programs/hamm    301
 
-/publication        /app.html  200
-/publication/*      /app.html  200
-/readings           /app.html  200
-/readings/*         /app.html  200
-/videos             /app.html  200
-/videos/*           /app.html  200
-/programs           /app.html  200
-/programs/*         /app.html  200
+/publication        /app              200
+/publication/*      /app              200
+/readings           /app              200
+/readings/*         /app              200
+/videos             /app              200
+/videos/*           /app              200
+/programs           /app              200
+/programs/*         /app              200
