@@ -8,19 +8,38 @@
 
   const FALLBACK = window.CPS_NAV || [];
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const safeHref = (v) => {
+  const LEGACY_APP_ROUTES = {
+    'home': '/', 'about': '/about.html',
+    'mission and vision': '/about.html#mission',
+    'current board of advisors': '/about.html#board', 'timeline': '/about.html#timeline',
+    'bulletin': '/bulletin.html', 'news': '/bulletin.html#news', 'announcements': '/bulletin.html#announcements',
+    'publication': '/publication', 'about the journal': '/publication',
+    'editorial board': '/publication/editorial-board', 'editorial policy': '/publication/editorial-policy',
+    'volumes': '/publication/volumes', 'books': '/publication/books',
+    'readings': '/readings', 'history and culture': '/readings/history-and-culture',
+    'economy and governance': '/readings/economy-and-governance', 'literature': '/readings/literature',
+    'sports and leisure': '/readings/sports-and-leisure', 'feature articles': '/readings/feature-articles',
+    'videos': '/videos', 'rizal lecture series': '/videos/rizal-lecture-series',
+    'kasaysayan at kulturang pilipino': '/videos/kasaysayan-at-kulturang-pilipino',
+    'programs': '/programs', 'hamm': '/programs/hamm', 'level up': '/programs/level-up',
+  };
+  const safeHref = (v, label = '') => {
     const s = String(v ?? '').trim();
     if (!s) return '';
     if (/^(https?:\/\/|mailto:|tel:)/i.test(s)) return s;
-    return /^[a-z][a-z0-9+.-]*:/i.test(s) || s.startsWith('//') ? '' : `/${s.replace(/^\/+/, '')}`;
+    if (/^\/app(?:\/|$|[?#])/i.test(s)) {
+      // Recover legacy CMS menu destinations from their visible labels.
+      return LEGACY_APP_ROUTES[String(label).trim().toLowerCase()] || '';
+    }
+    return /^[a-z][a-z0-9+.-]*:/i.test(s) || s.startsWith('//') ? '' : '/' + s.replace(/^\/+/, '');
   };
   const shown = (list) => (Array.isArray(list) ? list : []).filter((x) => x && !x.hidden && x.label);
 
   /* CMS menus: hidden and incomplete entries are dropped. Returns null if nothing usable. */
   function clean(menus) {
     const out = shown(menus).map((g) => {
-      const items = shown(g.items).map((i) => ({ label: i.label, href: safeHref(i.href) })).filter((i) => i.href);
-      return { key: g.key || '', label: g.label, href: safeHref(g.href), items: items.length ? items : null };
+      const items = shown(g.items).map((i) => ({ label: i.label, href: safeHref(i.href, i.label) })).filter((i) => i.href);
+      return { key: g.key || '', label: g.label, href: safeHref(g.href, g.label), items: items.length ? items : null };
     }).filter((g) => g.items || g.href);
     return out.length ? out : null;
   }
