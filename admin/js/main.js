@@ -102,8 +102,8 @@ async function detectSetup() {
     if (['42P01', '42703', 'PGRST205', 'PGRST204'].includes(error.code)) return true;
     throw error;
   };
-  const [drafts, media, p, e] = await Promise.all([missing('content_drafts', 'content_key'), missing('media_assets', 'id'), missing('posts', 'cover_settings'), missing('events', 'cover_settings')]);
-  state.setup = { drafts: !drafts, media: !media, imageColumns: !p && !e };
+  const [drafts, media, p, e, blocks] = await Promise.all([missing('content_drafts', 'content_key'), missing('media_assets', 'id'), missing('posts', 'cover_settings'), missing('events', 'cover_settings'), missing('posts', 'blocks')]);
+  state.setup = { drafts: !drafts, media: !media, imageColumns: !p && !e, postBlocks: !blocks };
 }
 
 function showLogin(message = '') {
@@ -123,7 +123,9 @@ async function authorize() {
   await detectSetup();
   state.user = user;
   $('profileEmail').textContent = user.email; $('profileInitial').textContent = user.email[0].toUpperCase();
-  $('setupBanner').hidden = Object.values(state.setup).every(Boolean);
+  const files = [(!state.setup.drafts || !state.setup.media || !state.setup.imageColumns) && 'supabase/cms-upgrade.sql', !state.setup.postBlocks && 'supabase/cms-blocks.sql'].filter(Boolean);
+  $('setupFiles').textContent = files.join(', then ');
+  $('setupBanner').hidden = !files.length;
   $('login').hidden = true; $('app').hidden = false;
   await route();
 }

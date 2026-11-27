@@ -46,7 +46,7 @@
     <div id="scrim" class="scrim"></div>
     <div id="mainColumn" class="main-column">
       <div class="mobile-bar"><button id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"></button><img src="/assets/logo.jpg" alt="" width="27" height="36"><strong>NEU CPS Admin</strong></div>
-      <p id="setupBanner" class="notice notice--banner" hidden>Some features are off: run <code>supabase/cms-upgrade.sql</code> once in the Supabase SQL Editor, then reload.</p>
+      <p id="setupBanner" class="notice notice--banner" hidden>Some features are off. In the website's Supabase SQL Editor, run <code id="setupFiles"></code>, then reload.</p>
       <main id="view" tabindex="-1"></main>
     </div>
     <div id="navTooltip" class="nav-tooltip" role="tooltip" hidden></div>
@@ -55,6 +55,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/js/supabase-client.js"></script>
+  <script src="/js/blocks.js"></script>
   <script type="module" src="/admin/js/main.js"></script>
 </body>
 </html>

@@ -32,6 +32,9 @@ export const ICON = {
   external: svg('<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>'),
 };
 
+/** CMS content blocks (see js/blocks.js). */
+export const blocks = (list) => window.cpsBlocks?.html(list) || '';
+
 /* ---------- Media (cover / thumbnail / photo) ---------- */
 const imageAttr = (settings) => (settings && Object.keys(settings).length ? ` data-cms-image="${esc(JSON.stringify(settings))}"` : '');
 

@@ -1,6 +1,6 @@
 /* Shared admin UI helpers. All dynamic text goes through DOM nodes, never innerHTML. */
 export const db = window.cpsSupabase;
-export const state = { user: null, dirty: false, hash: '', setup: { drafts: true, media: true, imageColumns: true } };
+export const state = { user: null, dirty: false, hash: '', setup: { drafts: true, media: true, imageColumns: true, postBlocks: true } };
 
 /** Change the address after a save without re-rendering the page. */
 export function replaceUrl(hash) { state.hash = hash; history.replaceState(null, '', hash); }

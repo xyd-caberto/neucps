@@ -18,11 +18,12 @@
     const title = document.createElement('h3'); title.textContent = post.title;
     const excerpt = document.createElement('p'); excerpt.textContent = post.excerpt || '';
     body.append(date, title, excerpt);
-    if (post.content) {
+    const extra = window.cpsBlocks?.render(post.blocks);
+    if (post.content || extra?.childElementCount) {
       const details = document.createElement('details'); details.className = 'cms-post-details';
       const summary = document.createElement('summary'); summary.textContent = 'Read more';
       const content = document.createElement('p'); content.textContent = post.content;
-      details.append(summary, content); body.append(details);
+      details.append(summary); if (post.content) details.append(content); if (extra?.childElementCount) details.append(extra); body.append(details);
     }
     article.append(body); return article;
   }
