@@ -48,7 +48,7 @@ export async function publicationHome() {
 export async function editorialBoard() {
   const d = await load('editorial-board');
   const cards = d.members.map((m, i) => ui.card({
-    media: { src: m.photo, alt: m.name, label: 'Photo placeholder', kind: 'square', badge: m.placeholder },
+    media: { src: m.photo, settings: m.photoSettings, alt: m.name, label: 'Photo placeholder', kind: 'square', badge: m.placeholder },
     kicker: m.position, title: m.name, text: m.affiliation,
     href: ui.safeUrl(m.profileUrl), external: true, cta: m.profileUrl ? 'View profile' : '',
   }));
@@ -76,7 +76,7 @@ export async function volumesIndex() {
   const { volumes } = await load('volumes');
   const cards = volumes.map((v) => ui.card({
     href: `/publication/volumes/${encodeURIComponent(v.id)}`,
-    media: { src: v.cover, alt: `Cover of Volume ${v.number}`, label: 'Cover placeholder', kind: 'cover', badge: v.placeholder },
+    media: { src: v.cover, settings: v.coverSettings, alt: `Cover of Volume ${v.number}`, label: 'Cover placeholder', kind: 'cover', badge: v.placeholder },
     kicker: `Volume ${v.number} · ${v.year}`, title: v.title, text: v.description, cta: 'View Volume', flash: true,
   }));
   const body = ui.section({ title: 'All Volumes', eyebrow: 'Journal', body: cards.length ? ui.grid(cards, 'cover') : ui.emptyState('No volumes yet', 'Add volumes in content/volumes.json.') });
@@ -97,7 +97,7 @@ export async function volumeDetail({ volumeId }) {
     <section class="section page-section"><div class="container">
       ${v.placeholder ? ui.placeholderNote() : ''}
       <div class="detail">
-        <div class="detail__media">${ui.media({ src: v.cover, alt: `Cover of Volume ${v.number}`, label: 'Cover placeholder', kind: 'cover' })}</div>
+        <div class="detail__media">${ui.media({ src: v.cover, settings: v.coverSettings, alt: `Cover of Volume ${v.number}`, label: 'Cover placeholder', kind: 'cover' })}</div>
         <div class="detail__body">
           <p class="eyebrow eyebrow--blue">Volume ${esc(v.number)} · ${esc(v.year)}</p>
           <h2>${esc(v.title)}</h2>
@@ -144,7 +144,7 @@ export async function booksIndex() {
   const authors = await authorMap();
   const cards = books.map((b) => ui.card({
     href: `/publication/books/${encodeURIComponent(b.id)}`,
-    media: { src: b.cover, alt: `Cover of ${b.title}`, label: 'Cover placeholder', kind: 'cover', badge: b.placeholder },
+    media: { src: b.cover, settings: b.coverSettings, alt: `Cover of ${b.title}`, label: 'Cover placeholder', kind: 'cover', badge: b.placeholder },
     kicker: ui.fmtDate(b.date) || 'Publication date', title: b.title, meta: ui.authorNames(b.authors, authors), text: b.description, cta: 'View Book', flash: true,
   }));
   const body = ui.section({ title: 'All Books', eyebrow: 'Books', body: cards.length ? ui.grid(cards, 'cover') : ui.emptyState('No books yet', 'Add books in content/books.json.') });
@@ -161,7 +161,7 @@ export async function bookDetail({ bookId }) {
     <section class="section page-section"><div class="container">
       ${b.placeholder ? ui.placeholderNote() : ''}
       <div class="detail">
-        <div class="detail__media">${ui.media({ src: b.cover, alt: `Cover of ${b.title}`, label: 'Cover placeholder', kind: 'cover' })}</div>
+        <div class="detail__media">${ui.media({ src: b.cover, settings: b.coverSettings, alt: `Cover of ${b.title}`, label: 'Cover placeholder', kind: 'cover' })}</div>
         <div class="detail__body">
           <p class="eyebrow eyebrow--blue">Book</p>
           <h2>${esc(b.title)}</h2>
@@ -185,7 +185,7 @@ export async function readingsCategory({ category }) {
   const years = [...new Set(cat.articles.map((a) => ui.yearOf(a.date)).filter(Boolean))].sort().reverse();
   const cards = cat.articles.map((a) => ui.card({
     href: `/readings/${cat.slug}/${encodeURIComponent(a.id)}`,
-    media: { src: a.thumbnail, alt: '', label: 'Thumbnail placeholder', kind: 'thumb', badge: a.placeholder },
+    media: { src: a.thumbnail, settings: a.thumbnailSettings, alt: '', label: 'Thumbnail placeholder', kind: 'thumb', badge: a.placeholder },
     kicker: ui.fmtDate(a.date) || 'Publication date', title: a.title, meta: ui.authorNames(a.authors, authors), text: a.description, cta: 'Read Article',
     search: `${a.title} ${ui.authorNames(a.authors, authors)} ${a.description}`, year: ui.yearOf(a.date),
   }));
@@ -208,7 +208,7 @@ export async function readingArticle({ category, articleId }) {
   const body = ui.section({
     body: `<div class="article">
       ${a.placeholder ? ui.placeholderNote() : ''}
-      ${ui.media({ src: a.thumbnail, alt: '', label: 'Thumbnail placeholder', kind: 'thumb' })}
+      ${ui.media({ src: a.thumbnail, settings: a.thumbnailSettings, alt: '', label: 'Thumbnail placeholder', kind: 'thumb' })}
       ${ui.metaList([['Authors', ui.authorNames(a.authors, authors)], ['Date', ui.fmtDate(a.date) || 'Date placeholder'], ['Category', cat.title]])}
       <p class="lead-text">${esc(a.description)}</p>
       <div class="prose">${ui.paragraphs(a.body)}</div>
@@ -228,7 +228,7 @@ export async function videoGallery({ category }) {
   const cat = need(categories.find((c) => c.slug === category));
   const cards = cat.videos.map((v) => ui.card({
     href: `/videos/${cat.slug}/${encodeURIComponent(v.id)}`,
-    media: { src: v.thumbnail, alt: '', label: 'Thumbnail placeholder', kind: 'thumb', badge: v.placeholder, play: true },
+    media: { src: v.thumbnail, settings: v.thumbnailSettings, alt: '', label: 'Thumbnail placeholder', kind: 'thumb', badge: v.placeholder, play: true },
     kicker: ui.fmtDate(v.date) || 'Date', title: v.title, text: v.description, cta: 'Watch Video',
   }));
   const body = ui.section({
@@ -260,7 +260,7 @@ export async function videoDetail({ category, videoId }) {
 export async function programPage({ slug }) {
   const { programs } = await load('programs');
   const p = need(programs.find((x) => x.slug === slug));
-  const photos = (p.photos || []).map((ph) => `<figure class="reveal">${ui.media({ src: ph.src, alt: ph.caption, label: 'Photo placeholder', kind: 'wide' })}${ph.caption ? `<figcaption>${esc(ph.caption)}</figcaption>` : ''}</figure>`).join('');
+  const photos = (p.photos || []).map((ph) => `<figure class="reveal">${ui.media({ src: ph.src, settings: ph.srcSettings, alt: ph.caption, label: 'Photo placeholder', kind: 'wide' })}${ph.caption ? `<figcaption>${esc(ph.caption)}</figcaption>` : ''}</figure>`).join('');
   const resources = (p.resources || []).map((r) => {
     const url = ui.safeUrl(r.file) || ui.safeUrl(r.url);
     return `<li class="resource-row"><span>${esc(r.label)}</span>${ui.docButton(url, 'Open', { primary: false })}</li>`;
