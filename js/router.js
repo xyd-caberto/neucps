@@ -153,5 +153,12 @@ document.addEventListener('error', (e) => {
 
 /* ---------- Start ---------- */
 const initial = normalize(location.pathname);
-if (initial !== location.pathname) history.replaceState({}, '', initial + location.search + location.hash); // drop trailing slash
-render(initial, { focus: false });
+// Legacy CMS menus may still link to /app. Canonicalize that obsolete shell URL
+// to the journal landing page instead of rendering the SPA's 404 view.
+if (initial === '/app') {
+  history.replaceState({}, '', '/publication' + location.search + location.hash);
+  render('/publication', { focus: false });
+} else {
+  if (initial !== location.pathname) history.replaceState({}, '', initial + location.search + location.hash); // drop trailing slash
+  render(initial, { focus: false });
+}
