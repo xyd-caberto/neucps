@@ -1,6 +1,8 @@
 # Netlify / Cloudflare Pages: clean URLs for the routed sections.
 # Unknown URLs automatically get 404.html.
-/app                /publication       301
+# Serve the legacy /app URL with the SPA shell; router.js canonicalizes it
+# to /publication in the browser without a second HTTP redirect.
+/app                /app.html          200
 /publications.html  /publication      301
 /programs.html      /programs/hamm    301
 
