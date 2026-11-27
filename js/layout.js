@@ -26,12 +26,12 @@
   const safeHref = (v, label = '') => {
     const s = String(v ?? '').trim();
     if (!s) return '';
-    if (/^(https?:\\/\\/|mailto:|tel:)/i.test(s)) return s;
-    if (/^\\/app(?:\\/|$|[?#])/i.test(s)) {
+    if (/^(https?:\/\/|mailto:|tel:)/i.test(s)) return s;
+    if (/^\/app(?:\/|$|[?#])/i.test(s)) {
       // Recover legacy CMS menu destinations from their visible labels.
       return LEGACY_APP_ROUTES[String(label).trim().toLowerCase()] || '';
     }
-    return /^[a-z][a-z0-9+.-]*:/i.test(s) || s.startsWith('//') ? '' : '/' + s.replace(/^\\/+/, '');
+    return /^[a-z][a-z0-9+.-]*:/i.test(s) || s.startsWith('//') ? '' : '/' + s.replace(/^\/+/, '');
   };
   const shown = (list) => (Array.isArray(list) ? list : []).filter((x) => x && !x.hidden && x.label);
 
