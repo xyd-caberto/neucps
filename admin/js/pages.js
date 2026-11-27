@@ -4,30 +4,33 @@ import { COLLECTIONS } from './schemas.js';
 import * as M from './model.js';
 import { loadDoc, update } from './store.js';
 import { imageField } from './media.js';
-import { localDate } from './records.js';
+import { localDate, visibility } from './records.js';
 import { previewPage } from './preview.js';
 
 export async function dashboard(root) {
   root.replaceChildren(pageHead('Dashboard', `Signed in as ${state.user.email}`), loading());
   try {
     const [posts, events, docs] = await Promise.all([
-      run(db.from('posts').select('id,title,status,updated_at')),
-      run(db.from('events').select('id,title,status,event_date,updated_at')),
+      run(db.from('posts').select('*')),
+      run(db.from('events').select('*')),
       Promise.all(Object.entries(COLLECTIONS).map(async ([key, def]) => ({ key, def, doc: await loadDoc(key) }))),
     ]);
-    const records = [...posts.map((p) => ({ ...p, href: `#/bulletin/edit/${p.id}`, kind: 'Bulletin' })), ...events.map((e) => ({ ...e, href: `#/events/edit/${e.id}`, kind: 'Event' }))];
+    const records = [...posts.map((p) => ({ ...p, status: visibility(p), href: `#/bulletin/edit/${p.id}`, kind: 'Bulletin' })), ...events.map((e) => ({ ...e, status: visibility(e), href: `#/events/edit/${e.id}`, kind: 'Event' }))];
+    const scheduled = records.filter((r) => r.status === 'scheduled').sort((a, b) => a.publish_at.localeCompare(b.publish_at));
+    const review = records.filter((r) => r.status === 'in_review');
     const pending = [];
     let live = 0;
     for (const { key, def, doc } of docs) {
       live += M.allIds(doc.published, def).length;
       for (const eid of M.allIds(doc.working, def)) {
         const s = M.statusOf(doc.working, doc.published, def, eid);
-        if (s !== 'published') pending.push({ title: M.find(doc.working, def, eid).item[def.titleKey || 'title'] || '(untitled)', kind: def.noun, status: s, href: `#/collection/${key}/edit/${encodeURIComponent(eid)}` });
+        if (s !== 'published' && s !== 'archived') pending.push({ title: M.find(doc.working, def, eid).item[def.titleKey || 'title'] || '(untitled)', kind: def.noun, status: s, href: `#/collection/${key}/edit/${encodeURIComponent(eid)}` });
       }
     }
-    const drafts = [...records.filter((r) => r.status === 'draft'), ...pending];
-    const upcoming = events.filter((e) => e.status === 'published' && e.event_date >= localDate()).sort((a, b) => a.event_date.localeCompare(b.event_date));
-    const stats = [['Published section entries', live], ['Published bulletins', posts.filter((p) => p.status === 'published').length], ['Upcoming events', upcoming.length], ['Drafts and pending edits', drafts.length]];
+    const drafts = [...records.filter((r) => r.status === 'draft'), ...pending.filter((r) => r.status !== 'in_review')];
+    review.push(...pending.filter((r) => r.status === 'in_review'));
+    const upcoming = events.filter((e) => visibility(e) === 'published' && e.event_date >= localDate()).sort((a, b) => a.event_date.localeCompare(b.event_date));
+    const stats = [['Published section entries', live], ['Published bulletins', posts.filter((p) => visibility(p) === 'published').length], ['Upcoming events', upcoming.length], ['Drafts and pending edits', drafts.length]];
     const list = (title, items, sub, none) => h('section', { class: 'card' }, h('h2', {}, title), items.length
       ? h('ul', { class: 'link-list' }, items.slice(0, 6).map((r) => h('li', {}, h('a', { href: r.href }, h('span', {}, h('strong', {}, r.title), h('small', {}, sub(r))), pill(r.status)))))
       : empty(none, ''));
@@ -38,7 +41,9 @@ export async function dashboard(root) {
       h('div', { class: 'columns' },
         list('Recently updated bulletins and events', [...records].sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))), (r) => `${r.kind} · ${formatDate(r.updated_at)}`, 'No activity yet'),
         list('Drafts and pending edits', drafts, (r) => r.kind, 'Nothing waiting'),
-        list('Upcoming events', upcoming.map((e) => ({ ...e, href: `#/events/edit/${e.id}` })), (r) => formatDate(`${r.event_date}T12:00:00`), 'No upcoming events'))));
+        list('Scheduled', scheduled, (r) => `${r.kind} · ${new Date(r.publish_at).toLocaleString()}`, 'Nothing scheduled'),
+        list('Waiting for review', review, (r) => r.kind, 'Nothing to review'),
+        list('Upcoming events', upcoming.map((e) => ({ ...e, status: 'published', href: `#/events/edit/${e.id}` })), (r) => formatDate(`${r.event_date}T12:00:00`), 'No upcoming events'))));
   } catch (e) { root.lastChild.replaceWith(failure(e, () => dashboard(root))); }
 }
 

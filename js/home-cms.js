@@ -10,7 +10,7 @@
     if(post.cover_image)card.append(makeImage(post.cover_image,'',post.cover_settings));
     const body=document.createElement('div');body.className='card-body';
     const date=document.createElement('time');date.className='card-date';if(post.published_at){date.dateTime=post.published_at;date.textContent=new Date(post.published_at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});}
-    const title=document.createElement('h3');title.textContent=post.title;
+    const title=document.createElement('h3');title.textContent=post.title;if(post.pinned||post.featured){date.textContent=(post.pinned?'Pinned':'Featured')+' · '+date.textContent;}
     const desc=document.createElement('p');desc.textContent=post.excerpt||'';
     const link=document.createElement('a');link.className='card-link';link.href='bulletin.html';link.textContent='Read More →';
     body.append(date,title,desc,link);card.append(body);return card;
@@ -38,10 +38,13 @@
   async function load(){
     loadHero();
     const [postsResult,eventsResult]=await Promise.all([
-      db.from('posts').select('*').eq('status','published').order('published_at',{ascending:false}).limit(3),
-      db.from('events').select('*').eq('status','published').gte('event_date',new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)).order('event_date',{ascending:true}).order('start_time',{ascending:true}).limit(3)
+      db.from('posts').select('*').in('status',['published','scheduled']).order('published_at',{ascending:false}).limit(500),
+      db.from('events').select('*').in('status',['published','scheduled']).gte('event_date',new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)).order('event_date',{ascending:true}).order('start_time',{ascending:true}).limit(200)
     ]);
     bulletin.replaceChildren();eventList.replaceChildren();
+    const onHome=r=>window.cpsVisibility.isLive(r)&&r.show_on_home!==false;
+    if(!postsResult.error)postsResult.data=postsResult.data.filter(onHome).sort(window.cpsVisibility.rank).slice(0,3);
+    if(!eventsResult.error)eventsResult.data=eventsResult.data.filter(onHome).slice(0,3);
     if(postsResult.error){bulletin.textContent='Unable to load bulletins right now.';}else if(!postsResult.data.length){bulletin.textContent='No bulletins have been published yet.';}else postsResult.data.forEach(p=>bulletin.append(makeBulletin(p)));
     if(eventsResult.error){eventList.textContent='Unable to load upcoming events right now.';}else if(!eventsResult.data.length){eventList.textContent='No upcoming events have been scheduled.';}else eventsResult.data.forEach(e=>eventList.append(makeEvent(e)));
     document.dispatchEvent(new CustomEvent('cps:homepage-content-loaded'));

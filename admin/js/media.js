@@ -84,7 +84,7 @@ async function removeAsset(asset) {
     modal({ title: 'This file is in use', body: [h('p', {}, 'Replace or remove it in these places before deleting it:'), h('ul', {}, used.map((u) => h('li', {}, u)))] });
     return false;
   }
-  if (!await confirmDialog('Delete file?', `"${asset.name}" is not used by any content. It will be permanently deleted. Links to it from outside this CMS will stop working.`)) return false;
+  if (!await confirmDialog('Delete file?', `"${asset.name}" is not used by current content or drafts. It will be permanently deleted. Older versions in revision history may still point to it. Links to it from outside this CMS will stop working.`)) return false;
   const removed = await run(db.storage.from(BUCKET).remove([asset.path]));
   if (!removed?.length) throw new Error('Storage did not delete the file. Check the bucket delete policy.');
   await run(db.from('media_assets').delete().eq('id', asset.id));

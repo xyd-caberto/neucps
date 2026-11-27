@@ -1,6 +1,6 @@
 /* Shared admin UI helpers. All dynamic text goes through DOM nodes, never innerHTML. */
 export const db = window.cpsSupabase;
-export const state = { user: null, dirty: false, hash: '', setup: { drafts: true, media: true, imageColumns: true, postBlocks: true } };
+export const state = { user: null, dirty: false, hash: '', setup: { drafts: true, media: true, imageColumns: true, postBlocks: true, publishing: true } };
 
 /** Change the address after a save without re-rendering the page. */
 export function replaceUrl(hash) { state.hash = hash; history.replaceState(null, '', hash); }
@@ -72,7 +72,7 @@ export function modal({ title, body, actions = [], wide = false, onClose }) {
   dlg.addEventListener('close', () => { dlg.remove(); onClose?.(); });
   dlg.append(h('header', { class: 'modal-head' }, h('h2', {}, title), h('button', { type: 'button', class: 'modal-x', 'aria-label': 'Close', onClick: close }, '×')),
     h('div', { class: 'modal-body' }, body),
-    actions.length ? h('footer', { class: 'modal-foot' }, actions) : null);
+    ...(actions.length ? [h('footer', { class: 'modal-foot' }, actions)] : []));
   document.body.append(dlg);
   dlg.showModal();
   return { close, el: dlg };
@@ -95,7 +95,7 @@ export const failure = (e, retry) => h('div', { class: 'state state--error', rol
 export const pageHead = (title, lead, ...actions) => h('header', { class: 'page-head' },
   h('div', {}, h('h1', { tabindex: '-1' }, title), lead ? h('p', {}, lead) : null), h('div', { class: 'page-actions' }, actions));
 
-export const STATUS_LABEL = { draft: 'Draft', published: 'Published', changed: 'Unpublished changes', archived: 'Archived', cancelled: 'Cancelled' };
+export const STATUS_LABEL = { draft: 'Draft', published: 'Published', changed: 'Unpublished changes', archived: 'Archived', cancelled: 'Cancelled', in_review: 'In review', scheduled: 'Scheduled', expired: 'Expired' };
 export const pill = (s) => h('span', { class: `pill pill--${s}` }, STATUS_LABEL[s] || s);
 
 let uid = 0;
