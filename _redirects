@@ -1,8 +1,6 @@
 # Netlify / Cloudflare Pages: clean URLs for the routed sections.
 # Unknown URLs automatically get 404.html.
-# Serve the app shell directly for the legacy /app URL. js/router.js
-# canonicalizes it to /publication with history.replaceState (no HTTP redirect).
-/app                /app.html          200
+/app                /publication       301
 /publications.html  /publication      301
 /programs.html      /programs/hamm    301
 
