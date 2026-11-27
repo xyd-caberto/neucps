@@ -11,6 +11,6 @@
 /readings           /app.html  200
 /readings/*         /app.html  200
 /videos             /app.html  200
-/videos/*            /app.html  200
+/videos/*           /app.html  200
 /programs           /app.html  200
 /programs/*         /app.html  200
