@@ -18,6 +18,9 @@ function field(f, data, changed, ctx) {
       changed();
     }, f.note);
   }
+  if (f.type === 'checkbox') {
+    return h('div', { class: 'field' }, h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: data[f.name] === true, onChange: (e) => { if (e.target.checked) data[f.name] = true; else delete data[f.name]; changed(); } }), ' ', f.label), f.note ? h('small', {}, f.note) : null);
+  }
   if (f.type === 'richtext') return richTextField(label, data[f.name] || '', set);
   if (f.type === 'blocks') return blocksField(label, data, f.name, changed, ctx);
   if (f.type === 'select') return labelled(label, select(f.options, data[f.name] || f.options[0][0], set));
@@ -47,14 +50,14 @@ function field(f, data, changed, ctx) {
   control.value = data[f.name] ?? '';
   control.required = Boolean(f.required);
   control.addEventListener('input', () => set(control.value));
-  return labelled(label, control, f.type === 'url' ? (f.httpsOnly ? 'Must start with https://' : 'A web address or a path on this website.') : '');
+  return labelled(label, control, f.note || (f.type === 'url' ? (f.httpsOnly ? 'Must start with https://' : 'A web address or a path on this website.') : ''));
 }
 
 function repeater(f, data, changed, ctx) {
   const rows = (data[f.name] ||= []);
   const list = h('div', { class: 'repeater-list' });
   const open = new WeakSet();
-  const nameOf = (row, i) => row.title || row.name || row.label || row.caption || `${f.noun} ${i + 1}`;
+  const nameOf = (row, i) => row.title || row.name || row.label || row.caption || row.from || row.path || `${f.noun} ${i + 1}`;
   const draw = () => {
     list.replaceChildren(...rows.map((row, i) => {
       const heading = h('span', {}, nameOf(row, i));

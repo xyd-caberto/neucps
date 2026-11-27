@@ -44,6 +44,15 @@ One dashboard with a collapsible sidebar (`admin/index.html`, code in `admin/js/
 - **Autosave:** saves drafts after a pause and never publishes. For published bulletins and events it keeps a private recovery copy. New items are autosaved only after the first manual save.
 - Once a section has been published from the CMS, `site_content` takes priority over the matching `content/*.json` file.
 
+## Website settings (admin: Website Appearance and SEO and Settings)
+Navigation menus and footer links, homepage sections, the announcement bar, site information, SEO and redirects are stored in `site_content`, so they need no extra SQL. Until one is published, the pages keep what is built into the HTML (defaults are in `content/*.json`).
+
+- Changes apply after the page loads, so on a first visit the built-in wording can show briefly. Menus are cached in the browser to reduce this.
+- **SEO limits:** titles, descriptions, Open Graph tags and `noindex` are added by JavaScript. Google usually reads them; Facebook, Messenger and most chat apps do not. Link previews there need tags written into the HTML or added by a server. `robots.txt` and sitemaps are not managed.
+- **Redirects** run in the browser, and only for addresses that would otherwise show "Page not found". They are not HTTP 301 redirects. For those, use the host's redirect rules (`_redirects`, `.htaccess`). The host must serve `404.html` for unknown addresses.
+- Readings and Videos categories can be added, renamed, reordered and (when empty) deleted. Changing a URL slug adds a redirect. Update menu links and per-page SEO settings that use the old address. Bulletin types stay News and Announcements.
+- Tags are available on books, readings and videos (not bulletins or events).
+
 ## Deployment
 - Netlify / Cloudflare Pages: `_redirects` included.
 - Apache: `.htaccess` included.

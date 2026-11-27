@@ -168,7 +168,7 @@ export async function bookDetail({ bookId }) {
         <div class="detail__body">
           <p class="eyebrow eyebrow--blue">Book</p>
           <h2>${esc(b.title)}</h2>
-          ${ui.metaList([['Authors', ui.authorNames(b.authors, authors)], ['Publication date', ui.fmtDate(b.date) || 'Date placeholder']])}
+          ${ui.metaList([['Authors', ui.authorNames(b.authors, authors)], ['Publication date', ui.fmtDate(b.date) || 'Date placeholder'], ['Tags', (b.tags || []).join(', ')]])}
           <p>${esc(b.description)}</p>
           <div class="actions">${ui.docButton(b.pdf, 'Read / download (PDF)')}${ui.linkButton(b.purchaseUrl, 'Get a copy')}</div>
         </div>
@@ -191,7 +191,7 @@ export async function readingsCategory({ category }) {
     href: `/readings/${cat.slug}/${encodeURIComponent(a.id)}`,
     media: { src: a.thumbnail, settings: a.thumbnailSettings, alt: '', label: 'Thumbnail placeholder', kind: 'thumb', badge: a.placeholder },
     kicker: ui.fmtDate(a.date) || 'Publication date', title: a.title, meta: ui.authorNames(a.authors, authors), text: a.description, cta: 'Read Article',
-    search: `${a.title} ${ui.authorNames(a.authors, authors)} ${a.description}`, year: ui.yearOf(a.date),
+    search: `${a.title} ${ui.authorNames(a.authors, authors)} ${a.description} ${(a.tags || []).join(' ')}`, year: ui.yearOf(a.date),
   }));
   const body = ui.section({
     body: `${cat.description ? `<p class="section-intro">${esc(cat.description)}</p>` : ''}
@@ -213,7 +213,7 @@ export async function readingArticle({ category, articleId }) {
     body: `<div class="article">
       ${a.placeholder ? ui.placeholderNote() : ''}
       ${ui.media({ src: a.thumbnail, settings: a.thumbnailSettings, alt: '', label: 'Thumbnail placeholder', kind: 'thumb' })}
-      ${ui.metaList([['Authors', ui.authorNames(a.authors, authors)], ['Date', ui.fmtDate(a.date) || 'Date placeholder'], ['Category', cat.title]])}
+      ${ui.metaList([['Authors', ui.authorNames(a.authors, authors)], ['Date', ui.fmtDate(a.date) || 'Date placeholder'], ['Category', cat.title], ['Tags', (a.tags || []).join(', ')]])}
       <p class="lead-text">${esc(a.description)}</p>
       <div class="prose">${ui.paragraphs(a.body)}</div>
       ${ui.blocks(a.blocks)}
@@ -252,7 +252,7 @@ export async function videoDetail({ category, videoId }) {
     body: `<div class="article article--wide">
       ${v.placeholder ? ui.placeholderNote() : ''}
       ${ui.videoPlayer(v)}
-      ${ui.metaList([['Date', ui.fmtDate(v.date) || 'Date placeholder'], ['Collection', cat.title]])}
+      ${ui.metaList([['Date', ui.fmtDate(v.date) || 'Date placeholder'], ['Collection', cat.title], ['Tags', (v.tags || []).join(', ')]])}
       <p class="lead-text">${esc(v.description)}</p>
       ${ui.blocks(v.blocks)}
       <div class="actions">${ui.linkButton(v.externalUrl, 'Watch on external site')}<a class="btn btn-outline" href="/videos/${esc(cat.slug)}">More in ${esc(cat.title)}</a></div>

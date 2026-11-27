@@ -5,6 +5,9 @@
 const F = (name, label, type = 'text', extra = {}) => ({ name, label, type, ...extra });
 const title = F('title', 'Title', 'text', { required: true });
 const blocks = F('blocks', 'Content blocks', 'blocks');
+const tags = F('tags', 'Tags', 'lines');
+const hidden = F('hidden', 'Hide from the website', 'checkbox');
+const link = [F('label', 'Label', 'text', { required: true }), F('href', 'Link', 'text', { note: 'For example /about.html#mission or https://…' }), hidden];
 
 export const COLLECTIONS = {
   volumes: {
@@ -19,20 +22,20 @@ export const COLLECTIONS = {
     key: 'books', list: 'books', idKey: 'id', noun: 'book', route: (id) => `/publication/books/${id}`,
     summary: (x) => x.date, image: 'cover', ratio: 'cover',
     fields: [title, F('authors', 'Authors', 'authors'), F('date', 'Publication date', 'date'), F('description', 'Description', 'textarea'),
-      F('cover', 'Cover image', 'image'), F('pdf', 'Book file (PDF)', 'file'), F('purchaseUrl', 'Purchase link', 'url'), blocks],
+      F('cover', 'Cover image', 'image'), F('pdf', 'Book file (PDF)', 'file'), F('purchaseUrl', 'Purchase link', 'url'), tags, blocks],
   },
   readings: {
     key: 'readings', groups: 'categories', list: 'articles', idKey: 'id', noun: 'article', route: (id, g) => `/readings/${g}/${id}`,
     summary: (x) => x.date, image: 'thumbnail', ratio: 'thumb',
     fields: [title, F('authors', 'Authors', 'authors'), F('date', 'Date', 'date'), F('description', 'Short description', 'textarea'),
-      F('body', 'Article text', 'paragraphs'), F('thumbnail', 'Thumbnail', 'image'), F('document', 'Document (PDF)', 'file'), blocks],
+      F('body', 'Article text', 'paragraphs'), F('thumbnail', 'Thumbnail', 'image'), F('document', 'Document (PDF)', 'file'), tags, blocks],
     groupFields: [title, F('description', 'Category description', 'textarea')],
   },
   videos: {
     key: 'videos', groups: 'categories', list: 'videos', idKey: 'id', noun: 'video', route: (id, g) => `/videos/${g}/${id}`,
     summary: (x) => x.date, image: 'thumbnail', ratio: 'thumb',
     fields: [title, F('date', 'Date', 'date'), F('description', 'Description', 'textarea'), F('thumbnail', 'Thumbnail', 'image'),
-      F('embedUrl', 'Embed link (YouTube or Vimeo)', 'url', { httpsOnly: true }), F('file', 'Or a video file', 'file', { accept: 'video' }), F('externalUrl', 'Or an external link', 'url'), blocks],
+      F('embedUrl', 'Embed link (YouTube or Vimeo)', 'url', { httpsOnly: true }), F('file', 'Or a video file', 'file', { accept: 'video' }), F('externalUrl', 'Or an external link', 'url'), tags, blocks],
     groupFields: [title, F('description', 'Collection description', 'textarea')],
   },
   'editorial-board': {
@@ -67,6 +70,27 @@ export const SINGLES = {
     F('documents', 'Downloadable documents', 'repeater', { noun: 'document', fields: [F('label', 'Label'), F('file', 'File', 'file')] }), blocks] },
   'board-intro': { key: 'editorial-board', title: 'Editorial Board introduction', route: '/publication/editorial-board', only: true, fields: [F('intro', 'Introduction', 'textarea')] },
   contact: { key: 'contact', title: 'Contact information', route: '/', fields: [F('address', 'Address', 'textarea', { required: true }), F('email', 'Email address', 'text', { required: true }), F('phone', 'Telephone')] },
+  navigation: { key: 'navigation', title: 'Navigation menus', route: '/', check: 'menus', fields: [
+    F('menus', 'Header menus', 'repeater', { noun: 'menu', idKey: 'key', fields: [...link, F('items', 'Dropdown links', 'repeater', { noun: 'dropdown link', fields: link })] }),
+    F('footerLinks', 'Footer links', 'repeater', { noun: 'footer link', fields: link })] },
+  homepage: { key: 'homepage', title: 'Homepage sections', route: '/index.html', lead: 'Show, hide and rename homepage sections. Empty text keeps what is built into the page. Banner images are under Homepage banner.', fields: [
+    F('hideCarousel', 'Hide the banner carousel (including its heading and button)', 'checkbox'), F('heroTitle', 'Banner heading'), F('heroTagline', 'Banner tagline', 'textarea'),
+    F('hideHeroButton', 'Hide the banner button', 'checkbox'), F('heroButtonLabel', 'Banner button label'), F('heroButtonLink', 'Banner button link', 'url'),
+    F('hideSearch', 'Hide the search bar', 'checkbox'),
+    F('hideBulletin', 'Hide the Bulletin section', 'checkbox'), F('bulletinEyebrow', 'Bulletin small heading'), F('bulletinTitle', 'Bulletin heading'),
+    F('hideEvents', 'Hide the Upcoming Events section', 'checkbox'), F('eventsEyebrow', 'Events small heading'), F('eventsTitle', 'Events heading')] },
+  announcement: { key: 'announcement', title: 'Announcement bar', route: '/', check: 'dates', lead: 'A short notice shown above the header on every public page.', fields: [
+    F('enabled', 'Show the announcement bar', 'checkbox'), F('message', 'Message', 'textarea'), F('linkLabel', 'Link label'), F('link', 'Link', 'url'),
+    F('startDate', 'First day shown (optional)', 'date'), F('endDate', 'Last day shown (optional)', 'date', { note: 'Dates follow the visitor’s device calendar.' }), F('dismissible', 'Visitors can close it', 'checkbox')] },
+  'site-info': { key: 'site-info', title: 'Site information', route: '/', lead: 'Names shown in the header and footer. Empty text keeps the built-in wording.', fields: [
+    F('name', 'Center name'), F('university', 'University name'), F('copyright', 'Copyright line', 'text', { note: 'Shown after “© year”.' })] },
+  seo: { key: 'seo', title: 'SEO and sharing', route: '/', check: 'seo', noPreview: true, lead: 'Search titles, descriptions, sharing images and search indexing.', fields: [
+    F('hideSite', 'Ask search engines not to index the whole website', 'checkbox'),
+    F('shareImage', 'Default sharing image', 'image'),
+    F('pages', 'Page settings', 'repeater', { noun: 'page', fields: [F('path', 'Page address', 'text', { required: true, note: 'For example / or /about.html or /publication/books' }),
+      F('title', 'Search title', 'text', { note: 'About 60 characters or fewer.' }), F('description', 'Search description', 'textarea'), F('shareImage', 'Sharing image', 'image'), F('noindex', 'Ask search engines not to index this page', 'checkbox')] })] },
+  redirects: { key: 'redirects', title: 'URL redirects', route: '/', check: 'redirects', noPreview: true, lead: 'Send visitors from an address that no longer exists to a new one. These work in the browser; they are not server (301) redirects and do not replace a page that still exists.', fields: [
+    F('rules', 'Redirects', 'repeater', { noun: 'redirect', fields: [F('from', 'Old address', 'text', { required: true, note: 'For example /readings/old-category' }), F('to', 'New address', 'text', { required: true, note: 'A path starting with / or an https:// address.' }), F('subpages', 'Also redirect pages under the old address', 'checkbox')] })] },
   branding: { key: 'branding', title: 'Logos and brand images', route: '/', fields: [F('logo', 'Header and footer logo', 'image', { note: 'Leave empty to keep the current NEU CPS logo.' }), F('heroLogo', 'Homepage banner logo', 'image', { note: 'Leave empty to keep the current New Era University logo.' })] },
 };
 
@@ -86,5 +110,9 @@ export const NAV = [
   { heading: 'Assets' },
   { label: 'Media Library', icon: 'media', href: '#/media' },
   { heading: 'Website Appearance' },
-  { label: 'Appearance', icon: 'look', children: [['Homepage banner', '#/hero'], ['Logos', '#/single/branding'], ['Image display', '#/image-display']] },
+  { label: 'Appearance', icon: 'look', children: [['Homepage sections', '#/single/homepage'], ['Homepage banner', '#/hero'], ['Navigation menus', '#/single/navigation'], ['Announcement bar', '#/single/announcement'], ['Logos', '#/single/branding'], ['Image display', '#/image-display']] },
+  { heading: 'SEO and Settings' },
+  { label: 'SEO and Sharing', icon: 'seo', href: '#/single/seo' },
+  { label: 'URL Redirects', icon: 'redirect', href: '#/single/redirects' },
+  { label: 'Site Information', icon: 'info', href: '#/single/site-info' },
 ];

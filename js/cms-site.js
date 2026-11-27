@@ -1,5 +1,5 @@
-/* Applies CMS settings to the public site: per-image display, contact details,
-   logos and the About page. If nothing has been saved, the HTML is left as is. */
+/* Applies CMS settings to the public site: per-image display, menus, site details,
+   homepage sections, announcement bar, SEO, contact details, logos and the About page. If nothing has been saved, the HTML is left as is. */
 (() => {
   'use strict';
   const phone = window.matchMedia('(max-width: 640px)');
@@ -105,17 +105,95 @@
     if (extra?.childElementCount) { const section = el('section', 'section cms-blocks-section'); const box = el('div', 'container'); box.append(extra); section.append(box); q('#main').append(section); }
   }
 
+  function siteInfo(s) {
+    const set = (selector, value) => { if (value) document.querySelectorAll(selector).forEach((n) => { n.textContent = value; }); };
+    set('.brand-title, .footer-name', s.name);
+    set('.brand-eyebrow, .footer-sub', s.university);
+    if (s.name && s.university) document.querySelector('.brand')?.setAttribute('aria-label', `${s.university}, ${s.name} – Home`);
+    const year = document.getElementById('year');
+    if (s.copyright && year?.nextSibling) year.nextSibling.textContent = ` ${s.copyright}`;
+  }
+
+  function navigation(n) { window.CPS_LAYOUT?.setMenus(n, { remember: !preview }); }
+
+  function homepage(c) {
+    if (document.body.dataset.nav !== 'home') return;
+    const q = (s) => document.querySelector(s);
+    const text = (s, value) => { const node = q(s); if (node && value) node.textContent = value; };
+    text('.hero-title', c.heroTitle); text('.hero-tagline', c.heroTagline);
+    const cta = q('.btn-hero');
+    if (cta) { text('.btn-hero', c.heroButtonLabel); if (safe(c.heroButtonLink)) cta.href = safe(c.heroButtonLink); cta.hidden = Boolean(c.hideHeroButton); cta.style.display = c.hideHeroButton ? 'none' : ''; }
+    text('#bulletinTitle', c.bulletinTitle); text('#bulletin .eyebrow', c.bulletinEyebrow);
+    text('#eventsTitle', c.eventsTitle); text('#events .eyebrow', c.eventsEyebrow);
+    for (const [selector, hidden] of [['#home', c.hideCarousel], ['.search-band', c.hideSearch || (c.hideBulletin && c.hideEvents)], ['#bulletin', c.hideBulletin], ['#events', c.hideEvents], ['.section--content', c.hideBulletin && c.hideEvents]]) q(selector)?.classList.toggle('cms-hidden', Boolean(hidden));
+    q('.content-layout')?.classList.toggle('is-single', Boolean(c.hideBulletin || c.hideEvents));
+  }
+
+  const localDay = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  function announcement(a) {
+    document.querySelector('.site-announcement')?.remove();
+    const today = localDay();
+    if (!a.enabled || !a.message || (a.startDate && today < a.startDate) || (a.endDate && today > a.endDate)) return;
+    const mark = `${a.message}|${a.link || ''}`;
+    try { if (a.dismissible && sessionStorage.getItem('cps-announcement-closed') === mark) return; } catch { /* show it */ }
+    const bar = el('div', 'site-announcement'); bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Announcement');
+    const box = el('div', 'container'); box.append(el('p', '', a.message));
+    if (safe(a.link)) { const link = el('a', '', a.linkLabel || 'Learn more'); link.href = safe(a.link); box.append(link); }
+    if (a.dismissible) {
+      const close = el('button', '', '×'); close.type = 'button'; close.setAttribute('aria-label', 'Close announcement');
+      close.addEventListener('click', () => { try { sessionStorage.setItem('cps-announcement-closed', mark); } catch { /* closes for this page */ } bar.remove(); });
+      box.append(close);
+    }
+    bar.append(box);
+    document.querySelector('.site-header')?.before(bar);
+  }
+
+  /* ---------- SEO ---------- */
+  let seoDoc = null;
+  const keyOf = (path) => (String(path || '').trim().replace(/index\.html$/, '').replace(/\.html$/, '').replace(/(.)\/+$/, '$1') || '/');
+  const originals = new Map();
+  function meta(attr, name, value) {
+    let node = document.head.querySelector(`meta[${attr}="${name}"]`);
+    if (!originals.has(name)) originals.set(name, node ? node.content : null);
+    const next = value || originals.get(name);
+    if (!next) { if (node && originals.get(name) === null) node.remove(); return; }
+    if (!node) { node = document.createElement('meta'); node.setAttribute(attr, name); document.head.append(node); }
+    node.content = next;
+  }
+  /* Runs on load and again after each routed page (js/router.js), which resets the title first. */
+  function applySeo() {
+    if (!seoDoc) return;
+    const rule = (seoDoc.pages || []).find((r) => keyOf(r.path) === keyOf(location.pathname)) || {};
+    if (rule.title) document.title = rule.title;
+    const description = rule.description || (originals.get('description') ?? document.head.querySelector('meta[name="description"]')?.content);
+    meta('name', 'description', description);
+    const image = safe(rule.shareImage || seoDoc.shareImage);
+    meta('property', 'og:title', rule.title || document.title);
+    meta('property', 'og:description', description);
+    meta('property', 'og:type', 'website');
+    meta('property', 'og:url', location.origin + location.pathname);
+    meta('property', 'og:image', image ? new URL(image, location.origin).href : '');
+    document.head.querySelector('meta[name="robots"][data-cms]')?.remove();
+    if (seoDoc.hideSite || rule.noindex) {
+      const robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex'; robots.dataset.cms = ''; document.head.append(robots);
+    }
+  }
+  window.cpsApplySeo = applySeo;
+  function seo(s) { seoDoc = s; applySeo(); }
+
   const db = window.cpsSupabase;
   if (!db) return;
   const preview = new URLSearchParams(location.search).has('preview');
   const previewDoc = (key) => { if (!preview) return null; try { return JSON.parse(sessionStorage.getItem(`cps-preview:${key}`)); } catch { return null; } };
   async function load() {
-    const handlers = { contact, branding, about };
-    const keys = Object.keys(handlers).filter((k) => k !== 'about' || document.body.dataset.nav === 'about');
+    // Order matters: menus are redrawn before the brand names and logos are applied.
+    const handlers = { navigation, 'site-info': siteInfo, contact, branding, about, homepage, announcement, seo };
+    const only = { about: 'about', homepage: 'home' };
+    const keys = Object.keys(handlers).filter((k) => !only[k] || document.body.dataset.nav === only[k]);
     const { data, error } = await db.from('site_content').select('content_key,content').in('content_key', keys);
     if (error) console.warn('Could not load website settings:', error.message);
     const found = new Map((data || []).map((r) => [r.content_key, r.content]));
-    for (const key of keys) { const content = previewDoc(key) || found.get(key); if (content) handlers[key](content); }
+    for (const key of keys) { const content = previewDoc(key) || found.get(key); if (content) { try { handlers[key](content); } catch (e) { console.warn('Could not apply setting', key, e); } } }
   }
   const start = () => load().catch((e) => console.warn('Could not load website settings:', e));
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

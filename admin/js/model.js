@@ -143,3 +143,89 @@ export function describe(v, depth = 0) {
   if (typeof v === 'boolean') return v ? 'Yes' : 'No';
   return String(v).replace(/<\/(p|h2|h3|h4|li|tr|blockquote)>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/[ \t]+/g, ' ').trim();
 }
+
+/* ---------- Site settings checks (menus, SEO, redirects, categories) ---------- */
+const trimPath = (p) => String(p || '').trim().replace(/(.)\/+$/, '$1');
+const isLink = (v) => /^(https?:\/\/|mailto:|tel:)/i.test(v) || (!/^[a-z][a-z0-9+.-]*:/i.test(v) && !String(v).startsWith('//'));
+
+export function checkMenus({ menus = [], footerLinks = [] }) {
+  const problems = [];
+  const bad = (v) => v && !isLink(v);
+  if (!menus.some((g) => !g.hidden)) problems.push('Keep at least one menu visible.');
+  for (const g of menus) {
+    if (!g.hidden && !g.href && !(g.items || []).some((i) => !i.hidden)) problems.push(`Menu "${g.label || '(no label)'}" needs a link or at least one visible dropdown link.`);
+    for (const link of [g, ...(g.items || [])]) if (bad(link.href)) problems.push(`"${link.label}" has a link that is not allowed.`);
+    for (const i of g.items || []) if (!i.href) problems.push(`Dropdown link "${i.label || '(no label)'}" needs a link.`);
+  }
+  for (const l of footerLinks) if (!l.href || bad(l.href)) problems.push(`Footer link "${l.label || '(no label)'}" needs a valid link.`);
+  return problems;
+}
+
+export function checkDates({ startDate, endDate, enabled, message }) {
+  const problems = [];
+  if (enabled && !String(message || '').trim()) problems.push('Write a message before turning the announcement on.');
+  if (startDate && endDate && endDate < startDate) problems.push('The last day cannot be before the first day.');
+  return problems;
+}
+
+export function checkSeo({ pages = [] }) {
+  const problems = [];
+  const seen = new Set();
+  for (const { path } of pages) {
+    const p = trimPath(path);
+    if (!p.startsWith('/') || p.startsWith('//') || /[?#\s]/.test(p)) problems.push(`"${path || ''}" is not a page address. Start with /, for example /about.html.`);
+    else if (seen.has(p)) problems.push(`${p} is listed twice.`);
+    seen.add(p);
+  }
+  return problems;
+}
+
+/* Addresses that always exist, so a redirect from them would never run. */
+const REAL_PAGES = ['/', '/index.html', '/about.html', '/bulletin.html', '/publication', '/readings', '/videos', '/programs'];
+export function checkRedirects({ rules = [] }, resolve) {
+  const problems = [];
+  const seen = new Set();
+  for (const rule of rules) {
+    const from = trimPath(rule.from);
+    const to = String(rule.to || '').trim();
+    const name = from || '(empty)';
+    if (!from.startsWith('/') || from.startsWith('//') || /[?#\s]/.test(from)) problems.push(`Old address "${name}" must start with / and have no ? or #.`);
+    else if (REAL_PAGES.includes(from)) problems.push(`${from} is an existing page, so a redirect from it would never run.`);
+    else if (from === '/admin' || from.startsWith('/admin/')) problems.push('Admin addresses cannot be redirected.');
+    if (seen.has(from)) problems.push(`${name} is listed twice.`);
+    seen.add(from);
+    if (!(/^https:\/\/\S+$/i.test(to) || (to.startsWith('/') && !to.startsWith('//') && !/\s/.test(to)))) problems.push(`New address for ${name} must start with / or https://.`);
+    else if (resolve && !resolve(rules, from)) problems.push(`${name} leads back to itself.`);
+  }
+  return problems;
+}
+
+export function checkCategories(rows) {
+  const problems = [];
+  const seen = new Set();
+  for (const row of rows) {
+    const label = String(row.title || '').trim();
+    if (!label) problems.push('Every category needs a title.');
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(row.slug || '')) problems.push(`The URL slug for "${label || '(no title)'}" may use lowercase letters, numbers and single hyphens.`);
+    else if (seen.has(row.slug)) problems.push(`The URL slug "${row.slug}" is used twice.`);
+    seen.add(row.slug);
+  }
+  return problems;
+}
+
+/** Apply edited category rows to a document. `original` is the slug a row started with. */
+export function applyCategories(doc, def, rows) {
+  const next = clone(doc);
+  const before = next[def.groups] || [];
+  const used = new Set(rows.map((r) => r.original).filter(Boolean));
+  const kept = rows.map((r) => {
+    const old = before.find((g) => g.slug === r.original) || { [def.list]: [] };
+    return { ...old, slug: r.slug, title: r.title.trim(), description: r.description || '' };
+  });
+  for (const g of before) {
+    if (used.has(g.slug)) continue;
+    if (g[def.list]?.length) throw new Error(`"${g.title}" still has entries. Move or delete them before deleting the category.`);
+  }
+  next[def.groups] = kept;
+  return next;
+}
