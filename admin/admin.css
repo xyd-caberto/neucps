@@ -217,3 +217,13 @@
 .template-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem;padding:.6rem 0;border-top:1px solid var(--border)}
 .template-row small{display:block;color:var(--text-muted)}
 .cms .editor{grid-template-columns:minmax(0,1fr)}
+
+/* Status colours and revision history */
+.pill--in_review{background:#efe9fb;color:#4b2e83}.pill--scheduled{background:var(--light-blue);color:var(--blue)}.pill--expired{background:#edf0f4;color:#4d5a6a}
+.cal-event--in_review{background:#efe9fb;color:#4b2e83}.cal-event--scheduled{border:1px dashed var(--blue)}.cal-event--expired,.cal-event--archived{background:#edf0f4;color:#4d5a6a}
+.history-list{list-style:none;padding:0;margin:0;display:grid;gap:.35rem;max-height:200px;overflow:auto}
+.history-list .btn-a{width:100%;justify-content:flex-start;text-align:left}
+.history-list [aria-pressed=true]{background:var(--light-blue);border-color:var(--blue)}
+.history-detail{display:grid;gap:.75rem;min-width:0}.history-detail>.btn-a{justify-self:start}
+.diff{table-layout:fixed}.cms .diff td:last-child{width:auto}.diff th:first-child{width:22%}
+.diff pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.85rem;max-height:220px;overflow:auto}

@@ -7,6 +7,7 @@ import { loadDoc, update } from './store.js';
 import { renderFields, validate } from './forms.js';
 import { previewPage } from './preview.js';
 import { createAutosave } from './autosave.js';
+import { showHistory } from './history.js';
 
 const TITLES = { volumes: 'Volumes', books: 'Books', readings: 'Readings', videos: 'Videos', 'editorial-board': 'Editorial Board', authors: 'Authors', programs: 'Programs' };
 const titleOf = (def, x) => x[def.titleKey || 'title'] || '(untitled)';
@@ -46,17 +47,23 @@ export async function collectionPage(root, key, action, id) {
         status !== 'published' ? button('Publish', async (e) => {
           const issues = validate(def.fields, entry);
           if (issues.length) return problems(issues);
-          return act(e.target, ({ published, working }) => ({ working, published: M.publishEntry(published, working, def, eid) }), 'Published.');
+          return act(e.target, ({ published, working }) => ({ working: M.setFlag(working, eid, null), published: M.publishEntry(published, working, def, eid) }), 'Published.');
         }) : null,
-        status !== 'draft' && state.setup.drafts ? button('Unpublish', async (e) => {
+        M.find(doc.published, def, eid) && state.setup.drafts ? button('Unpublish', async (e) => {
           const btn = e.target;
           if (await confirmDialog('Unpublish?', `"${name}" will be removed from the public website and kept as a draft.`, 'Unpublish')) act(btn, ({ published, working }) => ({ working, published: M.remove(published, def, eid) }), 'Unpublished.');
+        }) : null,
+        state.setup.drafts && status !== 'in_review' && status !== 'published' && status !== 'archived' ? button('Send for review', (e) => act(e.target, ({ published, working }) => ({ published, working: M.setFlag(working, eid, 'in_review') }), 'Marked as in review.')) : null,
+        status === 'in_review' || status === 'archived' ? button('Remove review/archive label', (e) => act(e.target, ({ published, working }) => ({ published, working: M.setFlag(working, eid, null) }), 'Label removed.')) : null,
+        state.setup.drafts && status !== 'archived' ? button('Archive', async (e) => {
+          const btn = e.target;
+          if (await confirmDialog('Archive?', `"${name}" will be removed from the public website and kept in the archive.`, 'Archive')) act(btn, ({ published, working }) => ({ working: M.setFlag(working, eid, 'archived'), published: M.remove(published, def, eid) }), 'Archived.');
         }) : null,
         button('Move up', reorder(-1), 'secondary', { disabled: index === 0 }), button('Move down', reorder(1), 'secondary', { disabled: index === total - 1 }),
         button('Delete', async (e) => {
           const btn = e.target;
           const extra = key === 'authors' ? ' Entries that credit this author will show "Author placeholder".' : '';
-          if (await confirmDialog('Delete permanently?', `"${name}" will be deleted from the website and from drafts.${extra} This cannot be undone.`)) act(btn, ({ published, working }) => ({ published: M.remove(published, def, eid), working: M.remove(working, def, eid) }), 'Deleted.');
+          if (await confirmDialog('Delete permanently?', `"${name}" will be deleted from the website and from drafts.${extra} This cannot be undone.`)) act(btn, ({ published, working }) => ({ published: M.remove(published, def, eid), working: M.setFlag(M.remove(working, def, eid), eid, null) }), 'Deleted.');
         }, 'danger'))));
   }
 
@@ -95,7 +102,7 @@ export async function collectionPage(root, key, action, id) {
     const groups = def.groups ? M.lists(doc.working, def).map((l) => [l.group.slug, l.group.title]) : null;
     bar.replaceChildren(
       labelled('Search', h('input', { type: 'search', placeholder: 'Search all fields', value: filters.q, onInput: (e) => { filters.q = e.target.value; draw(); } })),
-      labelled('Status', select([['', 'All statuses'], ['published', 'Published'], ['changed', 'Unpublished changes'], ['draft', 'Draft']], filters.status, (v) => { filters.status = v; draw(); })),
+      labelled('Status', select([['', 'All statuses'], ['published', 'Published'], ['changed', 'Unpublished changes'], ['draft', 'Draft'], ['in_review', 'In review'], ['archived', 'Archived']], filters.status, (v) => { filters.status = v; draw(); })),
       ...(groups ? [labelled('Category', select([['', 'All categories'], ...groups], filters.group, (v) => { filters.group = v; draw(); })), button('Category settings', categorySettings)] : []));
     draw();
   }
@@ -107,7 +114,7 @@ export async function collectionPage(root, key, action, id) {
   await load();
 }
 
-async function entryEditor(root, def, key, id) {
+async function entryEditor(root, def, key, id, restore) {
   root.replaceChildren(loading());
   const doc = await loadDoc(key);
   const authors = def.fields.some((f) => f.type === 'authors' || f.fields?.some((g) => g.type === 'authors'))
@@ -115,8 +122,8 @@ async function entryEditor(root, def, key, id) {
   const hit = id ? M.find(doc.working, def, id) : null;
   if (id && !hit) { root.replaceChildren(empty('Entry not found', 'It may have been deleted.', h('a', { href: `#/collection/${key}` }, 'Back to the list'))); return; }
   const groups = def.groups ? M.lists(doc.working, def).map((l) => [l.group.slug, l.group.title]) : null;
-  const item = hit ? M.clone(hit.item) : {};
-  let group = hit ? hit.group : groups?.[0]?.[0] || '';
+  const item = restore ? M.clone(restore.item) : hit ? M.clone(hit.item) : {};
+  let group = restore && (!groups || groups.some(([g]) => g === restore.group)) ? restore.group : hit ? hit.group : groups?.[0]?.[0] || '';
   let isNew = !hit;
   const status = h('span');
   const saved = h('span', { class: 'save-state', role: 'status' });
@@ -148,7 +155,8 @@ async function entryEditor(root, def, key, id) {
       current = await update(key, ({ published, working }) => {
         if (wasNew) ensureId({ working, published });
         else if (!M.find(working, def, item[def.idKey])) throw new Error('This entry was deleted elsewhere. Copy your text, then reload.');
-        const next = M.put(working, def, item, group);
+        let next = M.put(working, def, item, group);
+        if (publish) next = M.setFlag(next, item[def.idKey], null);
         return { working: next, published: publish ? M.publishEntry(published, next, def, item[def.idKey]) : published };
       });
       isNew = false; saved.textContent = `Saved at ${new Date().toLocaleTimeString()}`; showStatus(current);
@@ -157,6 +165,15 @@ async function entryEditor(root, def, key, id) {
       return true;
     }));
   }
+
+  const history = () => showHistory({
+    source: 'site_content', recordKey: key, current: { ...item, _category: group },
+    note: 'History lists published versions. Unpublished drafts are not kept as versions.',
+    pick: (row) => { const found = M.find(M.clone(row.content || {}), def, item[def.idKey]); return found ? { ...found.item, _category: found.group } : null; },
+    onRestore: async ({ _category, ...old }) => {
+      await entryEditor(root, def, key, item[def.idKey], { item: old, group: _category });
+    },
+  });
 
   function preview() {
     const copy = M.clone(item);
@@ -178,16 +195,18 @@ async function entryEditor(root, def, key, id) {
       renderFields(def.fields, item, changed, { authors }),
       item.placeholder ? h('label', {}, h('input', { type: 'checkbox', checked: true, onChange: (e) => { item.placeholder = e.target.checked; changed(); } }), ' Show the “Placeholder” label on the website') : null),
     h('div', { class: 'action-bar' }, h('div', {}, status, saved),
-      h('div', { class: 'row' }, button('Preview', preview), state.setup.drafts ? button('Save draft', (e) => save(false, e.target)) : null, button('Publish', (e) => save(true, e.target), 'primary'))));
+      h('div', { class: 'row' }, state.setup.publishing && !isNew ? button('History', history) : null, button('Preview', preview), state.setup.drafts ? button('Save draft', (e) => save(false, e.target)) : null, button('Publish', (e) => save(true, e.target), 'primary'))));
   showStatus(doc);
+  if (restore) { changed(); saved.textContent = 'Restored. Publish to update the website.'; }
 }
 
-export async function singlePage(root, name) {
+export async function singlePage(root, name, restore) {
   const def = SINGLES[name];
   if (!def) throw new Error('Unknown page.');
   root.replaceChildren(loading());
   let doc = await loadDoc(def.key);
-  const data = M.clone(doc.working);
+  const data = { ...M.clone(doc.working), ...(restore || {}) };
+  if (restore) for (const f of def.fields) for (const n of [f.name, `${f.name}Settings`]) if (!(n in restore)) delete data[n];
   const status = h('span'); const saved = h('span', { class: 'save-state', role: 'status' });
   const auto = createAutosave({ view: root, status: saved, enabled: () => state.setup.drafts, persist: async () => {
     const issues = validate(def.fields, data);
@@ -226,9 +245,16 @@ export async function singlePage(root, name) {
     if (!state.dirty) await singlePage(root, name);
   };
   const preview = () => previewPage(def.route, { [def.key]: merge(doc.working) });
+  const history = () => showHistory({
+    source: 'site_content', recordKey: def.key, current: mine(data),
+    note: 'History lists published versions. Unpublished drafts are not kept as versions.',
+    pick: (row) => Object.fromEntries(Object.entries(mine(row.content || {})).filter(([, v]) => v !== undefined)),
+    onRestore: (old) => singlePage(root, name, old),
+  });
   root.replaceChildren(pageHead(def.title, 'Changes reach the public website only when you publish.'), draftNotice() || '',
     h('form', { class: 'card editor', onSubmit: (e) => e.preventDefault() }, renderFields(def.fields, data, touched)),
-    h('div', { class: 'action-bar' }, h('div', {}, status, saved), h('div', { class: 'row' }, state.setup.drafts ? button('Discard draft', discard) : null, button('Preview', preview),
+    h('div', { class: 'action-bar' }, h('div', {}, status, saved), h('div', { class: 'row' }, state.setup.publishing ? button('History', history) : null, state.setup.drafts ? button('Discard draft', discard) : null, button('Preview', preview),
       state.setup.drafts ? button('Save draft', (e) => save(false, e.target)) : null, button('Publish', (e) => save(true, e.target), 'primary'))));
   showStatus();
+  if (restore) { touched(); saved.textContent = 'Restored. Publish to update the website.'; }
 }

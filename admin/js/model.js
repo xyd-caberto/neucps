@@ -35,6 +35,8 @@ export const slugify = (v) => String(v ?? '').toLowerCase().normalize('NFD').rep
 
 /** 'draft' (not public), 'published', or 'changed' (public, with unpublished edits). */
 export function statusOf(working, published, def, id) {
+  const flag = working._workflow?.[id];
+  if (flag) return flag;
   const w = find(working, def, id);
   const p = find(published, def, id);
   if (!p) return 'draft';
@@ -113,4 +115,31 @@ export function findUsage(url, sources) {
   const hits = [];
   for (const { label, value } of sources) if (JSON.stringify(value ?? '').includes(url)) hits.push(label);
   return hits;
+}
+
+/** Review/archive labels live only in the private working copy. */
+export function setFlag(doc, id, flag) {
+  const next = clone(doc);
+  const flags = { ...(next._workflow || {}) };
+  if (flag) flags[id] = flag; else delete flags[id];
+  if (Object.keys(flags).length) next._workflow = flags; else delete next._workflow;
+  return next;
+}
+
+const blank = (v) => v === undefined || v === null || v === '' || (typeof v === 'object' && !Object.keys(v).length);
+/** Top-level fields that differ. Missing, empty and null all count as the same. */
+export function changes(before, after) {
+  return [...new Set([...Object.keys(before || {}), ...Object.keys(after || {})])]
+    .filter((k) => !(blank(before?.[k]) && blank(after?.[k])) && !same(before?.[k] ?? null, after?.[k] ?? null))
+    .map((field) => ({ field, before: before?.[field], after: after?.[field] }));
+}
+
+/** Readable text for a value, used when comparing versions. */
+export function describe(v, depth = 0) {
+  if (blank(v)) return '(empty)';
+  const pad = '  '.repeat(depth);
+  if (Array.isArray(v)) return v.map((x, i) => (typeof x === 'object' && x ? `${pad}${i + 1}.\n${describe(x, depth + 1)}` : `${pad}• ${x}`)).join('\n');
+  if (typeof v === 'object') return Object.entries(v).filter(([k, x]) => k !== 'id' && !blank(x)).map(([k, x]) => (typeof x === 'object' ? `${pad}${k}:\n${describe(x, depth + 1)}` : `${pad}${k}: ${describe(x)}`)).join('\n');
+  if (typeof v === 'boolean') return v ? 'Yes' : 'No';
+  return String(v).replace(/<\/(p|h2|h3|h4|li|tr|blockquote)>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/[ \t]+/g, ' ').trim();
 }
