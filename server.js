@@ -16,7 +16,7 @@ const path = require('path');
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 3000;
 const SPA_ROUTE = /^\/(publication|readings|videos|programs)(\/.*)?$/;
-const REDIRECTS = { '/publications.html': '/publication', '/programs.html': '/programs/hamm' };
+const REDIRECTS = { '/app': '/publication', '/publications.html': '/publication', '/programs.html': '/programs/hamm' };
 const PRIVATE = new Set(['server.js', '.htaccess', '_redirects']);
 
 const MIME = {
