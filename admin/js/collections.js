@@ -12,6 +12,7 @@ import { showHistory } from './history.js';
 const TITLES = { volumes: 'Volumes', books: 'Books', readings: 'Readings', videos: 'Videos', 'editorial-board': 'Editorial Board', authors: 'Authors', programs: 'Programs' };
 const titleOf = (def, x) => x[def.titleKey || 'title'] || '(untitled)';
 const draftNotice = () => (state.setup.drafts ? null : h('p', { class: 'notice' }, 'Drafts are off until supabase/cms-upgrade.sql has been run. For now, saving publishes straight to the website.'));
+const CHECKS = { menus: M.checkMenus, dates: M.checkDates, seo: M.checkSeo, redirects: (v) => M.checkRedirects(v, window.cpsRedirect?.resolve) };
 const problems = (list) => modal({ title: 'Please fix these first', body: h('ul', {}, list.map((p) => h('li', {}, p))) });
 
 export async function collectionPage(root, key, action, id) {
@@ -88,13 +89,40 @@ export async function collectionPage(root, key, action, id) {
   }
 
   function categorySettings() {
-    const group = M.lists(doc.working, def).find((l) => l.group.slug === filters.group)?.group;
-    if (!group) { toast('Choose a category first.', 'error'); return; }
-    const data = { title: group.title, description: group.description };
-    const m = modal({ title: 'Category settings', body: renderFields(def.groupFields, data, () => {}), actions: [button('Cancel', () => m.close()), button('Save and publish', (e) => busy(e.target, async () => {
-      if (!data.title.trim()) throw new Error('Title is required.');
-      doc = await update(key, (d) => { for (const side of [d.published, d.working]) Object.assign(side[def.groups].find((g) => g.slug === group.slug) || {}, data); return d; });
-      m.close(); toast('Category saved.'); build();
+    const rows = M.lists(doc.working, def).map(({ group }) => ({ original: group.slug, slug: group.slug, title: group.title, description: group.description || '' }));
+    const list = h('div', { class: 'repeater-list' });
+    const entries = (slug) => [doc.working, doc.published].reduce((n, side) => Math.max(n, (side[def.groups] || []).find((g) => g.slug === slug)?.[def.list]?.length || 0), 0);
+    const paint = () => list.replaceChildren(...rows.map((row, i) => {
+      const input = (label, field, hint) => {
+        const el = h(field === 'description' ? 'textarea' : 'input', { rows: field === 'description' ? 2 : null, value: row[field], onInput: (e) => { row[field] = e.target.value; if (field === 'title' && !row.original && !row.typedSlug) { row.slug = M.slugify(row.title); slug.querySelector('input').value = row.slug; } if (field === 'slug') row.typedSlug = true; } });
+        return labelled(label, el, hint);
+      };
+      const slug = input('URL slug', 'slug', `Address: /${key}/…${row.original ? ' Changing it adds a redirect from the old address.' : ''}`);
+      const swap = (j) => { [rows[i], rows[j]] = [rows[j], rows[i]]; paint(); };
+      const used = row.original ? entries(row.original) : 0;
+      return h('fieldset', { class: 'category-row' }, h('legend', {}, row.title || 'New category'), input('Category title', 'title'), slug, input('Category description', 'description'),
+        h('div', { class: 'row' }, button('Move up', () => swap(i - 1), 'secondary', { disabled: i === 0 }), button('Move down', () => swap(i + 1), 'secondary', { disabled: i === rows.length - 1 }),
+          button('Delete category', () => { rows.splice(i, 1); paint(); }, 'danger', { disabled: used > 0 })),
+        used ? h('small', {}, `Has ${used} entr${used === 1 ? 'y' : 'ies'}. Move or delete them to delete this category.`) : '');
+    }));
+    paint();
+    const m = modal({ title: 'Categories', wide: true, body: [h('p', { class: 'muted' }, 'Saving publishes category changes immediately. Header menu links are edited separately under Navigation menus.'), list,
+      button('Add category', () => { rows.push({ original: '', slug: '', title: '', description: '' }); paint(); })],
+    actions: [button('Cancel', () => m.close()), button('Save and publish', (e) => busy(e.target, async () => {
+      const issues = M.checkCategories(rows);
+      if (issues.length) throw new Error(issues[0]);
+      // An old address that another category now uses (a swap) must not redirect.
+      const renamed = rows.filter((r) => r.original && r.original !== r.slug && !rows.some((x) => x.slug === r.original));
+      // Apply to both copies first, so a refused change saves nothing.
+      doc = await update(key, ({ published, working }) => ({ published: M.applyCategories(published, def, rows), working: M.applyCategories(working, def, rows) }));
+      if (renamed.length) {
+        const moves = renamed.map((r) => ({ from: `/${key}/${r.original}`, to: `/${key}/${r.slug}`, subpages: true }));
+        // Drop rules that would now loop or hide the new address.
+        const merge = (d) => ({ ...d, rules: [...(d.rules || []).filter((x) => !moves.some((mv) => x.from === mv.from || x.from === mv.to)), ...moves] });
+        try { await update('redirects', ({ published, working }) => ({ published: merge(published), working: merge(working) })); }
+        catch (error) { toast(`Categories saved, but the redirect was not added: ${error.message}`, 'error'); }
+      }
+      filters.group = ''; m.close(); toast('Categories saved.'); build();
     }), 'primary')] });
   }
 
@@ -103,7 +131,7 @@ export async function collectionPage(root, key, action, id) {
     bar.replaceChildren(
       labelled('Search', h('input', { type: 'search', placeholder: 'Search all fields', value: filters.q, onInput: (e) => { filters.q = e.target.value; draw(); } })),
       labelled('Status', select([['', 'All statuses'], ['published', 'Published'], ['changed', 'Unpublished changes'], ['draft', 'Draft'], ['in_review', 'In review'], ['archived', 'Archived']], filters.status, (v) => { filters.status = v; draw(); })),
-      ...(groups ? [labelled('Category', select([['', 'All categories'], ...groups], filters.group, (v) => { filters.group = v; draw(); })), button('Category settings', categorySettings)] : []));
+      ...(groups ? [labelled('Category', select([['', 'All categories'], ...groups], filters.group, (v) => { filters.group = v; draw(); })), button('Manage categories', categorySettings)] : []));
     draw();
   }
 
@@ -206,16 +234,18 @@ export async function singlePage(root, name, restore) {
   root.replaceChildren(loading());
   let doc = await loadDoc(def.key);
   const data = { ...M.clone(doc.working), ...(restore || {}) };
+  const check = (value) => [...validate(def.fields, value), ...(CHECKS[def.check]?.(value) || [])];
+  const share = def.check === 'seo' ? shareCard(data) : null;
   if (restore) for (const f of def.fields) for (const n of [f.name, `${f.name}Settings`]) if (!(n in restore)) delete data[n];
   const status = h('span'); const saved = h('span', { class: 'save-state', role: 'status' });
   const auto = createAutosave({ view: root, status: saved, enabled: () => state.setup.drafts, persist: async () => {
-    const issues = validate(def.fields, data);
+    const issues = check(data);
     if (issues.length) throw new Error(issues[0]);
     doc = await update(def.key, ({ published, working }) => ({ published, working: merge(working) }));
     showStatus();
     return 'Draft autosaved';
   } });
-  const touched = () => auto.touch();
+  const touched = () => { auto.touch(); share?.draw(); };
   const mine = (source) => Object.fromEntries(def.fields.flatMap((f) => [f.name, `${f.name}Settings`]).map((n) => [n, source[n]]));
   // An empty list means the same as no list, so it is not an "unpublished change".
   const filled = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && !(Array.isArray(v) && !v.length)));
@@ -226,9 +256,10 @@ export async function singlePage(root, name, restore) {
     for (const f of def.fields) for (const n of [f.name, `${f.name}Settings`]) { if (data[n] === undefined) delete next[n]; else next[n] = M.clone(data[n]); }
     return next;
   };
-  const save = (publish, btn) => {
-    const issues = validate(def.fields, data);
+  const save = async (publish, btn) => {
+    const issues = check(data);
     if (issues.length) return problems(issues);
+    if (publish && def.check === 'seo' && data.hideSite && !await confirmDialog('Hide the whole website from search engines?', 'Search engines that read this setting will remove the site from their results.', 'Publish')) return undefined;
     return busy(btn, () => auto.exclusive(async () => {
       doc = await update(def.key, ({ published, working }) => ({ working: merge(working), published: publish ? merge(published) : published }));
       saved.textContent = `Saved at ${new Date().toLocaleTimeString()}`; showStatus();
@@ -251,10 +282,34 @@ export async function singlePage(root, name, restore) {
     pick: (row) => Object.fromEntries(Object.entries(mine(row.content || {})).filter(([, v]) => v !== undefined)),
     onRestore: (old) => singlePage(root, name, old),
   });
-  root.replaceChildren(pageHead(def.title, 'Changes reach the public website only when you publish.'), draftNotice() || '',
-    h('form', { class: 'card editor', onSubmit: (e) => e.preventDefault() }, renderFields(def.fields, data, touched)),
-    h('div', { class: 'action-bar' }, h('div', {}, status, saved), h('div', { class: 'row' }, state.setup.publishing ? button('History', history) : null, state.setup.drafts ? button('Discard draft', discard) : null, button('Preview', preview),
+  root.replaceChildren(pageHead(def.title, `${def.lead ? `${def.lead} ` : ''}Changes reach the public website only when you publish.`), draftNotice() || '',
+    h('form', { class: 'card editor', onSubmit: (e) => e.preventDefault() }, renderFields(def.fields, data, touched)), share?.node || '',
+    h('div', { class: 'action-bar' }, h('div', {}, status, saved), h('div', { class: 'row' }, state.setup.publishing ? button('History', history) : null, state.setup.drafts ? button('Discard draft', discard) : null, def.noPreview ? null : button('Preview', preview),
       state.setup.drafts ? button('Save draft', (e) => save(false, e.target)) : null, button('Publish', (e) => save(true, e.target), 'primary'))));
   showStatus();
   if (restore) { touched(); saved.textContent = 'Restored. Publish to update the website.'; }
+}
+
+/* How a page may look as a search result and as a shared link. */
+function shareCard(data) {
+  const body = h('div', { 'aria-live': 'polite' });
+  let index = 0;
+  const src = (v) => (/^https?:\/\//i.test(v) ? v : `/${v.replace(/^\/+/, '')}`);
+  const draw = () => {
+    const pages = data.pages || [];
+    index = Math.min(index, Math.max(0, pages.length - 1));
+    const page = pages[index];
+    if (!page) { body.replaceChildren(h('p', { class: 'muted' }, 'Add a page setting to see its preview.')); return; }
+    const image = page.shareImage || data.shareImage;
+    const title = page.title || '(the page’s own title)';
+    const description = page.description || '(the page’s own description)';
+    body.replaceChildren(
+      pages.length > 1 ? labelled('Page', select(pages.map((p, i) => [String(i), p.path || `Page ${i + 1}`]), String(index), (v) => { index = Number(v); draw(); })) : '',
+      h('div', { class: 'serp' }, h('small', {}, `${location.host}${page.path || ''}`), h('strong', {}, title), h('p', {}, description),
+        page.noindex || data.hideSite ? h('p', { class: 'notice' }, 'Search engines are asked not to list this page.') : ''),
+      h('div', { class: 'og-card' }, image ? h('img', { src: src(image), alt: '' }) : h('div', { class: 'og-blank' }, 'No sharing image'), h('div', {}, h('strong', {}, title), h('p', {}, description))));
+  };
+  draw();
+  return { draw, node: h('section', { class: 'card share-preview' }, h('h2', {}, 'Search and sharing preview'),
+    h('p', { class: 'muted' }, 'An approximation. These settings are added by the page in the browser. Google usually reads them, but Facebook, Messenger and most chat apps do not, so shared links there will not show them.'), body) };
 }

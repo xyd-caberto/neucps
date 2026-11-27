@@ -16,7 +16,7 @@
   };
 
   navToggle.addEventListener('click', () => setNav(!nav.classList.contains('is-open')));
-  nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { setNav(false); closeAll(); }));
+  nav.addEventListener('click', (e) => { if (e.target.closest('a')) { setNav(false); closeAll(); } });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setNav(false); closeAll(); } });
   document.addEventListener('click', (e) => {
     if (!header.contains(e.target)) setNav(false);
@@ -27,7 +27,7 @@
   /* ---------- Header: dropdown menus ----------
      Desktop: open on hover or click (a click on a hover-opened menu "pins" it open).
      Mobile: tap to expand/collapse as an accordion. */
-  const dropdownItems = Array.from(nav.querySelectorAll('.has-dropdown'));
+  let dropdownItems = [];
   const hoverMQ = window.matchMedia('(min-width: 1181px) and (hover: hover)');
   const closeTimers = new WeakMap();
   let usingKeyboard = false;
@@ -50,7 +50,7 @@
   document.addEventListener('keydown', () => { usingKeyboard = true; }, true);
   document.addEventListener('pointerdown', () => { usingKeyboard = false; }, true);
 
-  dropdownItems.forEach((item) => {
+  const bindDropdown = (item) => {
     const btn = item.querySelector('.nav-trigger');
 
     btn.addEventListener('click', () => {
@@ -68,7 +68,13 @@
     });
     // Keyboard users tabbing out of the menu close it
     item.addEventListener('focusout', (e) => { if (usingKeyboard && !item.contains(e.relatedTarget)) closeItem(item); });
-  });
+  };
+  const bindMenus = () => {
+    dropdownItems = Array.from(nav.querySelectorAll('.has-dropdown'));
+    dropdownItems.forEach(bindDropdown);
+  };
+  bindMenus();
+  document.addEventListener('cps:nav-rendered', bindMenus);
 
   const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
   window.addEventListener('scroll', onScroll, { passive: true });

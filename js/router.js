@@ -50,7 +50,7 @@ function match(pathname) {
 
 /* Keep unknown URLs out of search indexes (the server can't return a 404 status for them on static hosts) */
 function setRobots(noindex) {
-  let meta = document.querySelector('meta[name="robots"]');
+  let meta = document.querySelector('meta[name="robots"]:not([data-cms])');
   if (noindex && !meta) { meta = document.createElement('meta'); meta.name = 'robots'; meta.content = 'noindex'; document.head.append(meta); }
   else if (!noindex && meta) meta.remove();
 }
@@ -71,6 +71,7 @@ async function render(pathname, { focus = true, scrollY = null } = {}) {
   } catch (err) {
     view = err instanceof V.NotFound ? V.notFoundView() : (console.error(err), V.errorView(err));
   }
+  if (view.notFound && await window.cpsRedirect?.follow()) return;
   clearTimeout(spinner);
   if (token !== renderToken) return; // a newer navigation superseded this one
 
@@ -79,6 +80,7 @@ async function render(pathname, { focus = true, scrollY = null } = {}) {
   announcer.textContent = view.title.split(' | ')[0];
   window.CPS_LAYOUT?.setActive(pathname);
   setRobots(view.notFound);
+  window.cpsApplySeo?.();
   view.after?.(app);
   initReveal(app);
 

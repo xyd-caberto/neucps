@@ -6,7 +6,33 @@
 (() => {
   'use strict';
 
-  const NAV = window.CPS_NAV || [];
+  const FALLBACK = window.CPS_NAV || [];
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const safeHref = (v) => {
+    const s = String(v ?? '').trim();
+    if (!s) return '';
+    if (/^(https?:\/\/|mailto:|tel:)/i.test(s)) return s;
+    return /^[a-z][a-z0-9+.-]*:/i.test(s) || s.startsWith('//') ? '' : `/${s.replace(/^\/+/, '')}`;
+  };
+  const shown = (list) => (Array.isArray(list) ? list : []).filter((x) => x && !x.hidden && x.label);
+
+  /* CMS menus: hidden and incomplete entries are dropped. Returns null if nothing usable. */
+  function clean(menus) {
+    const out = shown(menus).map((g) => {
+      const items = shown(g.items).map((i) => ({ label: i.label, href: safeHref(i.href) })).filter((i) => i.href);
+      return { key: g.key || '', label: g.label, href: safeHref(g.href), items: items.length ? items : null };
+    }).filter((g) => g.items || g.href);
+    return out.length ? out : null;
+  }
+  const CACHE = 'cps-navigation';
+  const cached = () => {
+    try { return JSON.parse(localStorage.getItem(CACHE)); } catch { return null; }
+  };
+  const previewing = new URLSearchParams(location.search).has('preview');
+  // The last menus seen are drawn first, so pages do not flash the built-in ones.
+  const saved = previewing ? null : cached();
+  let NAV = clean(saved?.menus) || FALLBACK;
+  let footerLinks = saved?.footerLinks || [];
   const FILE_MODE = location.protocol === 'file:';
   const CHEVRON = '<svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -15,20 +41,23 @@
   const pathOf = (href) => href.split('#')[0];
 
   /* ---------- Templates ---------- */
-  function headerHTML() {
-    const items = NAV.map((group) => {
+  function menuHTML() {
+    return NAV.map((group) => {
       if (!group.items) {
-        return `<li class="nav-item"><a href="${url(group.href)}" class="nav-link" data-nav-key="${group.key}">${group.label}</a></li>`;
+        return `<li class="nav-item"><a href="${esc(url(group.href))}" class="nav-link" data-nav-key="${esc(group.key)}">${esc(group.label)}</a></li>`;
       }
       const links = group.items
-        .map((it) => `<li><a class="dropdown-link" href="${url(it.href)}">${it.label}</a></li>`)
+        .map((it) => `<li><a class="dropdown-link" href="${esc(url(it.href))}">${esc(it.label)}</a></li>`)
         .join('');
-      return `<li class="nav-item has-dropdown" data-nav-key="${group.key}">
-            <button class="nav-link nav-trigger" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menu-${group.key}">${group.label} ${CHEVRON}</button>
-            <ul class="dropdown" id="menu-${group.key}">${links}</ul>
+      const key = esc(group.key);
+      return `<li class="nav-item has-dropdown" data-nav-key="${key}">
+            <button class="nav-link nav-trigger" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="menu-${key}">${esc(group.label)} ${CHEVRON}</button>
+            <ul class="dropdown" id="menu-${key}">${links}</ul>
           </li>`;
     }).join('\n          ');
+  }
 
+  function headerHTML() {
     return `<header class="site-header" id="top">
     <div class="container header-inner">
       <a class="brand" href="${url('/')}" aria-label="New Era University, Center for Philippine Studies – Home">
@@ -43,7 +72,7 @@
       </button>
       <nav class="primary-nav" id="primaryNav" aria-label="Primary">
         <ul class="nav-list">
-          ${items}
+          ${menuHTML()}
         </ul>
       </nav>
       ${document.body.dataset.nav === "admin" ? '<button class="admin-header-signout" id="adminHeaderSignOut" type="button">Sign out</button>' : ""}
@@ -77,6 +106,30 @@
   </footer>`;
   }
 
+  function drawFooterLinks() {
+    const host = document.querySelector('.footer-inner');
+    if (!host) return;
+    host.querySelector('.footer-links')?.remove();
+    const links = shown(footerLinks).map((l) => ({ label: l.label, href: safeHref(l.href) })).filter((l) => l.href);
+    host.classList.toggle('has-links', links.length > 0);
+    if (!links.length) return;
+    const nav = document.createElement('nav');
+    nav.className = 'footer-links';
+    nav.setAttribute('aria-label', 'Footer');
+    nav.innerHTML = `<h2>Links</h2><ul>${links.map((l) => `<li><a href="${esc(url(l.href))}">${esc(l.label)}</a></li>`).join('')}</ul>`;
+    host.append(nav);
+  }
+
+  /* Called by js/cms-site.js once the published menus arrive. */
+  function setMenus(content, { remember = true } = {}) {
+    NAV = clean(content?.menus) || FALLBACK;
+    footerLinks = content?.footerLinks || [];
+    if (remember) { try { localStorage.setItem(CACHE, JSON.stringify({ menus: content?.menus, footerLinks })); } catch { /* cache only */ } }
+    const list = document.querySelector('.primary-nav .nav-list');
+    if (list) { list.innerHTML = menuHTML(); setActive(); document.dispatchEvent(new CustomEvent('cps:nav-rendered')); }
+    drawFooterLinks();
+  }
+
   /* ---------- Active state ----------
      Static pages set <body data-nav="about">. Routed pages call setActive(pathname). */
   function setActive(pathname) {
@@ -95,7 +148,7 @@
     });
     if (best.link) currentKey = best.key;
     // Section index pages (/readings, /videos, /programs)
-    NAV.forEach((g) => { if (g.href && g.href !== '/' && (path === g.href || path.startsWith(g.href + '/'))) currentKey = g.key; });
+    NAV.forEach((g) => { if (g.href && g.href.startsWith('/') && g.href !== '/' && (path === g.href || path.startsWith(g.href + '/'))) currentKey = g.key; });
 
     document.querySelectorAll('.dropdown-link').forEach((a) => {
       a.removeAttribute('aria-current');
@@ -129,6 +182,7 @@
     const host = document.getElementById('siteFooter');
     if (host) {
       host.outerHTML = footerHTML();
+      drawFooterLinks();
 
       // Keep the administrator entry discreet and show it only on the homepage.
       if (document.body.dataset.nav === 'home') {
@@ -151,7 +205,7 @@
     }
   }
 
-  window.CPS_LAYOUT = { setActive, renderHeader, renderFooter };
+  window.CPS_LAYOUT = { setActive, renderHeader, renderFooter, setMenus };
   renderHeader();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderFooter);
   else renderFooter();

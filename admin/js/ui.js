@@ -25,6 +25,7 @@ const PATHS = {
   video: 'M3 6h13v12H3zM16 10l5-3v10l-5-3', calendar: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4', contact: 'M3 6h18v12H3zM3 7l9 6 9-6',
   program: 'M2 9l10-5 10 5-10 5zM6 11v5c0 4 12 4 12 0v-5', media: 'M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15 9h.01',
   look: 'M4 4h16v6H4zM4 14h7v6H4zM15 14h5v6h-5z', menu: 'M4 6h16M4 12h16M4 18h16', logout: 'M10 4H4v16h6M15 8l4 4-4 4M19 12H9',
+  seo: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16.5 16.5L21 21', redirect: 'M4 7h11a4 4 0 010 8H8M11 12l-3 3 3 3',
   chevron: 'M9 6l6 6-6 6', collapse: 'M4 4h16v16H4zM9 4v16M16 9l-3 3 3 3', external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
 };
 export function icon(name) {
