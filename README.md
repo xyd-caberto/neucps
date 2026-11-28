@@ -43,6 +43,11 @@ Routed pages (`/publication`, `/readings`, `/videos`, `/programs`) need an HTTP 
 - **Bulletin** (`bulletin.html`): news and announcements with search (title, summary, text and content blocks) and a category filter. The choice stays in the address (`?q=`, `?category=news|announcement`, `?page=`) so it can be shared. With both categories shown, each lists its first six posts (seven when the first is pinned or featured); one category shows nine per page. `js/post-card.js` draws the cards here and on the homepage.
 - **About** (`about.html`): the timeline follows the order set in the admin. An advisor without a usable photo shows initials. A link to a section (such as `/about.html#timeline`) is re-aligned after saved content loads.
 
+## Publication, Readings, Videos and Programs
+- Readings categories, video collections and Books have search, a year filter (once items are dated) and 12 items per page. The choice stays in the address (`?q=`, `?year=`, `?page=`).
+- Reading, video and book pages list up to three related items from the same list, those sharing the most tags first. These pages and journal articles have a "Copy link" button.
+- Videos: an ordinary `https://` YouTube or Vimeo link works as the embed link. The **Video** content block places a video inside any page that has content blocks; only YouTube and Vimeo play in the page, an uploaded file plays in the browser's player, and other addresses appear as a link.
+
 ## Adding content
 Add an object to the relevant JSON array with a unique `id`; its page and card appear automatically. Fill `cover`/`thumbnail`/`pdf` with paths, `video.embed` (https URL) or `video.file`. Empty fields render as clearly labelled "not yet uploaded" placeholders.
 

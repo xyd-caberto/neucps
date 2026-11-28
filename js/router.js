@@ -59,9 +59,13 @@ function setRobots(noindex) {
 
 /* ---------- Render ---------- */
 let renderToken = 0;
+let onScreen = ''; // path and query of the page being shown
+const here = () => normalize(location.pathname) + location.search;
+document.addEventListener('cps:url', () => { onScreen = here(); });
 
 async function render(pathname, { focus = true, scrollY = null } = {}) {
   const token = ++renderToken;
+  onScreen = here();
   const found = match(pathname);
   const spinner = setTimeout(() => {
     if (token === renderToken) app.innerHTML = '<div class="loading" role="status"><span class="loading__dot"></span><span class="loading__dot"></span><span class="loading__dot"></span><span class="visually-hidden">Loading…</span></div>';
@@ -135,7 +139,10 @@ document.addEventListener('click', (e) => {
   navigate(url.pathname + url.search + url.hash);
 });
 
-window.addEventListener('popstate', () => render(normalize(location.pathname), { focus: false, scrollY: history.state?.scrollY ?? 0 }));
+window.addEventListener('popstate', () => {
+  if (here() !== onScreen) { render(normalize(location.pathname), { focus: false, scrollY: history.state?.scrollY ?? 0 }); return; }
+  if (!location.hash) window.scrollTo(0, history.state?.scrollY ?? 0); // back from a link within the page
+});
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 /* Images whose file is missing fall back to the labelled placeholder */

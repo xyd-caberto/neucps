@@ -25,6 +25,14 @@ const page = ({ title, lead, crumbs, body, after, subnav = '' }) => ({
   after,
 });
 const need = (item) => { if (!item) throw new NotFound(); return item; };
+
+/* Others in the same list, those sharing the most tags first. */
+function relatedTo(list, current, count = 3) {
+  const tags = new Set((current.tags || []).map((t) => String(t).toLowerCase()));
+  const score = (x) => (x.tags || []).filter((t) => tags.has(String(t).toLowerCase())).length;
+  return list.filter((x) => x.id !== current.id).map((x) => [score(x), x]).sort((a, b) => b[0] - a[0]).slice(0, count).map(([, x]) => x);
+}
+const relatedSection = (title, eyebrow, cards, kind = 'thumb') => (cards.length ? ui.section({ id: 'related', eyebrow, title, alt: true, body: ui.grid(cards, kind) }) : '');
 const neighbours = (list, index, toLink) => [index > 0 ? toLink(list[index - 1]) : null, index < list.length - 1 ? toLink(list[index + 1]) : null];
 
 /* ================= Publication ================= */
@@ -61,7 +69,7 @@ export async function editorialBoard() {
     kicker: m.position, title: m.name, text: m.affiliation,
     href: ui.safeUrl(m.profileUrl), external: true, cta: m.profileUrl ? 'View profile' : '',
   }));
-  const body = ui.section({ title: 'Members', eyebrow: 'Editorial Board', body: (d.intro ? `<p class="section-intro">${esc(d.intro)}</p>` : '') + (cards.length ? ui.grid(cards, 'people') : ui.emptyState('No members yet', 'Add members in content/editorial-board.json.')) });
+  const body = ui.section({ title: 'Members', eyebrow: 'Editorial Board', body: (d.intro ? `<p class="section-intro">${esc(d.intro)}</p>` : '') + (cards.length ? ui.grid(cards, 'people') : ui.emptyState('No members yet', 'The Editorial Board will be listed here.')) });
   return page({ title: 'Editorial Board', crumbs: [PUBLICATION, { label: 'Editorial Board' }], body, subnav: journalNav('/publication/editorial-board') });
 }
 
@@ -88,7 +96,7 @@ export async function volumesIndex() {
     media: { src: v.cover, settings: v.coverSettings, alt: `Cover of Volume ${v.number}`, label: 'Cover placeholder', kind: 'cover', badge: v.placeholder },
     kicker: `Volume ${v.number} · ${v.year}`, title: v.title, text: v.description, cta: 'View Volume', flash: true,
   }));
-  const body = ui.section({ title: 'All Volumes', eyebrow: 'Journal', body: cards.length ? ui.grid(cards, 'cover') : ui.emptyState('No volumes yet', 'Add volumes in content/volumes.json.') });
+  const body = ui.section({ title: 'All Volumes', eyebrow: 'Journal', body: cards.length ? ui.grid(cards, 'cover') : ui.emptyState('No volumes yet', 'Journal volumes will be published here.') });
   return page({ title: 'Volumes and Issues', crumbs: [PUBLICATION, { label: 'Volumes' }], body, subnav: journalNav('/publication/volumes') });
 }
 
@@ -118,7 +126,7 @@ export async function volumeDetail({ volumeId }) {
     </div></section>
     ${v.blocks?.length ? ui.section({ body: ui.blocks(v.blocks) }) : ''}
     ${ui.section({ id: 'articles', eyebrow: `Volume ${v.number}`, title: 'Articles', alt: true,
-      body: (rows.length ? `<div class="article-list">${rows.join('')}</div>` : ui.emptyState('No articles yet', 'Add articles to this volume in content/volumes.json.')) + ui.pager(prev, next) })}`;
+      body: (rows.length ? `<div class="article-list">${rows.join('')}</div>` : ui.emptyState('No articles yet', 'Articles in this volume will be published here.')) + ui.pager(prev, next) })}`;
   return page({ title: `Volume ${v.number}`, lead: `${v.title} · ${v.year}`, subnav: journalNav('/publication/volumes', false), crumbs: [PUBLICATION, { label: 'Volumes', href: '/publication/volumes' }, { label: `Volume ${v.number}` }], body });
 }
 
@@ -138,14 +146,14 @@ export async function volumeArticle({ volumeId, articleId }) {
       <h2>Abstract</h2>
       <div class="prose">${ui.paragraphs([a.abstract])}</div>
       ${ui.blocks(a.blocks)}
-      <div class="actions">${ui.docButton(a.pdf, 'Read article (PDF)')}<a class="btn btn-outline" href="${base}">Back to Volume ${esc(v.number)}</a></div>
+      <div class="actions">${ui.docButton(a.pdf, 'Read article (PDF)')}<a class="btn btn-outline" href="${base}">Back to Volume ${esc(v.number)}</a>${ui.shareButton('article')}</div>
       ${(a.authors || []).length ? `<h2>About the author${a.authors.length > 1 ? 's' : ''}</h2>${ui.authorList(a.authors, authors)}` : ''}
       ${ui.pager(prev, next)}
     </div>`,
   });
   return page({
     title: a.title, lead: `Volume ${v.number} · ${v.year}`, subnav: journalNav('/publication/volumes', false),
-    crumbs: [PUBLICATION, { label: 'Volumes', href: '/publication/volumes' }, { label: `Volume ${v.number}`, href: base }, { label: 'Article' }], body,
+    crumbs: [PUBLICATION, { label: 'Volumes', href: '/publication/volumes' }, { label: `Volume ${v.number}`, href: base }, { label: 'Article' }], body, after: ui.bindShare,
   });
 }
 
@@ -153,14 +161,16 @@ export async function volumeArticle({ volumeId, articleId }) {
 export async function booksIndex() {
   const { books } = await load('books');
   const authors = await authorMap();
-  const cards = books.map((b) => ui.card({
-    href: `/publication/books/${encodeURIComponent(b.id)}`,
-    media: { src: b.cover, settings: b.coverSettings, alt: `Cover of ${b.title}`, label: 'Cover placeholder', kind: 'cover', badge: b.placeholder },
-    kicker: ui.fmtDate(b.date) || 'Publication date', title: b.title, meta: ui.authorNames(b.authors, authors), text: b.description, cta: 'View Book', flash: true,
-  }));
-  const body = ui.section({ title: 'All Books', eyebrow: 'Books', body: cards.length ? ui.grid(cards, 'cover') : ui.emptyState('No books yet', 'Add books in content/books.json.') });
-  return page({ title: 'Books', crumbs: [PUBLICATION, { label: 'Books' }], body });
+  const card = bookCard(authors);
+  const body = ui.section({ body: ui.listing({ cards: books.map(card), kind: 'cover', label: 'Search books', years: ui.yearsOf(books), heading: 'All Books', empty: ['No books yet', 'Books published by the Center will be listed here.'], noMatch: 'No books match your search.' }) });
+  return page({ title: 'Books', crumbs: [PUBLICATION, { label: 'Books' }], body, after: ui.bindFilter });
 }
+const bookCard = (authors) => (b) => ui.card({
+  href: `/publication/books/${encodeURIComponent(b.id)}`,
+  media: { src: b.cover, settings: b.coverSettings, alt: `Cover of ${b.title}`, label: 'Cover placeholder', kind: 'cover', badge: b.placeholder },
+  kicker: ui.fmtDate(b.date) || 'Publication date', title: b.title, meta: ui.authorNames(b.authors, authors), text: b.description, cta: 'View Book', flash: true,
+  search: `${b.title} ${ui.authorNames(b.authors, authors)} ${b.description || ''} ${(b.tags || []).join(' ')}`, year: ui.yearOf(b.date),
+});
 
 export async function bookDetail({ bookId }) {
   const { books } = await load('books');
@@ -178,13 +188,14 @@ export async function bookDetail({ bookId }) {
           <h2>${esc(b.title)}</h2>
           ${ui.metaList([['Authors', ui.authorNames(b.authors, authors)], ['Publication date', ui.fmtDate(b.date) || 'Date placeholder'], ['Tags', (b.tags || []).join(', ')]])}
           <p>${esc(b.description)}</p>
-          <div class="actions">${ui.docButton(b.pdf, 'Read / download (PDF)')}${ui.linkButton(b.purchaseUrl, 'Get a copy')}</div>
+          <div class="actions">${ui.docButton(b.pdf, 'Read / download (PDF)')}${ui.linkButton(b.purchaseUrl, 'Get a copy')}${ui.shareButton('book')}</div>
         </div>
       </div>
     </div></section>
     ${b.blocks?.length ? ui.section({ body: ui.blocks(b.blocks) }) : ''}
-    ${(b.authors || []).length ? ui.section({ title: 'About the author' + (b.authors.length > 1 ? 's' : ''), alt: true, body: ui.authorList(b.authors, authors) + ui.pager(prev, next) }) : ''}`;
-  return page({ title: b.title, lead: ui.authorNames(b.authors, authors), crumbs: [PUBLICATION, { label: 'Books', href: '/publication/books' }, { label: 'Book' }], body });
+    ${(b.authors || []).length || prev || next ? ui.section({ title: (b.authors || []).length ? 'About the author' + (b.authors.length > 1 ? 's' : '') : '', body: ui.authorList(b.authors, authors) + ui.pager(prev, next) }) : ''}
+    ${relatedSection('More Books', 'Books', relatedTo(books, b).map(bookCard(authors)), 'cover')}`;
+  return page({ title: b.title, lead: ui.authorNames(b.authors, authors), crumbs: [PUBLICATION, { label: 'Books', href: '/publication/books' }, { label: 'Book' }], body, after: ui.bindShare });
 }
 
 /* ================= Readings ================= */
@@ -194,21 +205,19 @@ export async function readingsCategory({ category }) {
   const { categories } = await load('readings');
   const cat = need(categories.find((c) => c.slug === category));
   const authors = await authorMap();
-  const years = [...new Set(cat.articles.map((a) => ui.yearOf(a.date)).filter(Boolean))].sort().reverse();
-  const cards = cat.articles.map((a) => ui.card({
-    href: `/readings/${cat.slug}/${encodeURIComponent(a.id)}`,
-    media: { src: a.thumbnail, settings: a.thumbnailSettings, alt: '', label: 'Thumbnail placeholder', kind: 'thumb', badge: a.placeholder },
-    kicker: ui.fmtDate(a.date) || 'Publication date', title: a.title, meta: ui.authorNames(a.authors, authors), text: a.description, cta: 'Read Article',
-    search: `${a.title} ${ui.authorNames(a.authors, authors)} ${a.description} ${(a.tags || []).join(' ')}`, year: ui.yearOf(a.date),
-  }));
+  const card = readingCard(cat, authors);
   const body = ui.section({
     body: `${cat.description ? `<p class="section-intro">${esc(cat.description)}</p>` : ''}
-      ${ui.filterBar({ label: 'Search articles', years })}
-      ${cards.length ? ui.grid(cards, 'thumb') : ui.emptyState('No articles yet', 'Add articles in content/readings.json.')}
-      <p class="empty-note" data-filter-empty hidden>No articles match your search.</p>`,
+      ${ui.listing({ cards: cat.articles.map(card), kind: 'thumb', label: 'Search articles', years: ui.yearsOf(cat.articles), heading: 'Articles', empty: ['No articles yet', 'Articles in this category will be published here.'], noMatch: 'No articles match your search.' })}`,
   });
   return page({ title: cat.title, crumbs: [READINGS, { label: cat.title }], body, after: ui.bindFilter });
 }
+const readingCard = (cat, authors) => (a) => ui.card({
+  href: `/readings/${cat.slug}/${encodeURIComponent(a.id)}`,
+  media: { src: a.thumbnail, settings: a.thumbnailSettings, alt: '', label: 'Thumbnail placeholder', kind: 'thumb', badge: a.placeholder },
+  kicker: ui.fmtDate(a.date) || 'Publication date', title: a.title, meta: ui.authorNames(a.authors, authors), text: a.description, cta: 'Read Article',
+  search: `${a.title} ${ui.authorNames(a.authors, authors)} ${a.description || ''} ${(a.tags || []).join(' ')}`, year: ui.yearOf(a.date),
+});
 
 export async function readingArticle({ category, articleId }) {
   const { categories } = await load('readings');
@@ -225,12 +234,13 @@ export async function readingArticle({ category, articleId }) {
       <p class="lead-text">${esc(a.description)}</p>
       <div class="prose">${ui.paragraphs(a.body)}</div>
       ${ui.blocks(a.blocks)}
-      <div class="actions">${ui.docButton(a.document, 'Open article document')}<a class="btn btn-outline" href="/readings/${esc(cat.slug)}">More in ${esc(cat.title)}</a></div>
+      <div class="actions">${ui.docButton(a.document, 'Open article document')}<a class="btn btn-outline" href="/readings/${esc(cat.slug)}">More in ${esc(cat.title)}</a>${ui.shareButton('article')}</div>
       ${(a.authors || []).length ? `<h2>About the author${a.authors.length > 1 ? 's' : ''}</h2>${ui.authorList(a.authors, authors)}` : ''}
       ${ui.pager(prev, next)}
     </div>`,
   });
-  return page({ title: a.title, lead: ui.authorNames(a.authors, authors), crumbs: [READINGS, { label: cat.title, href: `/readings/${cat.slug}` }, { label: 'Article' }], body });
+  const related = relatedSection('Related Articles', cat.title, relatedTo(cat.articles, a).map(readingCard(cat, authors)));
+  return page({ title: a.title, lead: ui.authorNames(a.authors, authors), crumbs: [READINGS, { label: cat.title, href: `/readings/${cat.slug}` }, { label: 'Article' }], body: body + related, after: ui.bindShare });
 }
 
 /* ================= Videos ================= */
@@ -239,16 +249,18 @@ const VIDEOS = { label: 'Videos', href: '/videos' };
 export async function videoGallery({ category }) {
   const { categories } = await load('videos');
   const cat = need(categories.find((c) => c.slug === category));
-  const cards = cat.videos.map((v) => ui.card({
-    href: `/videos/${cat.slug}/${encodeURIComponent(v.id)}`,
-    media: { src: v.thumbnail, settings: v.thumbnailSettings, alt: '', label: 'Thumbnail placeholder', kind: 'thumb', badge: v.placeholder, play: true },
-    kicker: ui.fmtDate(v.date) || 'Date', title: v.title, text: v.description, cta: 'Watch Video',
-  }));
   const body = ui.section({
-    body: (cat.description ? `<p class="section-intro">${esc(cat.description)}</p>` : '') + (cards.length ? ui.grid(cards, 'thumb') : ui.emptyState('No videos yet', 'Add videos in content/videos.json.')),
+    body: `${cat.description ? `<p class="section-intro">${esc(cat.description)}</p>` : ''}
+      ${ui.listing({ cards: cat.videos.map(videoCard(cat)), kind: 'thumb', label: 'Search videos', years: ui.yearsOf(cat.videos), heading: 'Videos', empty: ['No videos yet', 'Videos in this collection will be shared here.'], noMatch: 'No videos match your search.' })}`,
   });
-  return page({ title: cat.title, crumbs: [VIDEOS, { label: cat.title }], body });
+  return page({ title: cat.title, crumbs: [VIDEOS, { label: cat.title }], body, after: ui.bindFilter });
 }
+const videoCard = (cat) => (v) => ui.card({
+  href: `/videos/${cat.slug}/${encodeURIComponent(v.id)}`,
+  media: { src: v.thumbnail, settings: v.thumbnailSettings, alt: '', label: 'Thumbnail placeholder', kind: 'thumb', badge: v.placeholder, play: true },
+  kicker: ui.fmtDate(v.date) || 'Date', title: v.title, text: v.description, cta: 'Watch Video',
+  search: `${v.title} ${v.description || ''} ${(v.tags || []).join(' ')}`, year: ui.yearOf(v.date),
+});
 
 export async function videoDetail({ category, videoId }) {
   const { categories } = await load('videos');
@@ -263,11 +275,12 @@ export async function videoDetail({ category, videoId }) {
       ${ui.metaList([['Date', ui.fmtDate(v.date) || 'Date placeholder'], ['Collection', cat.title], ['Tags', (v.tags || []).join(', ')]])}
       <p class="lead-text">${esc(v.description)}</p>
       ${ui.blocks(v.blocks)}
-      <div class="actions">${ui.linkButton(v.externalUrl, 'Watch on external site')}<a class="btn btn-outline" href="/videos/${esc(cat.slug)}">More in ${esc(cat.title)}</a></div>
+      <div class="actions">${ui.linkButton(v.externalUrl, 'Watch on external site')}<a class="btn btn-outline" href="/videos/${esc(cat.slug)}">More in ${esc(cat.title)}</a>${ui.shareButton('video')}</div>
       ${ui.pager(prev, next)}
     </div>`,
   });
-  return page({ title: v.title, lead: cat.title, crumbs: [VIDEOS, { label: cat.title, href: `/videos/${cat.slug}` }, { label: 'Video' }], body });
+  const related = relatedSection('More Videos', cat.title, relatedTo(cat.videos, v).map(videoCard(cat)));
+  return page({ title: v.title, lead: cat.title, crumbs: [VIDEOS, { label: cat.title, href: `/videos/${cat.slug}` }, { label: 'Video' }], body: body + related, after: ui.bindShare });
 }
 
 /* ================= Programs ================= */
@@ -281,13 +294,15 @@ export async function programPage({ slug }) {
   }).join('');
   const body = [
     ui.section({ id: 'description', eyebrow: p.title, title: 'Description', body: `<div class="prose">${ui.paragraphs(p.description)}</div>` }),
-    ui.section({ id: 'objectives', eyebrow: p.title, title: 'Objectives', alt: true, body: ui.bullets(p.objectives) }),
-    ui.section({ id: 'activities', eyebrow: p.title, title: 'Activities', body: ui.bullets(p.activities) }),
+    ui.section({ id: 'objectives', eyebrow: p.title, title: 'Objectives', alt: true, body: p.objectives?.length ? ui.bullets(p.objectives) : ui.emptyState('No objectives yet', 'The program objectives will be added here.') }),
+    ui.section({ id: 'activities', eyebrow: p.title, title: 'Activities', body: p.activities?.length ? ui.bullets(p.activities) : ui.emptyState('No activities yet', 'Program activities will be added here.') }),
     p.blocks?.length ? ui.section({ id: 'more', body: ui.blocks(p.blocks) }) : '',
-    ui.section({ id: 'photographs', eyebrow: p.title, title: 'Photographs', alt: true, body: photos ? `<div class="gallery">${photos}</div>` : ui.emptyState('No photographs yet', 'Add photos in content/programs.json.') }),
-    ui.section({ id: 'resources', eyebrow: p.title, title: 'Related Resources', body: resources ? `<ul class="resource-list">${resources}</ul>` : ui.emptyState('No resources yet', 'Add resources in content/programs.json.') }),
+    ui.section({ id: 'photographs', eyebrow: p.title, title: 'Photographs', alt: true, body: photos ? `<div class="gallery">${photos}</div>` : ui.emptyState('No photographs yet', 'Photographs from this program will be shared here.') }),
+    ui.section({ id: 'resources', eyebrow: p.title, title: 'Related Resources', body: resources ? `<ul class="resource-list">${resources}</ul>` : ui.emptyState('No resources yet', 'Related resources will be added here.') }),
   ].join('');
-  return page({ title: p.title, lead: p.tagline, crumbs: [{ label: 'Programs', href: '/programs' }, { label: p.title }], body });
+  const onPage = [['description', 'Description'], ['objectives', 'Objectives'], ['activities', 'Activities'], ['photographs', 'Photographs'], ['resources', 'Related Resources']];
+  const subnav = `<nav class="subnav" aria-label="On this page"><div class="container"><ul>${onPage.map(([id, label]) => `<li><a href="#${id}">${label}</a></li>`).join('')}</ul></div></nav>`;
+  return page({ title: p.title, lead: p.tagline, crumbs: [{ label: 'Programs', href: '/programs' }, { label: p.title }], body, subnav });
 }
 
 /* ================= Section index pages (/readings, /videos, /programs) ================= */
@@ -329,19 +344,13 @@ export async function bulletinArticle({ slug }) {
       ${post.excerpt ? `<p class="lead-text">${esc(post.excerpt)}</p>` : ''}
       <div class="prose">${ui.paragraphs(String(post.content || '').split(/\n\s*\n/).filter((t) => t.trim()))}</div>
       ${ui.blocks(post.blocks)}
-      <div class="actions"><button type="button" class="btn btn-primary" data-share>Copy link to this article</button><a class="btn btn-outline" href="${kind.href}">More ${kind.label.toLowerCase()}</a><span class="share-status" role="status" data-share-status></span></div>
+      <div class="actions"><a class="btn btn-outline" href="${kind.href}">More ${kind.label.toLowerCase()}</a>${ui.shareButton('article', true)}</div>
     </article>`,
   }) + (related.length ? ui.section({
     id: 'related', eyebrow: 'Bulletin', title: `More ${kind.label}`, alt: true,
     body: ui.grid(related.map((p) => ui.card({ href: postHref(p), media: p.cover_image ? postMedia(p) : null, kicker: ui.fmtDate(p.published_at), title: p.title, text: p.excerpt, cta: 'Read article' })), 'thumb'),
   }) : '');
-  const after = (root) => root.querySelector('[data-share]')?.addEventListener('click', async () => {
-    const status = root.querySelector('[data-share-status]');
-    const link = location.origin + location.pathname;
-    try { await navigator.clipboard.writeText(link); status.textContent = 'Link copied.'; }
-    catch { status.textContent = link; }
-  });
-  return page({ title: post.title, crumbs: [BULLETIN, kind, { label: 'Article' }], body, after });
+  return page({ title: post.title, crumbs: [BULLETIN, kind, { label: 'Article' }], body, after: ui.bindShare });
 }
 
 /* ================= Search ================= */
