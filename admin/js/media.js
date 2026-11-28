@@ -324,7 +324,7 @@ export function imageField(label, value, settings, onChange, note, { adjust = tr
     const shownSrc = src && !/^(https?:)?\//.test(src) ? `/${src}` : src;
     const img = src ? h('img', { src: shownSrc, alt: cfg.alt || 'Selected image' }) : null;
     if (img) { img.style.objectFit = cfg.fit || 'contain'; img.style.objectPosition = `${cfg.x ?? 50}% ${cfg.y ?? 50}%`; }
-    host.replaceChildren(h('legend', {}, label), h('div', { class: 'image-field-preview' }, img || h('span', {}, 'No image selected')),
+    host.replaceChildren(...[h('legend', {}, label), h('div', { class: 'image-field-preview' }, img || h('span', {}, 'No image selected')),
       h('div', { class: 'row' },
         button(src ? 'Upload replacement' : 'Upload image', () => file.click()),
         state.setup.media ? button('Media library', async () => { const a = await pickAsset('image'); if (a) setSrc(a.url, a.alt); }) : null,
@@ -332,7 +332,7 @@ export function imageField(label, value, settings, onChange, note, { adjust = tr
         src && state.setup.media ? button('Crop / resize', async () => { const a = await cropDialog(shownSrc, 'image'); if (a) { src = a.url; cfg = { ...cfg, x: 50, y: 50 }; emit(); } }) : null,
         src ? button('Remove', () => { src = ''; cfg = {}; emit(); }, 'danger') : null), file,
       src ? labelled('Alt text (describes the image)', h('input', { value: cfg.alt || '', maxlength: 300, onInput: (e) => { cfg.alt = e.target.value; onChange(src, cfg); } }), 'Leave empty only if the image is purely decorative or the title already describes it.') : null,
-      note ? h('small', {}, note) : null);
+      note ? h('small', {}, note) : null].filter(Boolean));
   }
   draw();
   return host;

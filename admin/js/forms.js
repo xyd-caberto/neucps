@@ -57,7 +57,7 @@ function repeater(f, data, changed, ctx) {
   const rows = (data[f.name] ||= []);
   const list = h('div', { class: 'repeater-list' });
   const open = new WeakSet();
-  const nameOf = (row, i) => row.title || row.name || row.label || row.caption || row.from || row.path || `${f.noun} ${i + 1}`;
+  const nameOf = (row, i) => row.title || row.name || row.label || row.caption || row.from || row.path || `${f.noun.charAt(0).toUpperCase()}${f.noun.slice(1)} ${i + 1}`;
   const draw = () => {
     list.replaceChildren(...rows.map((row, i) => {
       const heading = h('span', {}, nameOf(row, i));

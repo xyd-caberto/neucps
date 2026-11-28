@@ -136,83 +136,111 @@
     if (img.complete && img.naturalWidth === 0) swap();
   });
 
-  /* ---------- Carousel ---------- */
+  /* ---------- Carousel ----------
+     Slides can be replaced after load (js/home-cms.js), which announces 'cps:slides-changed'.
+     Each slide may set its own time with data-duration (seconds). */
   const carousel = document.querySelector('.carousel');
   if (carousel) initCarousel(carousel); // only present on the home page
 
   function initCarousel(carousel) {
-  const slides = Array.from(carousel.querySelectorAll('.slide'));
-  const dotsWrap = document.getElementById('carouselDots');
-  const prevBtn = document.getElementById('carouselPrev');
-  const nextBtn = document.getElementById('carouselNext');
-  const INTERVAL = 6000;
+    const dotsWrap = document.getElementById('carouselDots');
+    const prevBtn = document.getElementById('carouselPrev');
+    const nextBtn = document.getElementById('carouselNext');
+    const pauseBtn = document.getElementById('carouselPause');
+    const track = document.getElementById('carouselTrack');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let slides = [];
+    let dots = [];
+    let current = 0;
+    let timer = null;
+    // "stopped" is the visitor's choice; hover and focus only hold rotation for a while.
+    let stopped = reduce.matches;
+    let hovering = false;
+    let focused = false;
 
-  let current = 0;
-  let timer = null;
-  let paused = false;
+    const seconds = (slide) => {
+      const value = Number(slide?.dataset.duration || carousel.dataset.interval);
+      return value >= 3 && value <= 60 ? value : 6;
+    };
+    function schedule() {
+      clearTimeout(timer);
+      const running = !stopped && slides.length > 1 && carousel.dataset.autoplay !== 'off';
+      // Screen readers are told about slide changes only when the carousel is not moving by itself.
+      track.setAttribute('aria-live', running && !hovering && !focused ? 'off' : 'polite');
+      if (running && !hovering && !focused && !document.hidden) timer = setTimeout(() => goTo(current + 1), seconds(slides[current]) * 1000);
+    }
 
-  const dots = slides.map((_, i) => {
-    const dot = document.createElement('button');
-    dot.type = 'button';
-    dot.className = 'carousel-dot';
-    dot.setAttribute('role', 'tab');
-    dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
-    dot.addEventListener('click', () => { goTo(i); restart(); });
-    dotsWrap.appendChild(dot);
-    return dot;
-  });
+    function goTo(index) {
+      if (!slides.length) return;
+      current = (index + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        const active = i === current;
+        s.classList.toggle('is-active', active);
+        s.setAttribute('aria-hidden', String(!active));
+        s.inert = !active;
+      });
+      dots.forEach((d, i) => { if (i === current) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+      // A slide with its own heading shows it in place of the shared one.
+      const own = Boolean(slides[current].querySelector('.slide-text'));
+      carousel.querySelector('.hero-overlay').classList.toggle('is-covered', own);
+      schedule();
+    }
 
-  function goTo(index) {
-    current = (index + slides.length) % slides.length;
-    slides.forEach((s, i) => {
-      const active = i === current;
-      s.classList.toggle('is-active', active);
-      s.setAttribute('aria-hidden', String(!active));
+    function drawPause() {
+      if (!pauseBtn) return;
+      pauseBtn.hidden = slides.length < 2 || carousel.dataset.autoplay === 'off';
+      pauseBtn.classList.toggle('is-paused', stopped);
+      pauseBtn.setAttribute('aria-label', stopped ? 'Start automatic slide show' : 'Pause automatic slide show');
+    }
+
+    function refresh() {
+      slides = Array.from(carousel.querySelectorAll('.slide'));
+      slides.forEach((s, i) => { s.setAttribute('aria-label', `${i + 1} of ${slides.length}`); });
+      dots = slides.map((_, i) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'carousel-dot';
+        dot.setAttribute('aria-label', `Show slide ${i + 1} of ${slides.length}`);
+        dot.addEventListener('click', () => goTo(i));
+        return dot;
+      });
+      dotsWrap.replaceChildren(...dots);
+      const single = slides.length < 2;
+      for (const node of [prevBtn, nextBtn, dotsWrap]) node.hidden = single;
+      carousel.querySelector('.carousel-controls').hidden = single;
+      drawPause();
+      goTo(0);
+    }
+
+    nextBtn.addEventListener('click', () => goTo(current + 1));
+    prevBtn.addEventListener('click', () => goTo(current - 1));
+    pauseBtn?.addEventListener('click', () => { stopped = !stopped; drawPause(); schedule(); });
+
+    carousel.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; schedule(); } });
+    carousel.addEventListener('pointerleave', () => { hovering = false; schedule(); });
+    // Only keyboard focus holds the rotation; a mouse or finger press on a control does not.
+    carousel.addEventListener('focusin', (e) => { focused = e.target.matches(':focus-visible') && e.target !== pauseBtn; schedule(); });
+    carousel.addEventListener('focusout', (e) => { if (!carousel.contains(e.relatedTarget)) { focused = false; schedule(); } });
+
+    carousel.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') goTo(current + 1);
+      if (e.key === 'ArrowLeft') goTo(current - 1);
     });
-    dots.forEach((d, i) => d.setAttribute('aria-selected', String(i === current)));
-  }
 
-  const next = () => goTo(current + 1);
-  const prev = () => goTo(current - 1);
+    let touch = null;
+    carousel.addEventListener('touchstart', (e) => { touch = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+    carousel.addEventListener('touchend', (e) => {
+      if (!touch) return;
+      const dx = e.changedTouches[0].clientX - touch[0];
+      const dy = e.changedTouches[0].clientY - touch[1];
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) goTo(current + (dx < 0 ? 1 : -1));
+      touch = null;
+    });
 
-  function start() {
-    stop();
-    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    timer = setInterval(next, INTERVAL);
-  }
-  function stop() { clearInterval(timer); timer = null; }
-  function restart() { start(); }
-
-  nextBtn.addEventListener('click', () => { next(); restart(); });
-  prevBtn.addEventListener('click', () => { prev(); restart(); });
-
-  // Pause on hover/focus so users can read; resume afterwards
-  carousel.addEventListener('mouseenter', () => { paused = true; stop(); });
-  carousel.addEventListener('mouseleave', () => { paused = false; start(); });
-  carousel.addEventListener('focusin', () => { paused = true; stop(); });
-  carousel.addEventListener('focusout', () => { paused = false; start(); });
-
-  // Keyboard arrows when the carousel has focus
-  carousel.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') { next(); restart(); }
-    if (e.key === 'ArrowLeft') { prev(); restart(); }
-  });
-
-  // Touch swipe
-  let touchX = null;
-  carousel.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
-  carousel.addEventListener('touchend', (e) => {
-    if (touchX === null) return;
-    const dx = e.changedTouches[0].clientX - touchX;
-    if (Math.abs(dx) > 50) { dx < 0 ? next() : prev(); restart(); }
-    touchX = null;
-  });
-
-  // Don't rotate while the tab is hidden
-  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
-
-  goTo(0);
-  start();
+    document.addEventListener('visibilitychange', schedule);
+    reduce.addEventListener('change', () => { stopped = reduce.matches; drawPause(); schedule(); });
+    document.addEventListener('cps:slides-changed', refresh);
+    refresh();
   }
 
   /* ---------- Footer year ---------- */

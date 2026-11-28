@@ -56,6 +56,16 @@
   }
 
   function contact(c) {
+    const social = document.querySelector('.footer-social');
+    if (social) {
+      const links = (Array.isArray(c.social) ? c.social : []).filter((s) => s?.label && /^https:\/\//i.test(String(s.href || '').trim()));
+      social.replaceChildren(...links.map((s) => {
+        const item = el('li'); const a = el('a', '', s.label);
+        a.href = s.href.trim(); a.target = '_blank'; a.rel = 'noopener noreferrer';
+        item.append(a); return item;
+      }));
+      social.hidden = !links.length;
+    }
     const box = document.querySelector('.footer-contact');
     if (!box || !c.address) return;
     const nodes = [el('h2', '', 'Contact'), el('p', '', c.address)];
@@ -109,6 +119,7 @@
     const set = (selector, value) => { if (value) document.querySelectorAll(selector).forEach((n) => { n.textContent = value; }); };
     set('.brand-title, .footer-name', s.name);
     set('.brand-eyebrow, .footer-sub', s.university);
+    set('.footer-about', s.description);
     if (s.name && s.university) document.querySelector('.brand')?.setAttribute('aria-label', `${s.university}, ${s.name} – Home`);
     const year = document.getElementById('year');
     if (s.copyright && year?.nextSibling) year.nextSibling.textContent = ` ${s.copyright}`;
@@ -120,9 +131,9 @@
     if (document.body.dataset.nav !== 'home') return;
     const q = (s) => document.querySelector(s);
     const text = (s, value) => { const node = q(s); if (node && value) node.textContent = value; };
-    text('.hero-title', c.heroTitle); text('.hero-tagline', c.heroTagline);
-    const cta = q('.btn-hero');
-    if (cta) { text('.btn-hero', c.heroButtonLabel); if (safe(c.heroButtonLink)) cta.href = safe(c.heroButtonLink); cta.hidden = Boolean(c.hideHeroButton); cta.style.display = c.hideHeroButton ? 'none' : ''; }
+    text('.hero-overlay .hero-title', c.heroTitle); text('.hero-overlay .hero-tagline', c.heroTagline);
+    const cta = q('.hero-overlay .btn-hero');
+    if (cta) { text('.hero-overlay .btn-hero', c.heroButtonLabel); if (safe(c.heroButtonLink)) cta.href = safe(c.heroButtonLink); cta.hidden = Boolean(c.hideHeroButton); cta.style.display = c.hideHeroButton ? 'none' : ''; }
     text('#bulletinTitle', c.bulletinTitle); text('#bulletin .eyebrow', c.bulletinEyebrow);
     text('#eventsTitle', c.eventsTitle); text('#events .eyebrow', c.eventsEyebrow);
     for (const [selector, hidden] of [['#home', c.hideCarousel], ['#bulletin', c.hideBulletin], ['#events', c.hideEvents], ['.section--content', c.hideBulletin && c.hideEvents]]) q(selector)?.classList.toggle('cms-hidden', Boolean(hidden));

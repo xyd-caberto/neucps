@@ -30,9 +30,14 @@ Routed pages (`/publication`, `/readings`, `/videos`, `/programs`) need an HTTP 
 ## Header, search and bulletin pages
 
 - **Menus** come from *Website Content → Navigation* in the admin once saved there; until then, from `content/navigation.json`. A menu saved earlier keeps its old entries until you edit it. Under Publication the intended items are *Kaningningan Journal* (`/publication`) and *Books* (`/publication/books`); the journal pages link to one another in a second row.
-- **Search** (header button, results at `/search?q=…`) looks through published bulletins, upcoming and past events that are still published, and the site's content documents. It runs in the browser and needs no database changes. It reads up to 1,000 bulletins and 1,000 events. Results for events lead to the homepage events panel.
+- **Search** (header button, results at `/search?q=…`) looks through published bulletins, upcoming events shown on the homepage, and the site's content documents. It runs in the browser and needs no database changes. It reads up to 1,000 bulletins and 1,000 events. An event result opens that event on the homepage.
 - **Bulletins** have their own pages at `/bulletin/<slug>`. `/bulletin` is the list.
 - `_redirects` (live host) and `server.js` (local) must both send `/search` and `/bulletin/*` to the application page.
+
+## Homepage and footer
+- **Carousel** (admin: Appearance → Homepage banner): up to 8 slides that can be added, hidden, removed and reordered. Each has an image (alt text, cropping, focus point, optional phone image), an optional heading, text and button, and an optional time on screen. Without its own heading, a slide shows the shared heading, tagline and button from Homepage sections. Rotation can be switched off; visitors can pause it, and it starts paused when their device asks for reduced motion. A banner saved before this change still displays; publishing it again saves the new format.
+- **Bulletin** shows three posts, pinned and featured first. **Upcoming Events** shows the next three, with a button for the rest. Search lists the events the homepage shows and links to each one.
+- **Footer**: address, email, telephone (left out when empty) and social links come from Contact Information (social links must start with `https://`); the short description comes from Site information; footer links come from Navigation, or the main menu sections when none are set.
 
 ## Adding content
 Add an object to the relevant JSON array with a unique `id`; its page and card appear automatically. Fill `cover`/`thumbnail`/`pdf` with paths, `video.embed` (https URL) or `video.file`. Empty fields render as clearly labelled "not yet uploaded" placeholders.

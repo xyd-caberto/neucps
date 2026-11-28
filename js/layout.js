@@ -121,14 +121,15 @@
         <div>
           <p class="footer-name">Center for Philippine Studies</p>
           <p class="footer-sub">New Era University</p>
+          <p class="footer-about">Research, publications, and programs on Philippine history, culture, and heritage.</p>
+          <ul class="footer-social" aria-label="Social media" hidden></ul>
         </div>
       </div>
       <address class="footer-contact">
         <h2>Contact</h2>
-        <!-- Replace with the Center's official contact details -->
+        <!-- Defaults until contact details are saved in the admin -->
         <p>No. 9 Central Avenue, New Era, Quezon City, Philippines</p>
         <p><a href="mailto:cps@neu.edu.ph">cps@neu.edu.ph</a></p>
-        <p><a href="tel:+630000000000">+63 (00) 000-0000</a></p>
       </address>
     </div>
     <div class="footer-bottom">
@@ -139,18 +140,22 @@
   </footer>`;
   }
 
+  /* Links chosen in the admin; otherwise the main sections of the menu. */
   function drawFooterLinks() {
     const host = document.querySelector('.footer-inner');
     if (!host) return;
     host.querySelector('.footer-links')?.remove();
-    const links = shown(footerLinks).map((l) => ({ label: l.label, href: safeHref(l.href, l.label) })).filter((l) => l.href);
-    host.classList.toggle('has-links', links.length > 0);
+    const usable = (list) => list.map((l) => ({ label: l.label, href: safeHref(l.href, l.label) })).filter((l) => l.href);
+    let links = usable(shown(footerLinks));
+    const chosen = links.length > 0;
+    if (!chosen) links = usable(NAV.map((g) => ({ label: g.label, href: g.href || (g.items?.[0]?.href || '').split('#')[0] })));
     if (!links.length) return;
+    const title = chosen ? 'Links' : 'Explore';
     const nav = document.createElement('nav');
-    nav.className = 'footer-links';
+    nav.className = `footer-links${chosen ? '' : ' footer-links--sections'}`;
     nav.setAttribute('aria-label', 'Footer');
-    nav.innerHTML = `<h2>Links</h2><ul>${links.map((l) => `<li><a href="${esc(url(l.href))}">${esc(l.label)}</a></li>`).join('')}</ul>`;
-    host.append(nav);
+    nav.innerHTML = `<h2>${title}</h2><ul>${links.map((l) => `<li><a href="${esc(url(l.href))}">${esc(l.label)}</a></li>`).join('')}</ul>`;
+    host.querySelector('.footer-contact').before(nav);
   }
 
   /* Called by js/cms-site.js once the published menus arrive. */

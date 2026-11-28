@@ -69,11 +69,12 @@ export const SINGLES = {
     F('sections', 'Policy sections', 'repeater', { noun: 'section', idKey: 'id', fields: [F('title', 'Title', 'text', { required: true }), F('body', 'Text', 'paragraphs')] }),
     F('documents', 'Downloadable documents', 'repeater', { noun: 'document', fields: [F('label', 'Label'), F('file', 'File', 'file')] }), blocks] },
   'board-intro': { key: 'editorial-board', title: 'Editorial Board introduction', route: '/publication/editorial-board', only: true, fields: [F('intro', 'Introduction', 'textarea')] },
-  contact: { key: 'contact', title: 'Contact information', route: '/', fields: [F('address', 'Address', 'textarea', { required: true }), F('email', 'Email address', 'text', { required: true }), F('phone', 'Telephone')] },
+  contact: { key: 'contact', title: 'Contact information', route: '/', fields: [F('address', 'Address', 'textarea', { required: true }), F('email', 'Email address', 'text', { required: true }), F('phone', 'Telephone', 'text', { note: 'Leave empty to leave it out of the footer.' }),
+    F('social', 'Social media links', 'repeater', { noun: 'social link', fields: [F('label', 'Name (for example Facebook)', 'text', { required: true }), F('href', 'Web address', 'url', { required: true, httpsOnly: true })] })] },
   navigation: { key: 'navigation', title: 'Navigation menus', route: '/', check: 'menus', fields: [
     F('menus', 'Header menus', 'repeater', { noun: 'menu', idKey: 'key', fields: [...link, F('items', 'Dropdown links', 'repeater', { noun: 'dropdown link', fields: link })] }),
     F('footerLinks', 'Footer links', 'repeater', { noun: 'footer link', fields: link })] },
-  homepage: { key: 'homepage', title: 'Homepage sections', route: '/index.html', lead: 'Show, hide and rename homepage sections. Empty text keeps what is built into the page. Banner images are under Homepage banner.', fields: [
+  homepage: { key: 'homepage', title: 'Homepage sections', route: '/index.html', lead: 'Show, hide and rename homepage sections. Empty text keeps what is built into the page. Carousel slides are under Homepage banner.', fields: [
     F('hideCarousel', 'Hide the banner carousel (including its heading and button)', 'checkbox'), F('heroTitle', 'Banner heading'), F('heroTagline', 'Banner tagline', 'textarea'),
     F('hideHeroButton', 'Hide the banner button', 'checkbox'), F('heroButtonLabel', 'Banner button label'), F('heroButtonLink', 'Banner button link', 'url'),
     F('hideBulletin', 'Hide the Bulletin section', 'checkbox'), F('bulletinEyebrow', 'Bulletin small heading'), F('bulletinTitle', 'Bulletin heading'),
@@ -82,7 +83,7 @@ export const SINGLES = {
     F('enabled', 'Show the announcement bar', 'checkbox'), F('message', 'Message', 'textarea'), F('linkLabel', 'Link label'), F('link', 'Link', 'url'),
     F('startDate', 'First day shown (optional)', 'date'), F('endDate', 'Last day shown (optional)', 'date', { note: 'Dates follow the visitor’s device calendar.' }), F('dismissible', 'Visitors can close it', 'checkbox')] },
   'site-info': { key: 'site-info', title: 'Site information', route: '/', lead: 'Names shown in the header and footer. Empty text keeps the built-in wording.', fields: [
-    F('name', 'Center name'), F('university', 'University name'), F('copyright', 'Copyright line', 'text', { note: 'Shown after “© year”.' })] },
+    F('name', 'Center name'), F('university', 'University name'), F('description', 'Short description in the footer', 'textarea'), F('copyright', 'Copyright line', 'text', { note: 'Shown after “© year”.' })] },
   seo: { key: 'seo', title: 'SEO and sharing', route: '/', check: 'seo', noPreview: true, lead: 'Search titles, descriptions, sharing images and search indexing.', fields: [
     F('hideSite', 'Ask search engines not to index the whole website', 'checkbox'),
     F('shareImage', 'Default sharing image', 'image'),
