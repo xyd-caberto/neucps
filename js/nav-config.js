@@ -23,10 +23,7 @@ window.CPS_NAV = [
   {
     key: 'publication', label: 'Publication', href: '/publication',
     items: [
-      { label: 'About the Journal', href: '/publication' },
-      { label: 'Editorial Board', href: '/publication/editorial-board' },
-      { label: 'Editorial Policy', href: '/publication/editorial-policy' },
-      { label: 'Volumes', href: '/publication/volumes' },
+      { label: 'Kaningningan Journal', href: '/publication' },
       { label: 'Books', href: '/publication/books' },
     ],
   },

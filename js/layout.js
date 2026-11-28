@@ -13,7 +13,7 @@
     'mission and vision': '/about.html#mission',
     'current board of advisors': '/about.html#board', 'timeline': '/about.html#timeline',
     'bulletin': '/bulletin.html', 'news': '/bulletin.html#news', 'announcements': '/bulletin.html#announcements',
-    'publication': '/publication', 'about the journal': '/publication',
+    'publication': '/publication', 'about the journal': '/publication', 'kaningningan journal': '/publication',
     'editorial board': '/publication/editorial-board', 'editorial policy': '/publication/editorial-policy',
     'volumes': '/publication/volumes', 'books': '/publication/books',
     'readings': '/readings', 'history and culture': '/readings/history-and-culture',
@@ -75,6 +75,8 @@
     }).join('\n          ');
   }
 
+  const SEARCH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>';
+
   function headerHTML() {
     return `<header class="site-header" id="top">
     <div class="container header-inner">
@@ -85,15 +87,28 @@
           <span class="brand-title">Center for Philippine Studies</span>
         </span>
       </a>
-      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle navigation menu">
-        <span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span>
-      </button>
       <nav class="primary-nav" id="primaryNav" aria-label="Primary">
         <ul class="nav-list">
           ${menuHTML()}
         </ul>
       </nav>
+      <div class="header-tools">
+        <a class="header-btn search-toggle" id="searchToggle" href="${url('/search')}" role="button" aria-expanded="false" aria-controls="siteSearchPanel" aria-label="Search the website">${SEARCH_ICON}</a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle navigation menu">
+          <span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span>
+        </button>
+      </div>
       ${document.body.dataset.nav === "admin" ? '<button class="admin-header-signout" id="adminHeaderSignOut" type="button">Sign out</button>' : ""}
+    </div>
+    <div class="search-panel" id="siteSearchPanel" hidden>
+      <div class="container">
+        <form class="search-form" action="${url('/search')}" method="get" role="search">
+          <label class="visually-hidden" for="headerSearchInput">Search the website</label>
+          <span class="search-icon">${SEARCH_ICON}</span>
+          <input id="headerSearchInput" class="search-input" type="search" name="q" placeholder="Search articles, books, videos, news…" autocomplete="off" enterkeyhint="search" required>
+          <button type="submit" class="search-submit"><span class="search-submit-text">Search</span><span class="search-submit-icon">${SEARCH_ICON}</span></button>
+        </form>
+      </div>
     </div>
   </header>`;
   }
@@ -149,39 +164,52 @@
   }
 
   /* ---------- Active state ----------
-     Static pages set <body data-nav="about">. Routed pages call setActive(pathname). */
+     Static pages also set <body data-nav="about">. The host may serve /about.html as /about,
+     so both spellings count as the same page. */
+  const samePage = (p) => (String(p).replace(/index\.html$/, '').replace(/\.html$/, '').replace(/(.)\/+$/, '$1') || '/');
+  let currentPath = '';
+
   function setActive(pathname) {
-    const path = pathname || location.pathname;
-    const bodyKey = document.body.dataset.nav || '';
-    let currentKey = bodyKey;
-    let best = { len: -1, link: null, exact: false };
+    if (pathname) currentPath = pathname;
+    const path = samePage(currentPath || location.pathname);
+    let currentKey = document.body.dataset.nav || '';
+    let best = { len: -1, href: null, exact: false, key: '' };
+    let anchored = null;
 
     NAV.forEach((group) => {
       (group.items || []).forEach((it) => {
-        if (it.href.includes('#')) return;
-        const p = pathOf(it.href);
+        const [base, hash] = it.href.split('#');
+        const p = samePage(base);
         const exact = path === p;
-        if ((exact || path.startsWith(p + '/')) && p.length > best.len) best = { len: p.length, link: it.href, exact, key: group.key };
+        if (p === '/' || !(exact || path.startsWith(`${p}/`))) return;
+        if (hash !== undefined) {
+          // An in-page link marks its menu; the item itself only when the address names it.
+          currentKey = group.key;
+          if (exact && location.hash === `#${hash}`) anchored = it.href;
+        } else if (p.length > best.len) best = { len: p.length, href: it.href, exact, key: group.key };
       });
     });
-    if (best.link) currentKey = best.key;
+    if (best.href) currentKey = best.key;
     // Section index pages (/readings, /videos, /programs)
-    NAV.forEach((g) => { if (g.href && g.href.startsWith('/') && g.href !== '/' && (path === g.href || path.startsWith(g.href + '/'))) currentKey = g.key; });
+    NAV.forEach((g) => { if (g.href && g.href !== '/' && g.href.startsWith('/') && (path === samePage(g.href) || path.startsWith(`${samePage(g.href)}/`))) currentKey = g.key; });
 
     document.querySelectorAll('.dropdown-link').forEach((a) => {
       a.removeAttribute('aria-current');
       a.classList.remove('is-current');
-      if (best.link && a.getAttribute('href') === url(best.link)) {
+      const href = a.getAttribute('href');
+      if (anchored && href === url(anchored)) a.setAttribute('aria-current', 'location');
+      else if (best.href && href === url(best.href)) {
         if (best.exact) a.setAttribute('aria-current', 'page'); else a.classList.add('is-current');
       }
     });
     document.querySelectorAll('.nav-trigger').forEach((b) => b.classList.toggle('active', b.closest('.nav-item').dataset.navKey === currentKey));
     document.querySelectorAll('a.nav-link[data-nav-key]').forEach((a) => {
-      const on = a.dataset.navKey === 'home' ? (path === '/' || path === '/index.html') : a.dataset.navKey === currentKey;
+      const on = a.dataset.navKey === 'home' ? path === '/' : a.dataset.navKey === currentKey;
       a.classList.toggle('active', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
   }
+  window.addEventListener('hashchange', () => setActive());
 
   /* ---------- Render ---------- */
   function renderHeader() {

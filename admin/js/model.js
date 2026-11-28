@@ -181,7 +181,7 @@ export function checkSeo({ pages = [] }) {
 }
 
 /* Addresses that always exist, so a redirect from them would never run. */
-const REAL_PAGES = ['/', '/index.html', '/about.html', '/bulletin.html', '/publication', '/readings', '/videos', '/programs'];
+const REAL_PAGES = ['/', '/index.html', '/about.html', '/about', '/bulletin.html', '/bulletin', '/search', '/publication', '/readings', '/videos', '/programs'];
 export function checkRedirects({ rules = [] }, resolve) {
   const problems = [];
   const seen = new Set();

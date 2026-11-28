@@ -76,7 +76,6 @@ export const SINGLES = {
   homepage: { key: 'homepage', title: 'Homepage sections', route: '/index.html', lead: 'Show, hide and rename homepage sections. Empty text keeps what is built into the page. Banner images are under Homepage banner.', fields: [
     F('hideCarousel', 'Hide the banner carousel (including its heading and button)', 'checkbox'), F('heroTitle', 'Banner heading'), F('heroTagline', 'Banner tagline', 'textarea'),
     F('hideHeroButton', 'Hide the banner button', 'checkbox'), F('heroButtonLabel', 'Banner button label'), F('heroButtonLink', 'Banner button link', 'url'),
-    F('hideSearch', 'Hide the search bar', 'checkbox'),
     F('hideBulletin', 'Hide the Bulletin section', 'checkbox'), F('bulletinEyebrow', 'Bulletin small heading'), F('bulletinTitle', 'Bulletin heading'),
     F('hideEvents', 'Hide the Upcoming Events section', 'checkbox'), F('eventsEyebrow', 'Events small heading'), F('eventsTitle', 'Events heading')] },
   announcement: { key: 'announcement', title: 'Announcement bar', route: '/', check: 'dates', lead: 'A short notice shown above the header on every public page.', fields: [

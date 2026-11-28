@@ -9,10 +9,12 @@ import { esc } from './components.js';
 
 const app = document.getElementById('app');
 const announcer = document.getElementById('routeAnnouncer');
-const SPA_PATH = /^\/(publication|readings|videos|programs)(\/|$)/;
+const SPA_PATH = /^\/(?:(?:publication|readings|videos|programs|search)(?:\/|$)|bulletin\/.)/;
 
 /* Route table: pattern -> view. ":name" segments become params. */
 const ROUTES = [
+  ['/search', V.searchPage],
+  ['/bulletin/:slug', V.bulletinArticle],
   ['/publication', V.publicationHome],
   ['/publication/editorial-board', V.editorialBoard],
   ['/publication/editorial-policy', V.editorialPolicy],
@@ -79,7 +81,7 @@ async function render(pathname, { focus = true, scrollY = null } = {}) {
   document.title = view.title;
   announcer.textContent = view.title.split(' | ')[0];
   window.CPS_LAYOUT?.setActive(pathname);
-  setRobots(view.notFound);
+  setRobots(view.notFound || pathname === '/search');
   window.cpsApplySeo?.();
   view.after?.(app);
   initReveal(app);
@@ -150,6 +152,14 @@ document.addEventListener('error', (e) => {
     img.remove();
   }
 }, true);
+
+/* The header search stays on the page when it is already inside the app. */
+document.addEventListener('submit', (e) => {
+  const form = e.target;
+  if (!(form instanceof HTMLFormElement) || !form.closest('.search-panel')) return;
+  e.preventDefault();
+  navigate(`/search?q=${encodeURIComponent(form.elements.q.value.trim())}`);
+});
 
 /* ---------- Start ---------- */
 const initial = normalize(location.pathname);

@@ -60,25 +60,6 @@
       <div class="carousel-fade" aria-hidden="true"></div>
     </section>
 
-    <!-- ============ SEARCH ============ -->
-    <section class="search-band" aria-label="Search">
-      <div class="container">
-        <form class="search-form" id="searchForm" role="search" novalidate>
-          <label class="visually-hidden" for="siteSearch">Search bulletins and events</label>
-          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-          <input id="siteSearch" class="search-input" type="search" name="q" placeholder="Search bulletins and events…" autocomplete="off" enterkeyhint="search">
-          <button type="button" class="search-clear" id="searchClear" aria-label="Clear search" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-          </button>
-          <button type="submit" class="search-submit">
-            <span class="search-submit-text">Search</span>
-            <svg class="search-submit-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-          </button>
-        </form>
-        <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
-      </div>
-    </section>
-
     <!-- ============ BULLETIN (wide) + UPCOMING EVENTS (narrow) ============ -->
     <div class="section section--content">
       <div class="container content-layout">
@@ -94,7 +75,6 @@
           </header>
 
           <div class="bulletin-grid" id="homeBulletinGrid"><p class="empty-note">Loading latest updates…</p></div>
-          <p class="empty-note" id="bulletinEmpty" hidden>No bulletins match your search.</p>
 
           <div class="section-cta">
             <a class="btn-bulletin" href="bulletin.html">
@@ -114,7 +94,6 @@
           </header>
 
           <div class="events-list" id="homeEventsList"><p class="empty-note">Loading upcoming events…</p></div>
-          <p class="empty-note" id="eventsEmpty" hidden>No events match your search.</p>
         </section>
 
       </div>

@@ -12,7 +12,7 @@
     const date=document.createElement('time');date.className='card-date';if(post.published_at){date.dateTime=post.published_at;date.textContent=new Date(post.published_at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});}
     const title=document.createElement('h3');title.textContent=post.title;if(post.pinned||post.featured){date.textContent=(post.pinned?'Pinned':'Featured')+' · '+date.textContent;}
     const desc=document.createElement('p');desc.textContent=post.excerpt||'';
-    const link=document.createElement('a');link.className='card-link';link.href='bulletin.html';link.textContent='Read More →';
+    const link=document.createElement('a');link.className='card-link';link.href=post.slug?'/bulletin/'+encodeURIComponent(post.slug):'bulletin.html';link.textContent='Read More →';link.setAttribute('aria-label','Read more: '+post.title);
     body.append(date,title,desc,link);card.append(body);return card;
   };
   const makeEvent=event=>{
