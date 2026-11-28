@@ -3,8 +3,8 @@
    Zero-dependency static server with clean-URL routing.
      node server.js            -> http://localhost:3000
      PORT=8080 node server.js
-   - /publication, /readings, /videos, /programs (and everything
-     below them) are answered with app.html; js/router.js renders them.
+   - /publication, /readings, /videos, /programs, /search and single
+     bulletins (/bulletin/...) are answered with app.html; js/router.js renders them.
    - Direct links and browser refresh work on every route.
    - Unknown URLs get 404.html with a real 404 status.
    ========================================================= */
@@ -15,7 +15,9 @@ const path = require('path');
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 3000;
-const SPA_ROUTE = /^\/(publication|readings|videos|programs)(\/.*)?$/;
+const SPA_ROUTE = /^\/(?:(?:publication|readings|videos|programs|search)(?:\/.*)?|bulletin\/.+)$/;
+// The live host also serves about.html and bulletin.html without the extension.
+const CLEAN_PAGES = { '/about': '/about.html', '/bulletin': '/bulletin.html' };
 const REDIRECTS = { '/app': '/publication', '/publications.html': '/publication', '/programs.html': '/programs/hamm' };
 const PRIVATE = new Set(['server.js', '.htaccess', '_redirects']);
 
@@ -55,6 +57,7 @@ http.createServer((req, res) => {
   }
 
   if (pathname === '/') pathname = '/index.html';
+  pathname = CLEAN_PAGES[pathname] || pathname;
   const file = path.normalize(path.join(ROOT, pathname));
   const parts = path.relative(ROOT, file).split(path.sep);
   const blocked = !file.startsWith(ROOT + path.sep) || parts.some((p) => p.startsWith('.') || PRIVATE.has(p) || p === 'node_modules');

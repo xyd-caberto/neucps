@@ -10,18 +10,43 @@
   const nav = document.getElementById('primaryNav');
   const navToggle = document.getElementById('navToggle');
 
+  const searchToggle = document.getElementById('searchToggle');
+  const searchPanel = document.getElementById('siteSearchPanel');
+  const searchInput = document.getElementById('headerSearchInput');
+
   const setNav = (open) => {
     nav.classList.toggle('is-open', open);
     navToggle.setAttribute('aria-expanded', String(open));
+    header.classList.toggle('nav-is-open', open);
+    document.documentElement.classList.toggle('nav-locked', open);
+    if (open) setSearch(false);
   };
+  function setSearch(open) {
+    if (!searchPanel || searchPanel.hidden === !open) return;
+    searchPanel.hidden = !open;
+    searchToggle.setAttribute('aria-expanded', String(open));
+    if (open) { setNav(false); closeAll(); searchInput.focus(); }
+  }
+  // Without JavaScript the button is a plain link to the search page.
+  searchToggle?.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); setSearch(searchPanel.hidden); });
+  searchToggle?.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); searchToggle.click(); } });
+  searchPanel?.querySelector('form').addEventListener('submit', () => { setTimeout(() => setSearch(false)); });
 
   navToggle.addEventListener('click', () => setNav(!nav.classList.contains('is-open')));
   nav.addEventListener('click', (e) => { if (e.target.closest('a')) { setNav(false); closeAll(); } });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setNav(false); closeAll(); } });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    // Closing a panel returns focus to the button that opened it.
+    if (nav.classList.contains('is-open')) { setNav(false); navToggle.focus(); }
+    if (searchPanel && !searchPanel.hidden) { setSearch(false); searchToggle.focus(); }
+    closeAll();
+  });
   document.addEventListener('click', (e) => {
-    if (!header.contains(e.target)) setNav(false);
+    if (!header.contains(e.target)) { setNav(false); setSearch(false); }
     if (!e.target.closest('.has-dropdown')) closeAll();
   });
+  // Tabbing past the open mobile menu closes it.
+  header.addEventListener('focusout', (e) => { if (e.relatedTarget && !header.contains(e.relatedTarget)) { setNav(false); setSearch(false); } });
   window.matchMedia('(min-width: 1181px)').addEventListener('change', () => { setNav(false); closeAll(); });
 
   /* ---------- Header: dropdown menus ----------
@@ -188,66 +213,6 @@
 
   goTo(0);
   start();
-  }
-
-  /* ---------- Search: live-filters the Bulletin and Event cards ---------- */
-  const searchForm = document.getElementById('searchForm');
-  if (searchForm) {
-    const input = document.getElementById('siteSearch');
-    const clearBtn = document.getElementById('searchClear');
-    const status = document.getElementById('searchStatus');
-    const groups = [
-      { list: document.querySelector('.bulletin-grid'), empty: document.getElementById('bulletinEmpty') },
-      { list: document.querySelector('.events-list'), empty: document.getElementById('eventsEmpty') },
-    ].filter((g) => g.list);
-
-    // Case- and accent-insensitive text of each card (image placeholders excluded)
-    const normalize = (str) => str.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    const getCards = () => groups.flatMap((g) =>
-      Array.from(g.list.querySelectorAll('.card')).map((el) => ({
-        el, group: g, text: normalize(el.querySelector('.card-body')?.textContent || el.textContent),
-      }))
-    );
-
-    function runSearch() {
-      const raw = input.value.trim();
-      const terms = normalize(raw).split(/\s+/).filter(Boolean);
-      let total = 0;
-
-      cards.forEach((c) => {
-        const match = terms.every((t) => c.text.includes(t));
-        c.el.hidden = !match;
-        if (match) total += 1;
-      });
-      groups.forEach((g) => {
-        const visible = Array.from(g.list.children).some((el) => !el.hidden);
-        if (g.empty) g.empty.hidden = visible || !terms.length;
-      });
-
-      clearBtn.hidden = !input.value;
-      if (!terms.length) status.textContent = '';
-      else if (total) status.textContent = `${total} result${total === 1 ? '' : 's'} for “${raw}”`;
-      else status.textContent = `No results for “${raw}”. Try a different keyword.`;
-      return total;
-    }
-
-    input.addEventListener('input', runSearch);
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && input.value) { input.value = ''; runSearch(); }
-    });
-    clearBtn.addEventListener('click', () => { input.value = ''; runSearch(); input.focus(); });
-
-    document.addEventListener('cps:homepage-content-loaded', runSearch);
-
-    searchForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!runSearch()) return;
-      const first = getCards().find((c) => !c.el.hidden);
-      if (first && input.value.trim()) {
-        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        first.el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-      }
-    });
   }
 
   /* ---------- Footer year ---------- */

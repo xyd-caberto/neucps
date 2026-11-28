@@ -19,12 +19,12 @@
     const title = document.createElement('h3'); title.textContent = post.title;
     const excerpt = document.createElement('p'); excerpt.textContent = post.excerpt || '';
     body.append(date, title, excerpt);
-    const extra = window.cpsBlocks?.render(post.blocks);
-    if (post.content || extra?.childElementCount) {
-      const details = document.createElement('details'); details.className = 'cms-post-details';
-      const summary = document.createElement('summary'); summary.textContent = 'Read more';
-      const content = document.createElement('p'); content.textContent = post.content;
-      details.append(summary); if (post.content) details.append(content); if (extra?.childElementCount) details.append(extra); body.append(details);
+    if (post.slug) {
+      const href = `/bulletin/${encodeURIComponent(post.slug)}`;
+      const heading = document.createElement('a'); heading.href = href; heading.textContent = post.title; title.replaceChildren(heading);
+      const more = document.createElement('a'); more.className = 'card-link'; more.href = href; more.textContent = 'Read article →';
+      more.setAttribute('aria-label', `Read article: ${post.title}`);
+      body.append(more);
     }
     article.append(body); return article;
   }

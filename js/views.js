@@ -4,6 +4,7 @@
    ========================================================= */
 import { load, authorMap } from './content.js';
 import * as ui from './components.js';
+import { bindSearch } from './search.js';
 
 const { esc } = ui;
 export class NotFound extends Error {}
@@ -11,9 +12,16 @@ export class NotFound extends Error {}
 const SITE = 'Center for Philippine Studies';
 const PUBLICATION = { label: 'Publication', href: '/publication' };
 
-const page = ({ title, lead, crumbs, body, after }) => ({
+/* The journal's own pages share a second row of links under the page title. */
+const JOURNAL_LINKS = [
+  ['About the Journal', '/publication'], ['Editorial Board', '/publication/editorial-board'],
+  ['Editorial Policy', '/publication/editorial-policy'], ['Volumes and Issues', '/publication/volumes'],
+];
+const journalNav = (current, exact = true) => `<nav class="subnav" aria-label="Kaningningan Journal"><div class="container"><ul>${JOURNAL_LINKS.map(([label, href]) => `<li><a href="${href}"${href !== current ? '' : exact ? ' aria-current="page"' : ' class="is-current"'}>${label}</a></li>`).join('')}</ul></div></nav>`;
+
+const page = ({ title, lead, crumbs, body, after, subnav = '' }) => ({
   title: `${title} | ${SITE}`,
-  html: ui.pageHero({ title, lead, crumbs }) + body,
+  html: ui.pageHero({ title, lead, crumbs }) + subnav + body,
   after,
 });
 const need = (item) => { if (!item) throw new NotFound(); return item; };
@@ -43,7 +51,7 @@ export async function publicationHome() {
     </section>
     ${j.blocks?.length ? ui.section({ body: ui.blocks(j.blocks) }) : ''}
     ${ui.section({ id: 'explore', eyebrow: 'Publication', title: 'Explore', body: explore, alt: true })}`;
-  return page({ title: 'Publication', lead: j.title, crumbs: [{ label: 'Publication' }], body });
+  return page({ title: j.title || 'Kaningningan Journal', crumbs: [{ label: 'Publication' }], body, subnav: journalNav('/publication') });
 }
 
 export async function editorialBoard() {
@@ -54,7 +62,7 @@ export async function editorialBoard() {
     href: ui.safeUrl(m.profileUrl), external: true, cta: m.profileUrl ? 'View profile' : '',
   }));
   const body = ui.section({ title: 'Members', eyebrow: 'Editorial Board', body: (d.intro ? `<p class="section-intro">${esc(d.intro)}</p>` : '') + (cards.length ? ui.grid(cards, 'people') : ui.emptyState('No members yet', 'Add members in content/editorial-board.json.')) });
-  return page({ title: 'Editorial Board', crumbs: [PUBLICATION, { label: 'Editorial Board' }], body });
+  return page({ title: 'Editorial Board', crumbs: [PUBLICATION, { label: 'Editorial Board' }], body, subnav: journalNav('/publication/editorial-board') });
 }
 
 export async function editorialPolicy() {
@@ -69,7 +77,7 @@ export async function editorialPolicy() {
       <div class="policy-content">${d.intro ? `<p class="section-intro">${esc(d.intro)}</p>` : ''}${blocks}${ui.blocks(d.blocks)}${docs ? `<div class="actions">${docs}</div>` : ''}</div>
     </div>`,
   });
-  return page({ title: 'Editorial Policy', crumbs: [PUBLICATION, { label: 'Editorial Policy' }], body });
+  return page({ title: 'Editorial Policy', crumbs: [PUBLICATION, { label: 'Editorial Policy' }], body, subnav: journalNav('/publication/editorial-policy') });
 }
 
 /* ----- Volumes ----- */
@@ -81,7 +89,7 @@ export async function volumesIndex() {
     kicker: `Volume ${v.number} · ${v.year}`, title: v.title, text: v.description, cta: 'View Volume', flash: true,
   }));
   const body = ui.section({ title: 'All Volumes', eyebrow: 'Journal', body: cards.length ? ui.grid(cards, 'cover') : ui.emptyState('No volumes yet', 'Add volumes in content/volumes.json.') });
-  return page({ title: 'Volumes', crumbs: [PUBLICATION, { label: 'Volumes' }], body });
+  return page({ title: 'Volumes and Issues', crumbs: [PUBLICATION, { label: 'Volumes' }], body, subnav: journalNav('/publication/volumes') });
 }
 
 export async function volumeDetail({ volumeId }) {
@@ -111,7 +119,7 @@ export async function volumeDetail({ volumeId }) {
     ${v.blocks?.length ? ui.section({ body: ui.blocks(v.blocks) }) : ''}
     ${ui.section({ id: 'articles', eyebrow: `Volume ${v.number}`, title: 'Articles', alt: true,
       body: (rows.length ? `<div class="article-list">${rows.join('')}</div>` : ui.emptyState('No articles yet', 'Add articles to this volume in content/volumes.json.')) + ui.pager(prev, next) })}`;
-  return page({ title: `Volume ${v.number}`, lead: `${v.title} · ${v.year}`, crumbs: [PUBLICATION, { label: 'Volumes', href: '/publication/volumes' }, { label: `Volume ${v.number}` }], body });
+  return page({ title: `Volume ${v.number}`, lead: `${v.title} · ${v.year}`, subnav: journalNav('/publication/volumes', false), crumbs: [PUBLICATION, { label: 'Volumes', href: '/publication/volumes' }, { label: `Volume ${v.number}` }], body });
 }
 
 export async function volumeArticle({ volumeId, articleId }) {
@@ -136,7 +144,7 @@ export async function volumeArticle({ volumeId, articleId }) {
     </div>`,
   });
   return page({
-    title: a.title, lead: `Volume ${v.number} · ${v.year}`,
+    title: a.title, lead: `Volume ${v.number} · ${v.year}`, subnav: journalNav('/publication/volumes', false),
     crumbs: [PUBLICATION, { label: 'Volumes', href: '/publication/volumes' }, { label: `Volume ${v.number}`, href: base }, { label: 'Article' }], body,
   });
 }
@@ -296,6 +304,66 @@ export function sectionIndex(key) {
   };
 }
 
+/* ================= Bulletin articles ================= */
+const BULLETIN = { label: 'Bulletin', href: '/bulletin.html' };
+const KINDS = { news: { label: 'News', href: '/bulletin.html#news' }, announcement: { label: 'Announcements', href: '/bulletin.html#announcements' } };
+const postHref = (p) => `/bulletin/${encodeURIComponent(p.slug)}`;
+const postMedia = (p) => ({ src: p.cover_image, settings: p.cover_settings, alt: '', label: 'No image', kind: 'thumb' });
+
+export async function bulletinArticle({ slug }) {
+  const db = window.cpsSupabase;
+  if (!db) throw new Error('The news service is not available right now.');
+  const feed = () => db.from('posts').select('*').in('status', ['published', 'scheduled']);
+  const { data: post, error } = await feed().eq('slug', slug).maybeSingle();
+  if (error) throw new Error('This article could not be loaded right now.');
+  // A signed-in admin can read drafts; the public page still shows only live ones.
+  need(post && window.cpsVisibility.isLive(post) ? post : null);
+  const kind = KINDS[post.category] || KINDS.news;
+  const { data: others } = await feed().eq('category', post.category).order('published_at', { ascending: false }).limit(20);
+  const related = (others || []).filter((p) => p.slug !== post.slug && p.slug && window.cpsVisibility.isLive(p)).slice(0, 3);
+  const cover = ui.safeUrl(post.cover_image);
+  const body = ui.section({
+    body: `<article class="article">
+      ${cover ? `<figure class="article-cover"><img src="${esc(cover)}" alt="${esc(post.cover_settings?.alt || '')}"${post.cover_settings && Object.keys(post.cover_settings).length ? ` data-cms-image="${esc(JSON.stringify(post.cover_settings))}"` : ''}></figure>` : ''}
+      ${ui.metaList([['Published', ui.fmtDate(post.published_at || post.publish_at)], ['Category', kind.label]])}
+      ${post.excerpt ? `<p class="lead-text">${esc(post.excerpt)}</p>` : ''}
+      <div class="prose">${ui.paragraphs(String(post.content || '').split(/\n\s*\n/).filter((t) => t.trim()))}</div>
+      ${ui.blocks(post.blocks)}
+      <div class="actions"><button type="button" class="btn btn-primary" data-share>Copy link to this article</button><a class="btn btn-outline" href="${kind.href}">More ${kind.label.toLowerCase()}</a><span class="share-status" role="status" data-share-status></span></div>
+    </article>`,
+  }) + (related.length ? ui.section({
+    id: 'related', eyebrow: 'Bulletin', title: `More ${kind.label}`, alt: true,
+    body: ui.grid(related.map((p) => ui.card({ href: postHref(p), media: p.cover_image ? postMedia(p) : null, kicker: ui.fmtDate(p.published_at), title: p.title, text: p.excerpt, cta: 'Read article' })), 'thumb'),
+  }) : '');
+  const after = (root) => root.querySelector('[data-share]')?.addEventListener('click', async () => {
+    const status = root.querySelector('[data-share-status]');
+    const link = location.origin + location.pathname;
+    try { await navigator.clipboard.writeText(link); status.textContent = 'Link copied.'; }
+    catch { status.textContent = link; }
+  });
+  return page({ title: post.title, crumbs: [BULLETIN, kind, { label: 'Article' }], body, after });
+}
+
+/* ================= Search ================= */
+export function searchPage() {
+  const body = ui.section({
+    body: `<div class="search-page">
+      <form class="search-form" id="pageSearchForm" role="search" action="/search" method="get">
+        <label class="visually-hidden" for="pageSearchInput">Search the website</label>
+        <span class="search-icon">${ui.ICON.search}</span>
+        <input id="pageSearchInput" class="search-input" type="search" name="q" placeholder="Search articles, books, videos, news…" autocomplete="off" enterkeyhint="search">
+        <button type="submit" class="search-submit"><span class="search-submit-text">Search</span><span class="search-submit-icon">${ui.ICON.search}</span></button>
+      </form>
+      <p class="placeholder-note" id="searchNotice" role="alert" hidden><span></span> <button type="button" class="chip">Try again</button></p>
+      <div class="chips" id="searchTypes" role="group" aria-label="Filter results by type"></div>
+      <p class="filter-status" id="searchResultStatus" role="status" aria-live="polite" tabindex="-1"></p>
+      <ul class="result-list" id="searchResults"></ul>
+      <nav class="pages" id="searchPages" aria-label="Search result pages"></nav>
+    </div>`,
+  });
+  return page({ title: 'Search', crumbs: [{ label: 'Search' }], body, after: bindSearch });
+}
+
 /* ================= Errors ================= */
 export const errorPage = ({ code = '404', heading = 'Page not found', text = "The page you're looking for doesn't exist or has moved." }) => `
   <section class="section error-page">
@@ -315,5 +383,7 @@ export const errorPage = ({ code = '404', heading = 'Page not found', text = "Th
 export const notFoundView = () => ({ title: `Page not found | ${SITE}`, html: errorPage({}), notFound: true });
 export const errorView = (err) => ({
   title: `Something went wrong | ${SITE}`,
-  html: errorPage({ code: '!', heading: 'Content could not be loaded', text: `${err.message} If you opened this site directly from your files, start the local server instead (node server.js).` }),
+  html: errorPage({ code: '!', heading: 'Content could not be loaded', text: location.hostname === 'localhost' || location.protocol === 'file:'
+    ? `${err.message} If you opened this site directly from your files, start the local server instead (node server.js).`
+    : 'Please check your connection and refresh the page.' }),
 });

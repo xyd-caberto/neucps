@@ -125,7 +125,7 @@
     if (cta) { text('.btn-hero', c.heroButtonLabel); if (safe(c.heroButtonLink)) cta.href = safe(c.heroButtonLink); cta.hidden = Boolean(c.hideHeroButton); cta.style.display = c.hideHeroButton ? 'none' : ''; }
     text('#bulletinTitle', c.bulletinTitle); text('#bulletin .eyebrow', c.bulletinEyebrow);
     text('#eventsTitle', c.eventsTitle); text('#events .eyebrow', c.eventsEyebrow);
-    for (const [selector, hidden] of [['#home', c.hideCarousel], ['.search-band', c.hideSearch || (c.hideBulletin && c.hideEvents)], ['#bulletin', c.hideBulletin], ['#events', c.hideEvents], ['.section--content', c.hideBulletin && c.hideEvents]]) q(selector)?.classList.toggle('cms-hidden', Boolean(hidden));
+    for (const [selector, hidden] of [['#home', c.hideCarousel], ['#bulletin', c.hideBulletin], ['#events', c.hideEvents], ['.section--content', c.hideBulletin && c.hideEvents]]) q(selector)?.classList.toggle('cms-hidden', Boolean(hidden));
     q('.content-layout')?.classList.toggle('is-single', Boolean(c.hideBulletin || c.hideEvents));
   }
 
