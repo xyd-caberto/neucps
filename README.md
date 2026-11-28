@@ -27,6 +27,13 @@ Routed pages (`/publication`, `/readings`, `/videos`, `/programs`) need an HTTP 
 | `/videos`, `/videos/{rizal-lecture-series,kasaysayan-at-kulturang-pilipino}`, `/videos/:category/:videoId` | Videos |
 | `/programs`, `/programs/hamm`, `/programs/level-up` | Programs |
 
+## Header, search and bulletin pages
+
+- **Menus** come from *Website Content → Navigation* in the admin once saved there; until then, from `content/navigation.json`. A menu saved earlier keeps its old entries until you edit it. Under Publication the intended items are *Kaningningan Journal* (`/publication`) and *Books* (`/publication/books`); the journal pages link to one another in a second row.
+- **Search** (header button, results at `/search?q=…`) looks through published bulletins, upcoming and past events that are still published, and the site's content documents. It runs in the browser and needs no database changes. It reads up to 1,000 bulletins and 1,000 events. Results for events lead to the homepage events panel.
+- **Bulletins** have their own pages at `/bulletin/<slug>`. `/bulletin` is the list.
+- `_redirects` (live host) and `server.js` (local) must both send `/search` and `/bulletin/*` to the application page.
+
 ## Adding content
 Add an object to the relevant JSON array with a unique `id`; its page and card appear automatically. Fill `cover`/`thumbnail`/`pdf` with paths, `video.embed` (https URL) or `video.file`. Empty fields render as clearly labelled "not yet uploaded" placeholders.
 
@@ -52,13 +59,6 @@ Navigation menus and footer links, homepage sections, the announcement bar, site
 - **Redirects** run in the browser, and only for addresses that would otherwise show "Page not found". They are not HTTP 301 redirects. For those, use the host's redirect rules (`_redirects`, `.htaccess`). The host must serve `404.html` for unknown addresses.
 - Readings and Videos categories can be added, renamed, reordered and (when empty) deleted. Changing a URL slug adds a redirect. Update menu links and per-page SEO settings that use the old address. Bulletin types stay News and Announcements.
 - Tags are available on books, readings and videos (not bulletins or events).
-
-## Header, search and bulletin pages
-
-- **Menus** come from *Website Content → Navigation* in the admin once saved there; until then, from `content/navigation.json`. A menu saved earlier keeps its old entries until you edit it. Under Publication the intended items are *Kaningningan Journal* (`/publication`) and *Books* (`/publication/books`); the journal pages link to one another in a second row.
-- **Search** (header button, results at `/search?q=…`) looks through published bulletins, upcoming and past events that are still published, and the site's content documents. It runs in the browser and needs no database changes. It reads up to 1,000 bulletins and 1,000 events. Results for events lead to the homepage events panel.
-- **Bulletins** have their own pages at `/bulletin/<slug>`. `/bulletin` is the list.
-- `_redirects` (live host) and `server.js` (local) must both send `/search` and `/bulletin/*` to the application page.
 
 ## Deployment
 - Netlify / Cloudflare Pages: `_redirects` included.
