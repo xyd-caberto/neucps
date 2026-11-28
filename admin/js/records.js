@@ -1,5 +1,5 @@
 /* Bulletin (posts table) and Events (events table) managers. */
-import { db, state, h, button, confirmDialog, toast, busy, run, loading, empty, failure, pageHead, pill, select, labelled, formatDate, modal, replaceUrl } from './ui.js';
+import { db, state, h, button, confirmDialog, toast, busy, run, loading, empty, failure, pageHead, pill, select, labelled, formatDate, modal, replaceUrl, can } from './ui.js';
 import { imageField } from './media.js';
 import { slugify, uniqueId } from './model.js';
 import { previewCard } from './preview.js';
@@ -14,6 +14,9 @@ export const visibility = (row) => window.cpsVisibility.state(row);
 /* "Committed" items are public now or will become public without another click,
    so autosave must never write to them directly. */
 const committed = (status) => status === 'published' || status === 'scheduled';
+const unfinished = (status) => status === 'draft' || status === 'in_review';
+/* Mirrors the database rules in supabase/cms-roles.sql. */
+const mayDelete = (r) => (can('content.delete') && (can('content.publish') || !committed(r.status))) || (unfinished(r.status) && r.author_id === state.user.id);
 const CONTENT_SKIP = ['id', 'status', 'publish_at', 'expires_at', 'published_at', 'created_at', 'updated_at', 'author_id'];
 const content = (row) => Object.fromEntries(Object.entries(row).filter(([k]) => !CONTENT_SKIP.includes(k)));
 const toLocalInput = (iso) => (iso ? `${localDate(new Date(iso))}T${pad(new Date(iso).getHours())}:${pad(new Date(iso).getMinutes())}` : '');
@@ -97,7 +100,9 @@ export async function recordsPage(root, type, action, id) {
     // "Publish" on a not-yet-live scheduled post means now, so its date is reset.
     if (type === 'bulletin') patch.published_at = status === 'published' ? (r.status === 'scheduled' && visibility(r) === 'scheduled' ? patch.updated_at : r.published_at || patch.updated_at) : null;
     if (state.setup.publishing) patch.publish_at = null;
-    await run(db.from(cfg.table).update(patch).eq('id', r.id)); toast(message); await reload();
+    const hit = await run(db.from(cfg.table).update(patch).eq('id', r.id).select('id'));
+    if (!hit?.length) throw new Error('Nothing changed. The item was removed, or your role does not allow this.');
+    toast(message); await reload();
   });
 
   const duplicate = (btn, r) => busy(btn, async () => {
@@ -110,10 +115,10 @@ export async function recordsPage(root, type, action, id) {
     h('a', { class: 'btn-a btn-a--secondary', href: `${base}/edit/${r.id}`, 'aria-label': `Edit ${r.title}` }, 'Edit'),
     h('details', { class: 'menu' }, h('summary', { class: 'btn-a btn-a--secondary', 'aria-label': `More actions for ${r.title}` }, 'More'), h('div', {},
       button('Duplicate', (e) => duplicate(e.target, r)),
-      !committed(r.status) ? button('Publish', (e) => setStatus(e.target, r, 'published', 'Published.')) : button('Move to draft', (e) => setStatus(e.target, r, 'draft', 'Moved to draft.')),
-      r.status === 'scheduled' ? button('Publish now', (e) => setStatus(e.target, r, 'published', 'Published.')) : null,
-      r.status !== cfg.off ? button(cfg.offLabel, async (e) => { const b = e.target; if (await confirmDialog(`${cfg.offLabel}?`, `"${r.title}" will no longer appear publicly.`, cfg.offLabel)) setStatus(b, r, cfg.off, 'Status updated.'); }) : null,
-      button('Delete', async (e) => {
+      !can('content.publish') ? null : !committed(r.status) ? button('Publish', (e) => setStatus(e.target, r, 'published', 'Published.')) : button('Move to draft', (e) => setStatus(e.target, r, 'draft', 'Moved to draft.')),
+      can('content.publish') && r.status === 'scheduled' ? button('Publish now', (e) => setStatus(e.target, r, 'published', 'Published.')) : null,
+      can('content.publish') && r.status !== cfg.off ? button(cfg.offLabel, async (e) => { const b = e.target; if (await confirmDialog(`${cfg.offLabel}?`, `"${r.title}" will no longer appear publicly.`, cfg.offLabel)) setStatus(b, r, cfg.off, 'Status updated.'); }) : null,
+      !mayDelete(r) ? null : button('Delete', async (e) => {
         const b = e.target;
         if (await confirmDialog('Delete permanently?', `"${r.title}" will be deleted. This cannot be undone.`)) busy(b, async () => {
           const gone = await run(db.from(cfg.table).delete().eq('id', r.id).select('id'));
@@ -174,8 +179,11 @@ function editor(root, type, existing, action, recovery, restored = false) {
   const status = h('span', {}, pill(visibility(r)));
   let storedStatus = existing?.status;
   let storedStart = existing?.publish_at;
-  const dropRecovery = () => (state.setup.drafts && id ? run(db.from('content_drafts').delete().eq('content_key', recoveryKey(type, id))) : null);
-  const auto = createAutosave({ view: root, status: saved, enabled: () => Boolean(id) && (!committed(storedStatus) || state.setup.drafts), persist: async () => {
+  const publisher = can('content.publish');
+  // Without publish rights, anything beyond draft or review can only be read.
+  const locked = () => !publisher && Boolean(storedStatus) && !unfinished(storedStatus);
+  const dropRecovery = () => (publisher && state.setup.drafts && id ? run(db.from('content_drafts').delete().eq('content_key', recoveryKey(type, id))) : null);
+  const auto = createAutosave({ view: root, status: saved, enabled: () => Boolean(id) && !locked() && (!committed(storedStatus) || state.setup.drafts), persist: async () => {
     const issues = validateRecord(type, { ...r, status: 'draft' });
     if (issues.length) throw new Error(issues[0]);
     if (committed(storedStatus)) {
@@ -260,15 +268,23 @@ function editor(root, type, existing, action, recovery, restored = false) {
 
   const main = storedStatus === 'published' ? ['Update published', 'published'] : storedStatus === 'scheduled' ? ['Update schedule', 'scheduled'] : ['Publish', 'published'];
 
-  const offer = recovery?.record && !restored ? h('div', { class: 'notice' }, h('p', {}, `There are autosaved changes from ${new Date(recovery.at).toLocaleString()} that were never published.`),
+  const offer = publisher && recovery?.record && !restored ? h('div', { class: 'notice' }, h('p', {}, `There are autosaved changes from ${new Date(recovery.at).toLocaleString()} that were never published.`),
     h('div', { class: 'row' }, button('Restore them', () => { editor(root, type, existing, action, { ...recovery, record: content(recovery.record), schedule: { publish_at: recovery.record.publish_at, expires_at: recovery.record.expires_at } }, true); }, 'primary'),
       button('Discard them', (e) => busy(e.target, async () => { await dropRecovery(); offer.remove(); }), 'danger'))) : '';
-  root.replaceChildren(offer, pageHead(id ? `Edit ${cfg.noun}` : `New ${cfg.noun}`, 'Saving a published item as a draft takes it off the public website.', h('a', { class: 'btn-a btn-a--secondary', href: `#/${type}` }, 'Back to list')), form,
-    h('div', { class: 'action-bar' }, h('div', {}, status, saved), h('div', { class: 'row' }, state.setup.publishing && id ? button('History', history) : null, button('Preview', preview),
-      button('Save as draft', async (e) => { const b = e.target; if (committed(storedStatus) && !await confirmDialog('Take off the website?', 'This item is public or scheduled. Saving it as a draft stops that.', 'Save as draft')) return; save('draft', b); }),
-      state.setup.publishing && !committed(storedStatus) ? button('Send for review', (e) => save('in_review', e.target)) : null,
+  const review = state.setup.publishing && !committed(storedStatus)
+    ? button('Send for review', (e) => save('in_review', e.target), publisher ? 'secondary' : 'primary') : null;
+  const actions = locked() ? [button('Preview', preview)] : [
+    state.setup.publishing && id ? button('History', history) : null, button('Preview', preview),
+    button('Save as draft', async (e) => { const b = e.target; if (committed(storedStatus) && !await confirmDialog('Take off the website?', 'This item is public or scheduled. Saving it as a draft stops that.', 'Save as draft')) return; save('draft', b); }),
+    review,
+    ...(publisher ? [
       state.setup.publishing && storedStatus !== 'scheduled' ? button('Schedule', async (e) => { const b = e.target; if (storedStatus === 'published' && !await confirmDialog('Hide until the scheduled time?', 'This item is public now. Scheduling it hides it until the new time.', 'Schedule')) return; save('scheduled', b); }) : null,
       storedStatus === 'scheduled' ? button('Publish now', (e) => save('published', e.target)) : null,
-      button(main[0], (e) => save(main[1], e.target), 'primary'))));
+      button(main[0], (e) => save(main[1], e.target), 'primary')] : [])];
+  // A disabled fieldset also disables the buttons inside image and block editors.
+  const body = locked() ? h('fieldset', { class: 'readonly', disabled: true }, form) : form;
+  const notice = publisher ? '' : h('p', { class: 'notice' }, locked() ? 'You can view this item. Changing it needs publishing permission.' : 'You can save drafts and send them for review. Someone with publishing permission publishes them.');
+  root.replaceChildren(offer, pageHead(id ? `Edit ${cfg.noun}` : `New ${cfg.noun}`, publisher ? 'Saving a published item as a draft takes it off the public website.' : '', h('a', { class: 'btn-a btn-a--secondary', href: `#/${type}` }, 'Back to list')), notice, body,
+    h('div', { class: 'action-bar' }, h('div', {}, status, saved), h('div', { class: 'row' }, actions)));
   if (restored) { auto.touch(); saved.textContent = 'Restored. Not yet published.'; }
 }

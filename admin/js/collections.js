@@ -1,7 +1,7 @@
 /* One management page per website section: list, search, edit, duplicate,
    reorder, draft/publish and delete. */
-import { state, h, button, modal, confirmDialog, toast, busy, loading, empty, failure, pageHead, pill, select, labelled, replaceUrl } from './ui.js';
-import { COLLECTIONS, SINGLES } from './schemas.js';
+import { state, h, button, modal, confirmDialog, toast, busy, loading, empty, failure, pageHead, pill, select, labelled, replaceUrl, can } from './ui.js';
+import { COLLECTIONS, SINGLES, SETTING_PAGES } from './schemas.js';
 import * as M from './model.js';
 import { loadDoc, update } from './store.js';
 import { renderFields, validate } from './forms.js';
@@ -41,27 +41,29 @@ export async function collectionPage(root, key, action, id) {
       }, 'Duplicated as a draft.');
     };
     const reorder = (step) => (e) => act(e.target, ({ published, working }) => { const next = M.move(working, def, eid, step); return { working: next, published: M.syncOrder(published, next, def) }; }, 'Order updated (applies to the live site).');
+    const publisher = can('content.publish');
+    const onSite = Boolean(M.find(doc.published, def, eid));
     return h('div', { class: 'row-actions' },
       h('a', { class: 'btn-a btn-a--secondary', href: `#/collection/${key}/edit/${encodeURIComponent(eid)}`, 'aria-label': `Edit ${name}` }, 'Edit'),
       h('details', { class: 'menu' }, h('summary', { class: 'btn-a btn-a--secondary', 'aria-label': `More actions for ${name}` }, 'More'), h('div', {},
         button('Duplicate', duplicate),
-        status !== 'published' ? button('Publish', async (e) => {
+        publisher && status !== 'published' ? button('Publish', async (e) => {
           const issues = validate(def.fields, entry);
           if (issues.length) return problems(issues);
           return act(e.target, ({ published, working }) => ({ working: M.setFlag(working, eid, null), published: M.publishEntry(published, working, def, eid) }), 'Published.');
         }) : null,
-        M.find(doc.published, def, eid) && state.setup.drafts ? button('Unpublish', async (e) => {
+        publisher && onSite && state.setup.drafts ? button('Unpublish', async (e) => {
           const btn = e.target;
           if (await confirmDialog('Unpublish?', `"${name}" will be removed from the public website and kept as a draft.`, 'Unpublish')) act(btn, ({ published, working }) => ({ working, published: M.remove(published, def, eid) }), 'Unpublished.');
         }) : null,
         state.setup.drafts && status !== 'in_review' && status !== 'published' && status !== 'archived' ? button('Send for review', (e) => act(e.target, ({ published, working }) => ({ published, working: M.setFlag(working, eid, 'in_review') }), 'Marked as in review.')) : null,
         status === 'in_review' || status === 'archived' ? button('Remove review/archive label', (e) => act(e.target, ({ published, working }) => ({ published, working: M.setFlag(working, eid, null) }), 'Label removed.')) : null,
-        state.setup.drafts && status !== 'archived' ? button('Archive', async (e) => {
+        publisher && state.setup.drafts && status !== 'archived' ? button('Archive', async (e) => {
           const btn = e.target;
           if (await confirmDialog('Archive?', `"${name}" will be removed from the public website and kept in the archive.`, 'Archive')) act(btn, ({ published, working }) => ({ working: M.setFlag(working, eid, 'archived'), published: M.remove(published, def, eid) }), 'Archived.');
         }) : null,
-        button('Move up', reorder(-1), 'secondary', { disabled: index === 0 }), button('Move down', reorder(1), 'secondary', { disabled: index === total - 1 }),
-        button('Delete', async (e) => {
+        publisher ? [button('Move up', reorder(-1), 'secondary', { disabled: index === 0 }), button('Move down', reorder(1), 'secondary', { disabled: index === total - 1 })] : null,
+        !can('content.delete') || (!publisher && onSite) ? null : button('Delete', async (e) => {
           const btn = e.target;
           const extra = key === 'authors' ? ' Entries that credit this author will show "Author placeholder".' : '';
           if (await confirmDialog('Delete permanently?', `"${name}" will be deleted from the website and from drafts.${extra} This cannot be undone.`)) act(btn, ({ published, working }) => ({ published: M.remove(published, def, eid), working: M.setFlag(M.remove(working, def, eid), eid, null) }), 'Deleted.');
@@ -94,10 +96,12 @@ export async function collectionPage(root, key, action, id) {
     const entries = (slug) => [doc.working, doc.published].reduce((n, side) => Math.max(n, (side[def.groups] || []).find((g) => g.slug === slug)?.[def.list]?.length || 0), 0);
     const paint = () => list.replaceChildren(...rows.map((row, i) => {
       const input = (label, field, hint) => {
-        const el = h(field === 'description' ? 'textarea' : 'input', { rows: field === 'description' ? 2 : null, value: row[field], onInput: (e) => { row[field] = e.target.value; if (field === 'title' && !row.original && !row.typedSlug) { row.slug = M.slugify(row.title); slug.querySelector('input').value = row.slug; } if (field === 'slug') row.typedSlug = true; } });
+        // Renaming a slug adds a redirect, which is a website setting.
+        const fixed = field === 'slug' && row.original && !can('site.settings');
+        const el = h(field === 'description' ? 'textarea' : 'input', { rows: field === 'description' ? 2 : null, value: row[field], disabled: fixed, onInput: (e) => { row[field] = e.target.value; if (field === 'title' && !row.original && !row.typedSlug) { row.slug = M.slugify(row.title); slug.querySelector('input').value = row.slug; } if (field === 'slug') row.typedSlug = true; } });
         return labelled(label, el, hint);
       };
-      const slug = input('URL slug', 'slug', `Address: /${key}/…${row.original ? ' Changing it adds a redirect from the old address.' : ''}`);
+      const slug = input('URL slug', 'slug', `Address: /${key}/…${!row.original ? '' : can('site.settings') ? ' Changing it adds a redirect from the old address.' : ' Changing it needs the website settings permission.'}`);
       const swap = (j) => { [rows[i], rows[j]] = [rows[j], rows[i]]; paint(); };
       const used = row.original ? entries(row.original) : 0;
       return h('fieldset', { class: 'category-row' }, h('legend', {}, row.title || 'New category'), input('Category title', 'title'), slug, input('Category description', 'description'),
@@ -131,7 +135,7 @@ export async function collectionPage(root, key, action, id) {
     bar.replaceChildren(
       labelled('Search', h('input', { type: 'search', placeholder: 'Search all fields', value: filters.q, onInput: (e) => { filters.q = e.target.value; draw(); } })),
       labelled('Status', select([['', 'All statuses'], ['published', 'Published'], ['changed', 'Unpublished changes'], ['draft', 'Draft'], ['in_review', 'In review'], ['archived', 'Archived']], filters.status, (v) => { filters.status = v; draw(); })),
-      ...(groups ? [labelled('Category', select([['', 'All categories'], ...groups], filters.group, (v) => { filters.group = v; draw(); })), button('Manage categories', categorySettings)] : []));
+      ...(groups ? [labelled('Category', select([['', 'All categories'], ...groups], filters.group, (v) => { filters.group = v; draw(); })), can('content.publish') ? button('Manage categories', categorySettings) : ''] : []));
     draw();
   }
 
@@ -175,7 +179,7 @@ async function entryEditor(root, def, key, id, restore) {
     item[def.idKey] = M.uniqueId(titleOf(def, item), [...M.allIds(d.working, def), ...M.allIds(d.published, def)]);
   };
 
-  async function save(publish, btn) {
+  async function save(publish, btn, flag) {
     const issues = validate(def.fields, item);
     if (issues.length) return problems(issues);
     return busy(btn, () => auto.exclusive(async () => {
@@ -185,10 +189,11 @@ async function entryEditor(root, def, key, id, restore) {
         else if (!M.find(working, def, item[def.idKey])) throw new Error('This entry was deleted elsewhere. Copy your text, then reload.');
         let next = M.put(working, def, item, group);
         if (publish) next = M.setFlag(next, item[def.idKey], null);
+        else if (flag) next = M.setFlag(next, item[def.idKey], flag);
         return { working: next, published: publish ? M.publishEntry(published, next, def, item[def.idKey]) : published };
       });
       isNew = false; saved.textContent = `Saved at ${new Date().toLocaleTimeString()}`; showStatus(current);
-      toast(publish ? 'Published. The public website is updated.' : 'Draft saved. The public website is unchanged.');
+      toast(publish ? 'Published. The public website is updated.' : flag ? 'Sent for review. The public website is unchanged.' : 'Draft saved. The public website is unchanged.');
       if (wasNew) { replaceUrl(`#/collection/${key}/edit/${encodeURIComponent(item[def.idKey])}`); }
       return true;
     }));
@@ -223,7 +228,8 @@ async function entryEditor(root, def, key, id, restore) {
       renderFields(def.fields, item, changed, { authors }),
       item.placeholder ? h('label', {}, h('input', { type: 'checkbox', checked: true, onChange: (e) => { item.placeholder = e.target.checked; changed(); } }), ' Show the “Placeholder” label on the website') : null),
     h('div', { class: 'action-bar' }, h('div', {}, status, saved),
-      h('div', { class: 'row' }, state.setup.publishing && !isNew ? button('History', history) : null, button('Preview', preview), state.setup.drafts ? button('Save draft', (e) => save(false, e.target)) : null, button('Publish', (e) => save(true, e.target), 'primary'))));
+      h('div', { class: 'row' }, state.setup.publishing && !isNew ? button('History', history) : null, button('Preview', preview), state.setup.drafts ? button('Save draft', (e) => save(false, e.target)) : null,
+        can('content.publish') ? button('Publish', (e) => save(true, e.target), 'primary') : button('Send for review', (e) => save(false, e.target, 'in_review'), 'primary'))));
   showStatus(doc);
   if (restore) { changed(); saved.textContent = 'Restored. Publish to update the website.'; }
 }
@@ -234,6 +240,7 @@ export async function singlePage(root, name, restore) {
   root.replaceChildren(loading());
   let doc = await loadDoc(def.key);
   const data = { ...M.clone(doc.working), ...(restore || {}) };
+  const mayPublish = can(SETTING_PAGES.includes(name) ? 'site.settings' : 'content.publish');
   const check = (value) => [...validate(def.fields, value), ...(CHECKS[def.check]?.(value) || [])];
   const share = def.check === 'seo' ? shareCard(data) : null;
   if (restore) for (const f of def.fields) for (const n of [f.name, `${f.name}Settings`]) if (!(n in restore)) delete data[n];
@@ -283,9 +290,10 @@ export async function singlePage(root, name, restore) {
     onRestore: (old) => singlePage(root, name, old),
   });
   root.replaceChildren(pageHead(def.title, `${def.lead ? `${def.lead} ` : ''}Changes reach the public website only when you publish.`), draftNotice() || '',
+    mayPublish ? '' : h('p', { class: 'notice' }, 'You can save a draft. Someone with publishing permission must publish it.'),
     h('form', { class: 'card editor', onSubmit: (e) => e.preventDefault() }, renderFields(def.fields, data, touched)), share?.node || '',
-    h('div', { class: 'action-bar' }, h('div', {}, status, saved), h('div', { class: 'row' }, state.setup.publishing ? button('History', history) : null, state.setup.drafts ? button('Discard draft', discard) : null, def.noPreview ? null : button('Preview', preview),
-      state.setup.drafts ? button('Save draft', (e) => save(false, e.target)) : null, button('Publish', (e) => save(true, e.target), 'primary'))));
+    h('div', { class: 'action-bar' }, h('div', {}, status, saved), h('div', { class: 'row' }, state.setup.publishing ? button('History', history) : null, mayPublish && state.setup.drafts ? button('Discard draft', discard) : null, def.noPreview ? null : button('Preview', preview),
+      state.setup.drafts ? button('Save draft', (e) => save(false, e.target), mayPublish ? 'secondary' : 'primary') : null, mayPublish ? button('Publish', (e) => save(true, e.target), 'primary') : null)));
   showStatus();
   if (restore) { touched(); saved.textContent = 'Restored. Publish to update the website.'; }
 }

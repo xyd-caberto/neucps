@@ -2,6 +2,13 @@
 export const db = window.cpsSupabase;
 export const state = { user: null, dirty: false, hash: '', setup: { drafts: true, media: true, imageColumns: true, postBlocks: true, publishing: true } };
 
+/* Roles are enforced by database rules (supabase/cms-roles.sql). These checks only
+   decide what to show. Before that file has run, every admin can do everything. */
+state.access = { enabled: false, role: null, permissions: [] };
+export const can = (permission) => !state.access.enabled || state.access.permissions.includes(permission);
+export const isSuper = () => !state.access.enabled || state.access.role === 'super_admin';
+export const ROLE_LABEL = { super_admin: 'Super admin', editor: 'Editor', author: 'Author' };
+
 /** Change the address after a save without re-rendering the page. */
 export function replaceUrl(hash) { state.hash = hash; history.replaceState(null, '', hash); }
 
@@ -26,6 +33,7 @@ const PATHS = {
   program: 'M2 9l10-5 10 5-10 5zM6 11v5c0 4 12 4 12 0v-5', media: 'M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15 9h.01',
   look: 'M4 4h16v6H4zM4 14h7v6H4zM15 14h5v6h-5z', menu: 'M4 6h16M4 12h16M4 18h16', logout: 'M10 4H4v16h6M15 8l4 4-4 4M19 12H9',
   seo: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16.5 16.5L21 21', redirect: 'M4 7h11a4 4 0 010 8H8M11 12l-3 3 3 3',
+  users: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 7M18 15c3 .5 4 3 4 6', activity: 'M3 12h4l3-8 4 16 3-8h4',
   chevron: 'M9 6l6 6-6 6', collapse: 'M4 4h16v16H4zM9 4v16M16 9l-3 3 3 3', external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
 };
 export function icon(name) {
@@ -50,7 +58,8 @@ export function toast(text, type = 'success') {
   setTimeout(() => note.remove(), type === 'error' ? 12000 : 5000);
 }
 
-export const errorText = (e) => (e?.code === '23505' ? 'That URL slug or file is already in use.' : e?.message || String(e));
+export const errorText = (e) => (e?.code === '23505' ? 'That URL slug or file is already in use.'
+  : /row-level security/i.test(e?.message || '') ? 'Your role does not allow this. Ask a super admin if you need access.' : e?.message || String(e));
 
 /** Throw on a Supabase error, otherwise return data. */
 export async function run(query) {

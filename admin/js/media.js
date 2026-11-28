@@ -1,5 +1,5 @@
 /* Media library, asset picker, and the image editor used by every image field. */
-import { db, state, h, button, modal, confirmDialog, toast, busy, run, loading, empty, failure, pageHead, select, labelled } from './ui.js';
+import { db, state, h, button, modal, confirmDialog, toast, busy, run, loading, empty, failure, pageHead, select, labelled, can } from './ui.js';
 import { findUsage, clone } from './model.js';
 
 export const BUCKET = 'cps-post-images';
@@ -79,7 +79,9 @@ export async function usageSources() {
 }
 
 async function removeAsset(asset) {
-  const used = findUsage(asset.url, await usageSources());
+  const sources = await usageSources();
+  // Also look for the stored path: it is what gets deleted, whatever the record's URL says.
+  const used = [...new Set([asset.url, `/${BUCKET}/${asset.path}`, `/${BUCKET}/${encodeURI(asset.path)}`].flatMap((ref) => findUsage(ref, sources)))];
   if (used.length) {
     modal({ title: 'This file is in use', body: [h('p', {}, 'Replace or remove it in these places before deleting it:'), h('ul', {}, used.map((u) => h('li', {}, u)))] });
     return false;
@@ -132,7 +134,7 @@ function library({ kind = '', onPick }) {
         h('p', {}, `Dimensions: ${asset.width ? `${asset.width} × ${asset.height} px` : 'not recorded'} · Size: ${formatSize(asset.size_bytes)}`),
         h('p', {}, h('a', { href: asset.url, target: '_blank', rel: 'noopener' }, 'Open original file')))),
       actions: [
-        button('Delete', (e) => busy(e.target, async () => { if (await removeAsset(asset)) { m.close(); await reload(); } }), 'danger'),
+        !can('media.delete') ? null : button('Delete', (e) => busy(e.target, async () => { if (await removeAsset(asset)) { m.close(); await reload(); } }), 'danger'),
         button('Save details', (e) => busy(e.target, async () => {
           await run(db.from('media_assets').update({ name: name.value.trim() || asset.name, alt: alt.value.trim(), folder: folder.value.trim() || 'general' }).eq('id', asset.id));
           toast('File details saved.'); m.close(); await reload();

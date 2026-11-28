@@ -28,6 +28,7 @@
 .cms fieldset{border:1px solid var(--border);border-radius:10px;padding:1rem;display:grid;gap:.75rem;min-width:0}
 .cms legend{padding:0 .35rem}
 .editor{display:grid;gap:1.1rem;max-width:880px}
+.table.people{max-width:880px;margin-bottom:1rem}
 .field-group{display:grid;gap:.5rem}
 .checks{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}
 .repeater-list{display:grid;gap:.5rem}
@@ -239,3 +240,14 @@
 .category-row{display:grid;gap:.6rem;min-width:0}
 label.check{display:flex;gap:.5rem;align-items:center}
 .cms label.check input{width:auto}
+
+/* Roles and activity */
+.readonly{border:0;margin:0;padding:0;min-width:0}
+small.block{display:block}
+.matrix-wrap{overflow-x:auto}
+.matrix{width:100%;border-collapse:collapse}
+.matrix th,.matrix td{border-bottom:1px solid var(--border);padding:.6rem .5rem;text-align:center;vertical-align:top}
+.matrix th[scope=row],.matrix thead th:first-child{text-align:left}
+.matrix th small{display:block;font-weight:400;color:#55637a;max-width:44ch}
+.cms .matrix input[type=checkbox]{width:1.15rem;height:1.15rem}
+@media (max-width:640px){.matrix th,.matrix td{padding:.5rem .2rem;font-size:.85rem}.matrix th small{font-size:.75rem}}
