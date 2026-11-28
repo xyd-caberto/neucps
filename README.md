@@ -39,6 +39,10 @@ Routed pages (`/publication`, `/readings`, `/videos`, `/programs`) need an HTTP 
 - **Bulletin** shows three posts, pinned and featured first. **Upcoming Events** shows the next three, with a button for the rest. Search lists the events the homepage shows and links to each one.
 - **Footer**: address, email, telephone (left out when empty) and social links come from Contact Information (social links must start with `https://`); the short description comes from Site information; footer links come from Navigation, or the main menu sections when none are set.
 
+## Bulletin and About pages
+- **Bulletin** (`bulletin.html`): news and announcements with search (title, summary, text and content blocks) and a category filter. The choice stays in the address (`?q=`, `?category=news|announcement`, `?page=`) so it can be shared. With both categories shown, each lists its first six posts (seven when the first is pinned or featured); one category shows nine per page. `js/post-card.js` draws the cards here and on the homepage.
+- **About** (`about.html`): the timeline follows the order set in the admin. An advisor without a usable photo shows initials. A link to a section (such as `/about.html#timeline`) is re-aligned after saved content loads.
+
 ## Adding content
 Add an object to the relevant JSON array with a unique `id`; its page and card appear automatically. Fill `cover`/`thumbnail`/`pdf` with paths, `video.embed` (https URL) or `video.file`. Empty fields render as clearly labelled "not yet uploaded" placeholders.
 

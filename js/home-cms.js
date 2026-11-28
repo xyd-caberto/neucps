@@ -11,16 +11,7 @@
   const clock = (value) => new Date(`2000-01-01T${value}`).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' });
   const FIRST_EVENTS = 3;
 
-  /* An image that cannot load leaves a quiet frame instead of a broken icon. */
-  function image(url, settings, cls) {
-    const wrap = el('div', cls);
-    const img = el('img');
-    img.src = url; img.alt = settings?.alt || ''; img.loading = 'lazy';
-    if (settings && Object.keys(settings).length) img.dataset.cmsImage = JSON.stringify(settings);
-    img.addEventListener('error', () => { img.remove(); wrap.classList.add('is-missing'); });
-    wrap.append(img);
-    return wrap;
-  }
+  const { image, post: postCard } = window.cpsCards;
 
   /* ---------- Carousel slides ---------- */
   function slideNode(slide) {
@@ -85,28 +76,6 @@
     } catch (error) { console.warn('Could not load homepage banner settings:', error); }
   }
 
-  /* ---------- Bulletin ---------- */
-  function postCard(post, lead) {
-    const href = post.slug ? `/bulletin/${encodeURIComponent(post.slug)}` : '/bulletin.html';
-    const card = el('article', `card card--link card--post${lead ? ' card--featured' : ''}`);
-    if (post.cover_image) card.append(image(post.cover_image, post.cover_settings, 'card-media'));
-    else if (lead) card.classList.add('card--plain');
-    const body = el('div', 'card-body');
-    const labels = el('p', 'card-labels');
-    if (post.pinned || post.featured) labels.append(el('span', 'tag tag--mark', post.pinned ? 'Pinned' : 'Featured'));
-    labels.append(el('span', 'tag', post.category === 'announcement' ? 'Announcement' : 'News'));
-    const date = el('time', 'card-date');
-    const when = post.published_at || post.publish_at;
-    if (when) { date.dateTime = when; date.textContent = day(when); }
-    const link = el('a', 'card-link', 'Read more ');
-    const arrow = el('span', '', '→'); arrow.setAttribute('aria-hidden', 'true'); link.append(arrow);
-    link.href = href;
-    link.setAttribute('aria-label', `Read more: ${post.title}`);
-    body.append(labels, date, el('h3', '', post.title), el('p', 'card-summary', post.excerpt || ''), link);
-    card.append(body);
-    return card;
-  }
-
   /* ---------- Events ---------- */
   function eventCard(event) {
     const card = el('article', 'event');
@@ -160,7 +129,7 @@
       if (error) throw error;
       const posts = data.filter(onHome).sort(window.cpsVisibility.rank).slice(0, 3);
       if (!posts.length) message(bulletin, 'No bulletins have been published yet.');
-      else bulletin.replaceChildren(...posts.map((p, i) => postCard(p, i === 0)));
+      else bulletin.replaceChildren(...posts.map((p, i) => postCard(p, { lead: i === 0 })));
     } catch { message(bulletin, 'Unable to load bulletins right now.', loadBulletin); }
   }
 

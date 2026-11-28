@@ -7,7 +7,6 @@
   <meta name="description" content="News and announcements from the Center for Philippine Studies at New Era University.">
   <link rel="icon" href="assets/logo.jpg">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="bulletin-cms.css">
 </head>
 <body data-nav="bulletin">
 
@@ -27,6 +26,19 @@
         <p class="lead">News and announcements from the Center.</p>
       </div>
     </section>
+    <div class="filters">
+      <form class="container filters__inner" id="bulletinFilters" role="search" aria-label="Search the Bulletin" action="bulletin.html" method="get">
+        <label class="visually-hidden" for="bulletinSearch">Search news and announcements</label>
+        <input class="filters__search" id="bulletinSearch" name="q" type="search" maxlength="200" placeholder="Search news and announcements" autocomplete="off">
+        <div class="chips" role="group" aria-label="Category">
+          <button type="button" class="chip" data-category="" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-category="news" aria-pressed="false">News</button>
+          <button type="button" class="chip" data-category="announcement" aria-pressed="false">Announcements</button>
+        </div>
+        <p class="filters__status" id="bulletinStatus" role="status"></p>
+      </form>
+    </div>
+
     <section class="section page-section" id="news" aria-labelledby="newsTitle">
       <div class="container">
         <header class="section-head">
@@ -35,7 +47,7 @@
             <h2 id="newsTitle">News</h2>
           </div>
         </header>
-          <div id="newsPosts" class="cms-post-grid"><p class="cms-empty">Loading news…</p></div>
+          <div id="newsPosts"><p class="empty-note">Loading news…</p></div>
       </div>
     </section>
 
@@ -47,7 +59,7 @@
             <h2 id="announcementsTitle">Announcements</h2>
           </div>
         </header>
-          <div id="announcementPosts" class="cms-post-grid"><p class="cms-empty">Loading announcements…</p></div>
+          <div id="announcementPosts"><p class="empty-note">Loading announcements…</p></div>
       </div>
     </section>
   </main>
@@ -56,7 +68,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-client.js"></script><script src="js/image-settings.js"></script><script src="js/visibility.js"></script><script src="js/blocks.js"></script><script src="js/cms-site.js"></script>
-  <script src="js/bulletin-cms.js"></script>
+  <script src="js/post-card.js"></script><script src="js/bulletin-cms.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

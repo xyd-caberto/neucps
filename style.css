@@ -966,3 +966,40 @@ button.btn { font: inherit; font-weight: 600; cursor: pointer; }
 .footer-contact { overflow-wrap: anywhere; }
 @media (max-width: 900px) { .footer-inner { grid-template-columns: 1fr 1fr; } .footer-brand { grid-column: 1 / -1; } }
 @media (max-width: 560px) { .footer-inner { grid-template-columns: 1fr; } }
+
+/* ---------- Page filters ---------- */
+.filters { padding: 1.25rem 0; background: var(--white); border-bottom: 1px solid var(--border); }
+.filters__inner { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+.filters__inner .chips { margin: 0; }
+.filters__search { flex: 1 1 260px; min-width: 0; min-height: 46px; padding: 0 1.1rem; font: inherit; color: var(--navy); background: var(--white); border: 2px solid var(--border); border-radius: 999px; }
+.filters__search:focus { border-color: var(--blue); }
+.filters__search:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.filters__status { flex-basis: 100%; font-size: .92rem; font-weight: 600; color: var(--text-muted); overflow-wrap: anywhere; }
+.filters__status:empty { display: none; }
+a.chip { display: inline-flex; align-items: center; }
+.bulletin-extra { display: flex; justify-content: center; margin-top: 2rem; }
+.bulletin-extra .pages { margin-top: 0; }
+.skeleton--post { min-height: 300px; }
+#newsPosts.cards, #announcementPosts.cards { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+section[hidden] { display: none; }
+.page-section .section-head h2:focus { outline: none; }
+.page-section .section-head h2:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+.subnav + .section, .filters + .section { padding-top: clamp(2.25rem, 5vw, 3.5rem); }
+.about-layout--top { align-items: start; }
+
+/* ---------- Board of Advisors without a photo ---------- */
+.card-media.is-initials { display: grid; place-items: center; }
+.initials { font-family: var(--font-display); font-size: 3.2rem; font-weight: 700; letter-spacing: .04em; color: var(--blue); }
+
+/* ---------- Timeline ---------- */
+.timeline { position: relative; max-width: 820px; display: grid; gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
+.timeline::before { content: ""; position: absolute; left: 7px; top: .4rem; bottom: .4rem; width: 2px; background: #b9d0e5; }
+.timeline__item { position: relative; padding-left: 2.5rem; }
+.timeline__item::before { content: ""; position: absolute; left: 0; top: .3rem; width: 16px; height: 16px; background: var(--gold); border: 3px solid var(--blue); border-radius: 50%; }
+.timeline__date { margin-bottom: .45rem; font-size: .85rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--red); overflow-wrap: anywhere; }
+.timeline__card { padding: 1.25rem 1.4rem; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow-wrap: anywhere; }
+.timeline__card h3 { font-family: var(--font-display); font-size: 1.28rem; line-height: 1.3; color: var(--blue); }
+.timeline__text { margin-top: .4rem; color: var(--text-muted); white-space: pre-line; }
+.timeline__media { max-width: 420px; aspect-ratio: 16 / 9; margin-top: .9rem; overflow: hidden; border-radius: 8px; background: var(--light-blue); }
+.timeline__media img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 480px) { .cards--people .card-media.is-initials { aspect-ratio: 16 / 9; } }

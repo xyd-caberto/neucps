@@ -83,6 +83,39 @@
     }
   }
 
+  /* Advisors without a usable photo show their initials, so the cards stay even. */
+  const initials = (name) => String(name || '').replace(/\b(dr|prof|mr|mrs|ms|atty|engr|hon|rev|fr)\.?\s+/gi, '').split(/[\s,]+/).filter((w) => /^\p{L}/u.test(w)).map((w) => w[0]).filter((c, i, all) => i === 0 || i === all.length - 1).join('').toUpperCase();
+  function portrait(m) {
+    const fallback = (frame) => { const mark = el('span', 'initials', initials(m.name)); mark.setAttribute('aria-hidden', 'true'); frame.classList.add('is-initials'); frame.replaceChildren(mark); };
+    if (!safe(m.photo)) { const frame = el('div', 'card-media card-media--square'); fallback(frame); return frame; }
+    const frame = picture(m.photo, m.photoSettings, 'card-media card-media--square', m.name);
+    frame.firstChild.addEventListener('error', () => fallback(frame));
+    return frame;
+  }
+  function advisor(m) {
+    const node = el('article', 'card');
+    const inner = el('div', 'card-body');
+    if (m.position) inner.append(el('p', 'card-date', m.position));
+    inner.append(el('h3', '', m.name));
+    if (m.affiliation) inner.append(el('p', '', m.affiliation));
+    node.append(portrait(m), inner);
+    return node;
+  }
+  function milestone(t) {
+    const item = el('li', 'timeline__item');
+    const box = el('div', 'timeline__card');
+    if (t.date) item.append(el('p', 'timeline__date', t.date));
+    box.append(el('h3', '', t.title));
+    if (t.text) box.append(el('p', 'timeline__text', t.text));
+    if (safe(t.image)) {
+      const frame = picture(t.image, t.imageSettings, 'timeline__media', '');
+      frame.firstChild.addEventListener('error', () => frame.remove());
+      box.append(frame);
+    }
+    item.append(box);
+    return item;
+  }
+
   function about(a) {
     if (document.body.dataset.nav !== 'about' || !a.heading) return;
     const q = (s) => document.querySelector(s);
@@ -93,23 +126,14 @@
     if (a.pillars) document.querySelectorAll('.pillar').forEach((node, i) => { node.hidden = !a.pillars[i]; if (a.pillars[i]) { text(node.querySelector('h3'), a.pillars[i].title); text(node.querySelector('p'), a.pillars[i].text || ''); } });
     const mv = document.querySelectorAll('.mv-card p');
     text(mv[0], a.mission); text(mv[1], a.vision);
-    const list = (id, rows, build) => {
+    const list = (id, rows, wrap, build) => {
       const container = q(`#${id} .container`);
       if (!container || !rows?.length) return;
-      container.querySelectorAll('.empty-card, .cards, .article-list').forEach((n) => n.remove());
-      const wrap = el('div', 'cards cards--people'); wrap.append(...rows.map(build)); container.append(wrap);
+      container.querySelectorAll('.empty-card, .cards, .timeline').forEach((n) => n.remove());
+      wrap.append(...rows.map(build)); container.append(wrap);
     };
-    const card = (image, settings, kind, alt, kicker, title, body) => {
-      const node = el('article', 'card');
-      if (safe(image)) node.append(picture(image, settings, `card-media card-media--${kind}`, alt));
-      const inner = el('div', 'card-body');
-      if (kicker) inner.append(el('p', 'card-date', kicker));
-      inner.append(el('h3', '', title));
-      if (body) inner.append(el('p', '', body));
-      node.append(inner); return node;
-    };
-    list('board', a.board, (m) => card(m.photo, m.photoSettings, 'square', m.name, m.position, m.name, m.affiliation));
-    list('timeline', a.timeline, (t) => card(t.image, t.imageSettings, 'thumb', '', t.date, t.title, t.text));
+    list('board', a.board, el('div', 'cards cards--people'), advisor);
+    list('timeline', a.timeline, el('ol', 'timeline'), milestone);
     q('#main .cms-blocks-section')?.remove();
     const extra = window.cpsBlocks?.render(a.blocks);
     if (extra?.childElementCount) { const section = el('section', 'section cms-blocks-section'); const box = el('div', 'container'); box.append(extra); section.append(box); q('#main').append(section); }
@@ -192,6 +216,14 @@
   window.cpsApplySeo = applySeo;
   function seo(s) { seoDoc = s; applySeo(); }
 
+  let moved = false;
+  for (const type of ['wheel', 'touchstart', 'keydown', 'mousedown']) window.addEventListener(type, () => { moved = true; }, { once: true, passive: true });
+  window.cpsRealign = () => {
+    if (moved || !location.hash) return;
+    const target = document.getElementById(location.hash.slice(1));
+    if (target && !target.hidden) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+  };
+
   const db = window.cpsSupabase;
   if (!db) return;
   const preview = new URLSearchParams(location.search).has('preview');
@@ -205,6 +237,7 @@
     if (error) console.warn('Could not load website settings:', error.message);
     const found = new Map((data || []).map((r) => [r.content_key, r.content]));
     for (const key of keys) { const content = previewDoc(key) || found.get(key); if (content) { try { handlers[key](content); } catch (e) { console.warn('Could not apply setting', key, e); } } }
+    if (document.body.dataset.nav === 'about') window.cpsRealign();
   }
   const start = () => load().catch((e) => console.warn('Could not load website settings:', e));
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

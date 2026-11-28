@@ -40,7 +40,7 @@ export async function publicationHome() {
 
   const body = `
     <section class="section" aria-labelledby="aboutJournalTitle">
-      <div class="container about-layout">
+      <div class="container about-layout about-layout--top">
         <div class="about-copy">
           <p class="eyebrow eyebrow--blue">${esc(j.title)}</p>
           <h2 id="aboutJournalTitle">About the Journal</h2>

@@ -11,7 +11,7 @@ const PER_PAGE = 10;
 export const fold = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 /** Visible words of saved content blocks (text only, no markup or addresses). */
-function blockText(list) {
+export function blockText(list) {
   const out = [];
   const walk = (value, key) => {
     if (Array.isArray(value)) value.forEach((v) => walk(v, key));
