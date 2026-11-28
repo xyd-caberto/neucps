@@ -47,7 +47,7 @@ One dashboard with a collapsible sidebar (`admin/index.html`, code in `admin/js/
 - **Images:** display settings (alt text, fit, focal point, ratio, size, mobile image) are saved beside each image and applied by `js/cms-site.js`. Crop and resize save a new file and keep the original.
 - **Media library:** use *Import earlier uploads* once to list files uploaded before the upgrade. Files referenced by content or drafts cannot be deleted.
 - **Content blocks:** run `supabase/cms-blocks.sql` once (after `cms-upgrade.sql`) to enable blocks on bulletin posts. Section pages need no extra SQL. All blocks are drawn by `js/blocks.js`, which rebuilds rich text from an allow-list. A *Hidden* block is not shown, but its text is still in the published data, so don't use it for private material.
-- **Publishing (run `supabase/cms-publishing.sql` once, after `cms-blocks.sql`):** bulletins and events get In review, Scheduled and Expired states, publish and removal times, homepage visibility and revision history; bulletins can be pinned or featured. Database rules apply the times when pages are read, so no cron job is needed (an already open page needs a reload). Section entries support In review and Archived but not timed publishing. Section history covers published versions only. History is kept indefinitely, including for deleted items (there is no screen to recover deleted items yet). *In review* is a label: until roles exist, any admin can publish.
+- **Publishing (run `supabase/cms-publishing.sql` once, after `cms-blocks.sql`):** bulletins and events get In review, Scheduled and Expired states, publish and removal times, homepage visibility and revision history; bulletins can be pinned or featured. Database rules apply the times when pages are read, so no cron job is needed (an already open page needs a reload). Section entries support In review and Archived but not timed publishing. Section history covers published versions only. History is kept indefinitely, including for deleted items (there is no screen to recover deleted items yet). Who may publish depends on roles (see below); until `supabase/cms-roles.sql` has run, any admin can publish.
 - **Autosave:** saves drafts after a pause and never publishes. For published bulletins and events it keeps a private recovery copy. New items are autosaved only after the first manual save.
 - Once a section has been published from the CMS, `site_content` takes priority over the matching `content/*.json` file.
 
@@ -59,6 +59,26 @@ Navigation menus and footer links, homepage sections, the announcement bar, site
 - **Redirects** run in the browser, and only for addresses that would otherwise show "Page not found". They are not HTTP 301 redirects. For those, use the host's redirect rules (`_redirects`, `.htaccess`). The host must serve `404.html` for unknown addresses.
 - Readings and Videos categories can be added, renamed, reordered and (when empty) deleted. Changing a URL slug adds a redirect. Update menu links and per-page SEO settings that use the old address. Bulletin types stay News and Announcements.
 - Tags are available on books, readings and videos (not bulletins or events).
+
+## Roles and activity log (admin: Administration)
+
+**Setup:** back up the database, then run `supabase/cms-roles.sql` once in the **website** project's SQL Editor, after `cms-publishing.sql`. It runs in one transaction and stops without changes if the earlier tables are missing. Until it has run, every admin keeps full access.
+
+- Everyone who is already in `admin_users` becomes a **super admin**. Rows added later default to **author**. On a fresh install, add your first admin before running the script, or set that row's `role` to `super_admin`.
+- **Super admin:** everything, including accounts and permissions. **Editor** (default): create, edit, publish and delete content and media. **Author** (default): create and edit drafts, upload media and send work for review. Super admins can change what Editor and Author may do under *Users and Roles*.
+- The database enforces these rules; the dashboard only hides what a role cannot use. An open session updates its buttons after a reload.
+- **Accounts and passwords stay in Supabase Authentication.** Turn off public sign-ups. Create or invite the person there, wait until their email is confirmed, then give them access under *Users and Roles*.
+- If no super admin remains (for example, the account was deleted in Supabase), run in the SQL Editor: `update public.admin_users set role = 'super_admin' where email = 'person@example.com';`
+
+Limits:
+
+- All admins can read unpublished content and version history, including who saved each version.
+- Authors can edit other people's drafts and the shared section and page drafts, so review a draft before publishing it. Publishing a single page publishes all of its draft fields. Authors can view, but not edit, published and scheduled bulletins and events.
+- Authors' uploads go to the public storage bucket: anyone who has a file's address can open it.
+- *Publish content* includes unpublishing, so it can take section entries off the website without *Delete content*.
+- Editors do not have *Website settings* (menus, homepage, contact details, SEO and so on) by default.
+- If a section has neither a draft nor a published version in the database, the first save cannot be checked for removed entries, and may be logged under the section name only. The live website is not changed by a draft.
+- The activity log starts when the script runs and does not record sign-ins. Repeated draft edits by one person within 10 minutes count as one entry. People with SQL Editor access can change it.
 
 ## Deployment
 - Netlify / Cloudflare Pages: `_redirects` included.

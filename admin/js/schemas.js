@@ -105,13 +105,19 @@ export const NAV = [
   { label: 'Videos', icon: 'video', href: '#/collection/videos' },
   { label: 'Programs', icon: 'program', href: '#/collection/programs' },
   { label: 'Events and Calendar', icon: 'calendar', href: '#/events' },
-  { label: 'Contact Information', icon: 'contact', href: '#/single/contact' },
+  { label: 'Contact Information', need: 'site.settings', icon: 'contact', href: '#/single/contact' },
   { heading: 'Assets' },
   { label: 'Media Library', icon: 'media', href: '#/media' },
-  { heading: 'Website Appearance' },
-  { label: 'Appearance', icon: 'look', children: [['Homepage sections', '#/single/homepage'], ['Homepage banner', '#/hero'], ['Navigation menus', '#/single/navigation'], ['Announcement bar', '#/single/announcement'], ['Logos', '#/single/branding'], ['Image display', '#/image-display']] },
-  { heading: 'SEO and Settings' },
-  { label: 'SEO and Sharing', icon: 'seo', href: '#/single/seo' },
-  { label: 'URL Redirects', icon: 'redirect', href: '#/single/redirects' },
-  { label: 'Site Information', icon: 'info', href: '#/single/site-info' },
+  { heading: 'Website Appearance', need: 'site.settings' },
+  { label: 'Appearance', need: 'site.settings', icon: 'look', children: [['Homepage sections', '#/single/homepage'], ['Homepage banner', '#/hero'], ['Navigation menus', '#/single/navigation'], ['Announcement bar', '#/single/announcement'], ['Logos', '#/single/branding'], ['Image display', '#/image-display']] },
+  { heading: 'SEO and Settings', need: 'site.settings' },
+  { label: 'SEO and Sharing', need: 'site.settings', icon: 'seo', href: '#/single/seo' },
+  { label: 'URL Redirects', need: 'site.settings', icon: 'redirect', href: '#/single/redirects' },
+  { label: 'Site Information', need: 'site.settings', icon: 'info', href: '#/single/site-info' },
+  { heading: 'Administration', need: 'activity.view' },
+  { label: 'Users and Roles', need: 'super', icon: 'users', href: '#/users' },
+  { label: 'Activity Log', need: 'activity.view', icon: 'activity', href: '#/activity' },
 ];
+
+/* Documents that change the whole website. Matches cps_is_setting() in cms-roles.sql. */
+export const SETTING_PAGES = ['navigation', 'homepage', 'announcement', 'site-info', 'seo', 'redirects', 'branding', 'contact'];

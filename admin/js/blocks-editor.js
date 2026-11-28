@@ -1,5 +1,5 @@
 /* Visual editor: rich text and the modular block builder with templates. */
-import { db, state, h, button, modal, confirmDialog, toast, busy, run, labelled, select, empty } from './ui.js';
+import { db, state, h, button, modal, confirmDialog, toast, busy, run, labelled, select, empty, can } from './ui.js';
 import { renderFields, validate } from './forms.js';
 import { clone } from './model.js';
 
@@ -182,7 +182,7 @@ export function blocksField(label, data, name, changed, ctx) {
     const m = modal({ title: 'Templates', body });
     const show = () => body.replaceChildren(...(templates.length ? templates.map((t) => h('div', { class: 'template-row' }, h('div', {}, h('strong', {}, t.name), h('small', {}, t.blocks.map((b) => BLOCKS[b.type]?.label).join(', '))),
       h('div', { class: 'row' }, button('Insert', () => { blocks.push(...fresh(t.blocks)); m.close(); touched(); draw(); toast('Template added below your existing blocks.'); }, 'primary'),
-        button('Delete', async (ev) => { const b = ev.target; if (await confirmDialog('Delete template?', `"${t.name}" will be deleted. Pages that already use it are not changed.`)) busy(b, async () => { const next = (await readTemplates()).filter((x) => x.id !== t.id); await writeTemplates(next); templates = next; show(); }); }, 'danger'))))
+        !can('content.delete') ? null : button('Delete', async (ev) => { const b = ev.target; if (await confirmDialog('Delete template?', `"${t.name}" will be deleted. Pages that already use it are not changed.`)) busy(b, async () => { const next = (await readTemplates()).filter((x) => x.id !== t.id); await writeTemplates(next); templates = next; show(); }); }, 'danger'))))
       : [empty('No templates yet', 'Build some blocks, then choose “Save as template”.')]));
     show();
   });

@@ -1,6 +1,7 @@
 /* Admin shell: authentication, collapsible sidebar and routing. */
-import { db, state, h, icon, confirmDialog, failure, errorText } from './ui.js';
-import { NAV } from './schemas.js';
+import { db, state, h, icon, confirmDialog, failure, errorText, empty, pageHead, can, isSuper, ROLE_LABEL } from './ui.js';
+import { NAV, SETTING_PAGES } from './schemas.js';
+import { usersPage, activityPage } from './accounts.js';
 import { dashboard, heroPage, imageDisplayPage } from './pages.js';
 import { collectionPage, singlePage } from './collections.js';
 import { recordsPage } from './records.js';
@@ -12,6 +13,12 @@ const store = {
   set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* preference only */ } },
 };
 const mobile = window.matchMedia('(max-width: 900px)');
+const allowed = (need) => !need || (need === 'super' ? isSuper() : can(need));
+function needFor(page, a) {
+  if (page === 'hero' || page === 'image-display' || (page === 'single' && SETTING_PAGES.includes(a))) return 'site.settings';
+  if (page === 'users') return 'super';
+  return page === 'activity' ? 'activity.view' : null;
+}
 
 function buildNav() {
   const tip = $('navTooltip');
@@ -25,7 +32,9 @@ function buildNav() {
     el.addEventListener('mouseleave', () => { tip.hidden = true; }); el.addEventListener('blur', () => { tip.hidden = true; });
     return el;
   };
-  $('navList').replaceChildren(...NAV.map((n) => {
+  // The Administration heading also covers the users page.
+  const items = NAV.filter((n) => allowed(n.need) || (n.heading === 'Administration' && isSuper()));
+  $('navList').replaceChildren(...items.map((n) => {
     if (n.heading) return h('li', { class: 'nav-heading' }, h('span', {}, n.heading));
     if (!n.children) return h('li', {}, withTip(h('a', { class: 'nav-item-a', href: n.href, 'aria-label': n.label }, icon(n.icon), h('span', { class: 'nav-label' }, n.label)), n.label));
     const sub = h('ul', { class: 'nav-sub', hidden: true }, n.children.map(([label, href]) => h('li', {}, h('a', { href }, label))));
@@ -82,7 +91,10 @@ async function route() {
   const view = h('div');
   $('view').replaceChildren(view);
   try {
-    if (!page) await dashboard(view);
+    if (!allowed(needFor(page, a))) view.replaceChildren(pageHead('No access'), empty('You don’t have access to this page', 'Your role does not include it. A super admin can change this under Users and Roles.', h('a', { href: '#/' }, 'Back to the dashboard')));
+    else if (!page) await dashboard(view);
+    else if (page === 'users') await usersPage(view);
+    else if (page === 'activity') await activityPage(view);
     else if (page === 'collection') await collectionPage(view, a, b, c);
     else if (page === 'single') await singlePage(view, a);
     else if (page === 'bulletin' || page === 'events') await recordsPage(view, page, a, b);
@@ -113,6 +125,14 @@ function showLogin(message = '') {
   $('loginMessage').textContent = message;
 }
 
+/* A missing function means cms-roles.sql has not run. Any other error stops sign-in. */
+async function detectAccess() {
+  const { data, error } = await db.rpc('cps_my_access');
+  if (!error) return { enabled: true, role: data?.role || null, permissions: data?.permissions || [] };
+  if (['PGRST202', '42883'].includes(error.code)) return { enabled: false, role: null, permissions: [] };
+  throw new Error(`Could not check your permissions: ${error.message}`);
+}
+
 async function authorize() {
   const { data: { user }, error } = await db.auth.getUser();
   if (error && error.name !== 'AuthSessionMissingError') throw error;
@@ -121,9 +141,13 @@ async function authorize() {
   if (adminError) throw new Error(`Could not verify administrator access: ${adminError.message}`);
   if (!admin) { await db.auth.signOut(); showLogin('This account is not authorized as a website administrator.'); return; }
   await detectSetup();
+  state.access = await detectAccess();
+  if (state.access.enabled && !state.access.role) { await db.auth.signOut(); showLogin('This account is not authorized as a website administrator.'); return; }
   state.user = user;
+  buildNav();
+  $('profileRole').textContent = ROLE_LABEL[state.access.role] || 'Administrator';
   $('profileEmail').textContent = user.email; $('profileInitial').textContent = user.email[0].toUpperCase();
-  const files = [(!state.setup.drafts || !state.setup.media || !state.setup.imageColumns) && 'supabase/cms-upgrade.sql', !state.setup.postBlocks && 'supabase/cms-blocks.sql', !state.setup.publishing && 'supabase/cms-publishing.sql'].filter(Boolean);
+  const files = [(!state.setup.drafts || !state.setup.media || !state.setup.imageColumns) && 'supabase/cms-upgrade.sql', !state.setup.postBlocks && 'supabase/cms-blocks.sql', !state.setup.publishing && 'supabase/cms-publishing.sql', !state.access.enabled && 'supabase/cms-roles.sql'].filter(Boolean);
   $('setupFiles').textContent = files.join(', then ');
   $('setupBanner').hidden = !files.length;
   $('login').hidden = true; $('app').hidden = false;
@@ -134,7 +158,6 @@ function init() {
   if (!db) { showLogin('Unable to connect to Supabase. Check your connection and refresh the page.'); return; }
   $('collapseBtn').append(icon('collapse')); $('menuBtn').append(icon('menu'));
   $('logoutBtn').prepend(icon('logout')); $('viewSite').prepend(icon('external'));
-  buildNav();
   setCollapsed(store.get('cps-admin-collapsed') === '1');
   $('collapseBtn').addEventListener('click', () => setCollapsed(!$('app').classList.contains('is-collapsed')));
   $('menuBtn').addEventListener('click', () => setDrawer(true));
