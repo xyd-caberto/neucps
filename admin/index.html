@@ -27,6 +27,23 @@
     </div>
   </section>
 
+  <section id="inviteSetup" class="login" hidden>
+    <div class="login-card">
+      <img src="/assets/logo.jpg" alt="" width="60" height="80">
+      <p class="login-brand">Center for Philippine Studies<span>New Era University</span></p>
+      <h1>Create your password</h1>
+      <p>Welcome to the NEU CPS admin team. Set a password to finish activating your account.</p>
+      <form id="invitePasswordForm">
+        <label for="invitePassword">New password</label>
+        <input id="invitePassword" type="password" autocomplete="new-password" minlength="8" required>
+        <label for="invitePasswordConfirm">Confirm password</label>
+        <input id="invitePasswordConfirm" type="password" autocomplete="new-password" minlength="8" required>
+        <button class="btn-a btn-a--primary" type="submit">Save password and continue</button>
+      </form>
+      <p id="invitePasswordMessage" class="login-message" role="alert"></p>
+    </div>
+  </section>
+
   <div id="app" class="app" hidden>
     <a class="skip-link" id="skipLink" href="#view">Skip to content</a>
     <aside id="sidebar" class="sidebar">
