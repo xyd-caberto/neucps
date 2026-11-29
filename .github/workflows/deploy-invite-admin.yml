@@ -16,6 +16,6 @@ jobs:
           version: latest
 
       - name: Deploy invite-admin Edge Function
-        run: supabase functions deploy invite-admin --project-ref rieftgabdzqlackjmgiu
+        run: supabase functions deploy invite-admin --project-ref rieftgabdzqlackjmgiu --yes
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
