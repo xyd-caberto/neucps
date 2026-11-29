@@ -21,7 +21,7 @@ set search_path = public
 as $$
 declare invited_role text;
 begin
-  if new.email is null then return new; end if;
+  if new.email is null or new.email_confirmed_at is null then return new; end if;
 
   select role into invited_role
   from public.cps_pending_admin_invites
@@ -44,8 +44,10 @@ $$;
 
 drop trigger if exists cps_accept_admin_invitation on auth.users;
 create trigger cps_accept_admin_invitation
-after insert on auth.users
-for each row execute function public.cps_accept_admin_invitation();
+after update of email_confirmed_at on auth.users
+for each row
+when (old.email_confirmed_at is null and new.email_confirmed_at is not null)
+execute function public.cps_accept_admin_invitation();
 
 revoke all on function public.cps_accept_admin_invitation() from public, anon, authenticated;
 
