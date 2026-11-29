@@ -17,18 +17,22 @@
     const useMobile = small && safe(s.mobileSrc);
     if (!img.dataset.desktopSrc) img.dataset.desktopSrc = img.getAttribute('src') || '';
     const wanted = useMobile ? safe(s.mobileSrc) : img.dataset.desktopSrc;
+    // A list of sizes would override the phone image, so it is set aside while that is shown.
+    if (useMobile && img.hasAttribute('srcset')) { img.dataset.desktopSet = img.getAttribute('srcset'); img.removeAttribute('srcset'); }
+    else if (!useMobile && img.dataset.desktopSet) { img.setAttribute('srcset', img.dataset.desktopSet); delete img.dataset.desktopSet; }
     if (img.getAttribute('src') !== wanted) img.setAttribute('src', wanted);
     // "important" so a per-image choice beats the website-wide default rule.
     if (['cover', 'contain', 'scale-down'].includes(s.fit)) img.style.setProperty('object-fit', s.fit, 'important');
     if (s.x !== undefined || useMobile) img.style.setProperty('object-position', useMobile ? `${pct(s.mobileX)}% ${pct(s.mobileY)}%` : `${pct(s.x)}% ${pct(s.y)}%`, 'important');
     const frame = img.parentElement;
-    if (!frame || img.matches('.slide-img, .brand-logo, .footer-logo, .hero-logo')) return;
+    if (!frame || frame.matches('.avatar') || img.matches('.slide-img, .brand-logo, .footer-logo, .hero-logo')) return;
     const ratio = /^\d+ \/ \d+$/.test(s.ratio || '') ? s.ratio : '';
     const width = !small && Number(s.width) >= 40 ? `${Number(s.width)}px` : '';
     const height = !small && Number(s.height) >= 40 ? `${Number(s.height)}px` : '';
     if (!ratio && !s.width && !s.height) return;
     Object.assign(frame.style, { aspectRatio: height ? 'auto' : ratio, maxWidth: width, height, minHeight: ratio || height ? '0' : '', flexBasis: height ? 'auto' : '', marginInline: width ? 'auto' : '', width: width ? '100%' : '' });
-    if (ratio || height) { img.style.width = '100%'; img.style.height = '100%'; }
+    // The chosen shape replaces any built-in height limit, so no blank strip is left under the picture.
+    if (ratio || height) { img.style.width = '100%'; img.style.height = '100%'; img.style.maxHeight = 'none'; }
   }
   function applyImage(img, settings) {
     if (!settings || !Object.keys(settings).length) return;
@@ -38,6 +42,30 @@
   }
   window.cpsApplyImage = applyImage;
   phone.addEventListener('change', () => applied.forEach((s, img) => (img.isConnected ? paint(img, s) : applied.delete(img))));
+
+  /* ---------- Images that cannot load ----------
+     This runs before other handlers. A broken phone image gives way to the main image. */
+  window.addEventListener('error', (event) => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement)) return;
+    const s = applied.get(img);
+    const small = s && safe(s.mobileSrc);
+    if (small && img.getAttribute('src') === small && img.dataset.desktopSrc && img.dataset.desktopSrc !== small) {
+      event.stopPropagation();
+      const next = { ...s, mobileSrc: '' };
+      applied.set(img, next);
+      img.style.removeProperty('object-position');
+      paint(img, next);
+      return;
+    }
+    // Pictures in article covers and content blocks: no broken-image icon.
+    const frame = img.closest('.article-cover, .cms-banner__media, .cms-imagetext__media, .cms-blocks .card-media');
+    if (!frame) return;
+    if (!frame.closest('.cms-gallery')) { frame.remove(); return; }
+    frame.classList.add('is-missing');
+    if (img.alt) { frame.setAttribute('role', 'img'); frame.setAttribute('aria-label', img.alt); }
+    img.remove();
+  }, true);
 
   const scan = (node) => {
     if (node.nodeType !== 1) return;
@@ -56,6 +84,16 @@
   }
 
   function contact(c) {
+    const social = document.querySelector('.footer-social');
+    if (social) {
+      const links = (Array.isArray(c.social) ? c.social : []).filter((s) => s?.label && /^https:\/\//i.test(String(s.href || '').trim()));
+      social.replaceChildren(...links.map((s) => {
+        const item = el('li'); const a = el('a', '', s.label);
+        a.href = s.href.trim(); a.target = '_blank'; a.rel = 'noopener noreferrer';
+        item.append(a); return item;
+      }));
+      social.hidden = !links.length;
+    }
     const box = document.querySelector('.footer-contact');
     if (!box || !c.address) return;
     const nodes = [el('h2', '', 'Contact'), el('p', '', c.address)];
@@ -69,8 +107,45 @@
   function branding(b) {
     for (const [value, settings, selector] of [[b.logo, b.logoSettings, '.brand-logo, .footer-logo'], [b.heroLogo, b.heroLogoSettings, '.hero-logo']]) {
       if (!safe(value)) continue;
-      document.querySelectorAll(selector).forEach((img) => { img.src = safe(value); delete img.dataset.desktopSrc; applyImage(img, settings); });
+      document.querySelectorAll(selector).forEach((img) => {
+        const builtIn = img.getAttribute('src');
+        img.addEventListener('error', () => { delete img.dataset.desktopSrc; applied.delete(img); img.src = builtIn; }, { once: true }); // a missing logo falls back to the original
+        img.src = safe(value); delete img.dataset.desktopSrc; applyImage(img, settings);
+      });
     }
+  }
+
+  /* Advisors without a usable photo show their initials, so the cards stay even. */
+  const initials = (name) => String(name || '').replace(/\b(dr|prof|mr|mrs|ms|atty|engr|hon|rev|fr)\.?\s+/gi, '').split(/[\s,]+/).filter((w) => /^\p{L}/u.test(w)).map((w) => w[0]).filter((c, i, all) => i === 0 || i === all.length - 1).join('').toUpperCase();
+  function portrait(m) {
+    const fallback = (frame) => { const mark = el('span', 'initials', initials(m.name)); mark.setAttribute('aria-hidden', 'true'); frame.classList.add('is-initials'); frame.replaceChildren(mark); };
+    if (!safe(m.photo)) { const frame = el('div', 'card-media card-media--square'); fallback(frame); return frame; }
+    const frame = picture(m.photo, m.photoSettings, 'card-media card-media--square', m.name);
+    frame.firstChild.addEventListener('error', () => fallback(frame));
+    return frame;
+  }
+  function advisor(m) {
+    const node = el('article', 'card');
+    const inner = el('div', 'card-body');
+    if (m.position) inner.append(el('p', 'card-date', m.position));
+    inner.append(el('h3', '', m.name));
+    if (m.affiliation) inner.append(el('p', '', m.affiliation));
+    node.append(portrait(m), inner);
+    return node;
+  }
+  function milestone(t) {
+    const item = el('li', 'timeline__item');
+    const box = el('div', 'timeline__card');
+    if (t.date) item.append(el('p', 'timeline__date', t.date));
+    box.append(el('h3', '', t.title));
+    if (t.text) box.append(el('p', 'timeline__text', t.text));
+    if (safe(t.image)) {
+      const frame = picture(t.image, t.imageSettings, 'timeline__media', '');
+      frame.firstChild.addEventListener('error', () => frame.remove());
+      box.append(frame);
+    }
+    item.append(box);
+    return item;
   }
 
   function about(a) {
@@ -83,23 +158,14 @@
     if (a.pillars) document.querySelectorAll('.pillar').forEach((node, i) => { node.hidden = !a.pillars[i]; if (a.pillars[i]) { text(node.querySelector('h3'), a.pillars[i].title); text(node.querySelector('p'), a.pillars[i].text || ''); } });
     const mv = document.querySelectorAll('.mv-card p');
     text(mv[0], a.mission); text(mv[1], a.vision);
-    const list = (id, rows, build) => {
+    const list = (id, rows, wrap, build) => {
       const container = q(`#${id} .container`);
       if (!container || !rows?.length) return;
-      container.querySelectorAll('.empty-card, .cards, .article-list').forEach((n) => n.remove());
-      const wrap = el('div', 'cards cards--people'); wrap.append(...rows.map(build)); container.append(wrap);
+      container.querySelectorAll('.empty-card, .cards, .timeline').forEach((n) => n.remove());
+      wrap.append(...rows.map(build)); container.append(wrap);
     };
-    const card = (image, settings, kind, alt, kicker, title, body) => {
-      const node = el('article', 'card');
-      if (safe(image)) node.append(picture(image, settings, `card-media card-media--${kind}`, alt));
-      const inner = el('div', 'card-body');
-      if (kicker) inner.append(el('p', 'card-date', kicker));
-      inner.append(el('h3', '', title));
-      if (body) inner.append(el('p', '', body));
-      node.append(inner); return node;
-    };
-    list('board', a.board, (m) => card(m.photo, m.photoSettings, 'square', m.name, m.position, m.name, m.affiliation));
-    list('timeline', a.timeline, (t) => card(t.image, t.imageSettings, 'thumb', '', t.date, t.title, t.text));
+    list('board', a.board, el('div', 'cards cards--people'), advisor);
+    list('timeline', a.timeline, el('ol', 'timeline'), milestone);
     q('#main .cms-blocks-section')?.remove();
     const extra = window.cpsBlocks?.render(a.blocks);
     if (extra?.childElementCount) { const section = el('section', 'section cms-blocks-section'); const box = el('div', 'container'); box.append(extra); section.append(box); q('#main').append(section); }
@@ -109,6 +175,7 @@
     const set = (selector, value) => { if (value) document.querySelectorAll(selector).forEach((n) => { n.textContent = value; }); };
     set('.brand-title, .footer-name', s.name);
     set('.brand-eyebrow, .footer-sub', s.university);
+    set('.footer-about', s.description);
     if (s.name && s.university) document.querySelector('.brand')?.setAttribute('aria-label', `${s.university}, ${s.name} – Home`);
     const year = document.getElementById('year');
     if (s.copyright && year?.nextSibling) year.nextSibling.textContent = ` ${s.copyright}`;
@@ -120,9 +187,9 @@
     if (document.body.dataset.nav !== 'home') return;
     const q = (s) => document.querySelector(s);
     const text = (s, value) => { const node = q(s); if (node && value) node.textContent = value; };
-    text('.hero-title', c.heroTitle); text('.hero-tagline', c.heroTagline);
-    const cta = q('.btn-hero');
-    if (cta) { text('.btn-hero', c.heroButtonLabel); if (safe(c.heroButtonLink)) cta.href = safe(c.heroButtonLink); cta.hidden = Boolean(c.hideHeroButton); cta.style.display = c.hideHeroButton ? 'none' : ''; }
+    text('.hero-overlay .hero-title', c.heroTitle); text('.hero-overlay .hero-tagline', c.heroTagline);
+    const cta = q('.hero-overlay .btn-hero');
+    if (cta) { text('.hero-overlay .btn-hero', c.heroButtonLabel); if (safe(c.heroButtonLink)) cta.href = safe(c.heroButtonLink); cta.hidden = Boolean(c.hideHeroButton); cta.style.display = c.hideHeroButton ? 'none' : ''; }
     text('#bulletinTitle', c.bulletinTitle); text('#bulletin .eyebrow', c.bulletinEyebrow);
     text('#eventsTitle', c.eventsTitle); text('#events .eyebrow', c.eventsEyebrow);
     for (const [selector, hidden] of [['#home', c.hideCarousel], ['#bulletin', c.hideBulletin], ['#events', c.hideEvents], ['.section--content', c.hideBulletin && c.hideEvents]]) q(selector)?.classList.toggle('cms-hidden', Boolean(hidden));
@@ -151,35 +218,60 @@
   /* ---------- SEO ---------- */
   let seoDoc = null;
   const keyOf = (path) => (String(path || '').trim().replace(/index\.html$/, '').replace(/\.html$/, '').replace(/(.)\/+$/, '$1') || '/');
-  const originals = new Map();
+  const initialDescription = document.head.querySelector('meta[name="description"]')?.content || '';
+  const SHARE_IMAGE = '/assets/banner-1600.webp'; // used when neither the page nor the SEO settings name one
   function meta(attr, name, value) {
     let node = document.head.querySelector(`meta[${attr}="${name}"]`);
-    if (!originals.has(name)) originals.set(name, node ? node.content : null);
-    const next = value || originals.get(name);
-    if (!next) { if (node && originals.get(name) === null) node.remove(); return; }
+    if (!value) { node?.remove(); return; }
     if (!node) { node = document.createElement('meta'); node.setAttribute(attr, name); document.head.append(node); }
-    node.content = next;
+    node.content = value;
   }
-  /* Runs on load and again after each routed page (js/router.js), which resets the title first. */
+  /* A tidy, single-line summary for search results and link previews. */
+  const summarise = (text) => {
+    const s = String(text || '').replace(/\s+/g, ' ').trim();
+    return s.length > 160 ? `${s.slice(0, 157).replace(/\s+\S*$/, '')}…` : s;
+  };
+  /* The address search engines should keep: no query, no #section, one spelling per page. */
+  function canonical(wanted) {
+    let node = document.head.querySelector('link[rel="canonical"]');
+    if (!wanted) { node?.remove(); return; }
+    if (!node) { node = document.createElement('link'); node.rel = 'canonical'; document.head.append(node); }
+    node.href = location.origin + (location.pathname.replace(/index\.html$/, '').replace(/(.)\/+$/, '$1') || '/');
+  }
+  /* Runs on load, again once the saved settings arrive, and after each routed page.
+     js/router.js sets the title and window.cpsPageMeta first. Saved SEO settings win. */
   function applySeo() {
-    if (!seoDoc) return;
-    const rule = (seoDoc.pages || []).find((r) => keyOf(r.path) === keyOf(location.pathname)) || {};
+    const page = window.cpsPageMeta || (document.querySelector('main > .error-page') ? { notFound: true } : {});
+    const rule = (seoDoc?.pages || []).find((r) => keyOf(r.path) === keyOf(location.pathname)) || {};
     if (rule.title) document.title = rule.title;
-    const description = rule.description || (originals.get('description') ?? document.head.querySelector('meta[name="description"]')?.content);
+    const description = rule.description || summarise(page.description) || initialDescription;
+    const image = safe(rule.shareImage || page.image || seoDoc?.shareImage) || SHARE_IMAGE;
     meta('name', 'description', description);
-    const image = safe(rule.shareImage || seoDoc.shareImage);
-    meta('property', 'og:title', rule.title || document.title);
+    meta('property', 'og:site_name', 'Center for Philippine Studies');
+    meta('property', 'og:title', document.title);
     meta('property', 'og:description', description);
-    meta('property', 'og:type', 'website');
-    meta('property', 'og:url', location.origin + location.pathname);
-    meta('property', 'og:image', image ? new URL(image, location.origin).href : '');
+    meta('property', 'og:type', page.type || 'website');
+    meta('property', 'og:url', page.notFound ? '' : location.origin + location.pathname);
+    meta('property', 'og:image', new URL(image, location.origin).href);
+    meta('name', 'twitter:card', 'summary_large_image');
+    canonical(!page.notFound);
     document.head.querySelector('meta[name="robots"][data-cms]')?.remove();
-    if (seoDoc.hideSite || rule.noindex) {
+    if (seoDoc?.hideSite || rule.noindex) {
       const robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex'; robots.dataset.cms = ''; document.head.append(robots);
     }
   }
   window.cpsApplySeo = applySeo;
   function seo(s) { seoDoc = s; applySeo(); }
+  // The routed shell waits for the router; other pages are ready now.
+  if (!document.getElementById('app')) applySeo();
+
+  let moved = false;
+  for (const type of ['wheel', 'touchstart', 'keydown', 'mousedown']) window.addEventListener(type, () => { moved = true; }, { once: true, passive: true });
+  window.cpsRealign = () => {
+    if (moved || !location.hash) return;
+    const target = document.getElementById(location.hash.slice(1));
+    if (target && !target.hidden) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+  };
 
   const db = window.cpsSupabase;
   if (!db) return;
@@ -194,6 +286,7 @@
     if (error) console.warn('Could not load website settings:', error.message);
     const found = new Map((data || []).map((r) => [r.content_key, r.content]));
     for (const key of keys) { const content = previewDoc(key) || found.get(key); if (content) { try { handlers[key](content); } catch (e) { console.warn('Could not apply setting', key, e); } } }
+    if (document.body.dataset.nav === 'about') window.cpsRealign();
   }
   const start = () => load().catch((e) => console.warn('Could not load website settings:', e));
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

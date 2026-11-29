@@ -1,0 +1,9 @@
+# Not part of the website: Cloudflare must not publish these.
+# (_redirects stays out of this list; Cloudflare reads it and does not serve it.)
+.assetsignore
+.gitignore
+.git
+/README.md
+/docs/
+/supabase/
+/server.js

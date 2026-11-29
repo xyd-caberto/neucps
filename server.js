@@ -19,7 +19,7 @@ const SPA_ROUTE = /^\/(?:(?:publication|readings|videos|programs|search)(?:\/.*)
 // The live host also serves about.html and bulletin.html without the extension.
 const CLEAN_PAGES = { '/about': '/about.html', '/bulletin': '/bulletin.html' };
 const REDIRECTS = { '/app': '/publication', '/publications.html': '/publication', '/programs.html': '/programs/hamm' };
-const PRIVATE = new Set(['server.js', '.htaccess', '_redirects']);
+const PRIVATE = new Set(['server.js', '.htaccess', '_redirects', 'README.md', 'docs', 'supabase']); // also see .assetsignore
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',

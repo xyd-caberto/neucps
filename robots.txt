@@ -1,0 +1,4 @@
+# Search engines may read the public website. The admin area is not for search results.
+User-agent: *
+Allow: /
+Disallow: /admin/

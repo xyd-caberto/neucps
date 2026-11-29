@@ -161,6 +161,34 @@ export function checkMenus({ menus = [], footerLinks = [] }) {
   return problems;
 }
 
+export function checkHero({ slides = [], interval }) {
+  const problems = [];
+  const seconds = (v) => v === undefined || v === '' || (/^\d+$/.test(String(v).trim()) && Number(v) >= 3 && Number(v) <= 60);
+  if (!slides.some((s) => !s.hidden)) problems.push('Keep at least one slide visible.');
+  if (slides.length > 8) problems.push('Use no more than 8 slides.');
+  if (!seconds(interval)) problems.push('Seconds per slide must be a whole number from 3 to 60.');
+  slides.forEach((s, i) => {
+    const name = `Slide ${i + 1}`;
+    if (!s.hidden && !s.src) problems.push(`${name} needs an image (or hide it).`);
+    if (!seconds(s.duration)) problems.push(`${name}: time on screen must be a whole number from 3 to 60 seconds.`);
+    if (Boolean(s.buttonLabel) !== Boolean(s.buttonLink)) problems.push(`${name}: a button needs both a label and a link.`);
+    if (s.buttonLink && !isLink(s.buttonLink)) problems.push(`${name}: the button link is not allowed.`);
+    if ((s.text || s.buttonLabel) && !s.title) problems.push(`${name}: add a slide heading to show its own text or button.`);
+  });
+  return problems;
+}
+
+/** Turn a saved banner, old (three fixed positions) or new, into editable slides. */
+export function heroSlides(doc, defaults) {
+  if (doc?.version === 2) return clone(doc);
+  return { version: 2, slides: defaults.map((d, i) => {
+    const old = doc?.slides?.[i];
+    const base = { id: `slide-${i + 1}` };
+    if (!old?.src) return { ...base, src: d.src, imageSettings: { alt: old?.alt || d.alt } };
+    return { ...base, src: old.src, imageSettings: { ...old.imageSettings, alt: old.alt || old.imageSettings?.alt || '', fit: old.imageSettings?.fit ?? old.fit } };
+  }) };
+}
+
 export function checkDates({ startDate, endDate, enabled, message }) {
   const problems = [];
   if (enabled && !String(message || '').trim()) problems.push('Write a message before turning the announcement on.');

@@ -3,7 +3,7 @@ import { db, state, h, toast, busy, run, loading, empty, failure, button, pageHe
 import { COLLECTIONS } from './schemas.js';
 import * as M from './model.js';
 import { loadDoc, update } from './store.js';
-import { imageField } from './media.js';
+import { renderFields } from './forms.js';
 import { localDate, visibility } from './records.js';
 import { previewPage } from './preview.js';
 
@@ -47,22 +47,51 @@ export async function dashboard(root) {
   } catch (e) { root.lastChild.replaceWith(failure(e, () => dashboard(root))); }
 }
 
-const DEFAULT_SLIDES = ['/assets/banner.png', '/assets/hero-2.jpg', '/assets/hero-3.jpg'];
+const DEFAULT_SLIDES = [
+  { src: '/assets/banner.png', alt: 'Illustration of Filipino heritage: a couple in traditional attire, rice terraces, a whale shark, a sailboat, the Rizal Monument, Mayon Volcano, a bahay kubo and a jeepney under the Philippine flag.' },
+  { src: '/assets/hero-2.jpg', alt: 'Placeholder: Center for Philippine Studies research and programs' },
+  { src: '/assets/hero-3.jpg', alt: 'Placeholder: Center for Philippine Studies community and heritage activities' },
+];
+const SLIDE_FIELDS = [
+  { name: 'src', label: 'Slide image', type: 'image', note: 'Alt text, cropping, focus point and a separate phone image are set here.' },
+  { name: 'title', label: 'Slide heading (optional)', type: 'text', note: 'Leave empty to show the shared heading, tagline and button from Homepage sections.' },
+  { name: 'text', label: 'Slide text (optional)', type: 'textarea' },
+  { name: 'buttonLabel', label: 'Button label (optional)', type: 'text' },
+  { name: 'buttonLink', label: 'Button link', type: 'url' },
+  { name: 'duration', label: 'Seconds on screen (optional)', type: 'text', note: 'From 3 to 60. Leave empty to use the time above.' },
+  { name: 'hidden', label: 'Hide this slide', type: 'checkbox' },
+];
+const HERO_FIELDS = [
+  { name: 'interval', label: 'Seconds per slide', type: 'text', note: 'From 3 to 60. Empty means 6.' },
+  { name: 'autoplayOff', label: 'Do not change slides automatically', type: 'checkbox' },
+  { name: 'slides', label: 'Slides', type: 'repeater', noun: 'slide', idKey: 'id', max: 8, fields: SLIDE_FIELDS },
+];
+
+/* The form keeps image settings beside the image as "srcSettings"; the saved banner calls them "imageSettings". */
+const toForm = (doc) => ({ ...doc, slides: doc.slides.map(({ imageSettings, alt, fit, ...s }) => ({ ...s, srcSettings: { ...(alt ? { alt } : {}), ...imageSettings } })) });
+const fromForm = (data) => ({ ...data, version: 2, slides: data.slides.map(({ srcSettings = {}, ...s }) => ({ ...s, src: s.src || '', imageSettings: srcSettings, alt: srcSettings.alt || '', fit: srcSettings.fit === 'contain' ? 'contain' : 'cover' })) });
 
 export async function heroPage(root) {
   root.replaceChildren(loading());
   const doc = await loadDoc('homepage-hero');
-  const slides = [0, 1, 2].map((i) => M.clone(doc.published.slides?.[i] || { src: '', alt: '' }));
+  const data = toForm(M.heroSlides(doc.published, DEFAULT_SLIDES));
   const saved = h('span', { class: 'save-state', role: 'status' });
-  const fields = slides.map((slide, i) => imageField(`Slide ${i + 1}`, slide.src, { ...slide.imageSettings, alt: slide.alt, fit: slide.imageSettings?.fit ?? slide.fit }, (src, cfg) => {
-    Object.assign(slide, { src, alt: cfg.alt || '', fit: cfg.fit === 'contain' ? 'contain' : 'cover', imageSettings: cfg });
-    state.dirty = true; saved.textContent = 'Unsaved changes';
-  }, `If empty, the built-in image ${DEFAULT_SLIDES[i]} is shown.`));
-  root.replaceChildren(pageHead('Homepage banner', 'The three images in the carousel at the top of the homepage.'), h('div', { class: 'card editor' }, fields),
-    h('div', { class: 'action-bar' }, h('div', {}, saved), h('div', { class: 'row' }, button('Preview', () => previewPage('/index.html', { 'homepage-hero': { slides } })), button('Publish', (e) => busy(e.target, async () => {
-      await update('homepage-hero', () => ({ published: { slides }, working: { slides } }));
+  const problems = h('div', { class: 'notice', role: 'alert', hidden: true });
+  const changed = () => { state.dirty = true; saved.textContent = 'Unsaved changes'; };
+  const publish = (e) => {
+    const found = M.checkHero(fromForm(data));
+    problems.hidden = !found.length;
+    problems.replaceChildren(...found.map((t) => h('p', {}, t)));
+    if (found.length) { problems.scrollIntoView({ block: 'center' }); return; }
+    busy(e.target, async () => {
+      const next = fromForm(data);
+      await update('homepage-hero', () => ({ published: next, working: next }));
       state.dirty = false; saved.textContent = 'Published'; toast('Homepage banner published.');
-    }), 'primary'))));
+    });
+  };
+  root.replaceChildren(pageHead('Homepage banner', 'The slides in the carousel at the top of the homepage. Open a slide to edit it; use Move up and Move down to reorder.'),
+    h('div', { class: 'card editor' }, renderFields(HERO_FIELDS, data, changed)), problems,
+    h('div', { class: 'action-bar' }, h('div', {}, saved), h('div', { class: 'row' }, button('Preview', () => previewPage('/index.html', { 'homepage-hero': fromForm(data) })), button('Publish', publish, 'primary'))));
 }
 
 export async function imageDisplayPage(root) {

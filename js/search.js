@@ -11,7 +11,7 @@ const PER_PAGE = 10;
 export const fold = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 /** Visible words of saved content blocks (text only, no markup or addresses). */
-function blockText(list) {
+export function blockText(list) {
   const out = [];
   const walk = (value, key) => {
     if (Array.isArray(value)) value.forEach((v) => walk(v, key));
@@ -38,11 +38,12 @@ async function bulletinsAndEvents() {
   if (posts.error) throw posts.error;
   if (events.error) throw events.error;
   const live = (rows) => rows.filter((r) => window.cpsVisibility.isLive(r));
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   return [
     ...live(posts.data).sort(window.cpsVisibility.rank).map((p) => entry(
       p.category === 'announcement' ? 'Announcements' : 'News', p.title,
       p.slug ? `/bulletin/${encodeURIComponent(p.slug)}` : '/bulletin.html', p.excerpt, p.content, blockText(p.blocks))),
-    ...live(events.data).map((e) => entry('Events', e.title, '/#events', words(ui.fmtDate(e.event_date), e.location), e.description)),
+    ...live(events.data).filter((e) => e.event_date >= today && e.show_on_home !== false).map((e) => entry('Events', e.title, `/#event-${encodeURIComponent(e.id)}`, words(ui.fmtDate(e.event_date), e.location), e.description)),
   ];
 }
 

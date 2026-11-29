@@ -22,20 +22,53 @@ function dimensions(blob) {
   });
 }
 
+/* Photos wider or taller than this are saved smaller, so visitors do not download more than any screen shows. */
+export const MAX_SIDE = 2560;
+const SHRINKABLE = ['image/jpeg', 'image/png', 'image/webp'];
+export const fitWithin = (width, height, max = MAX_SIDE) => {
+  const scale = Math.min(1, max / Math.max(width, height));
+  return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
+};
+/* Redrawing would keep only the first frame of a moving image. */
+async function isAnimated(file) {
+  if (file.type === 'image/jpeg') return false;
+  const head = new TextDecoder('latin1').decode(await file.slice(0, 65536).arrayBuffer());
+  return head.includes(file.type === 'image/png' ? 'acTL' : 'ANIM');
+}
+async function shrink(file, width, height) {
+  if (!SHRINKABLE.includes(file.type) || Math.max(width, height) <= MAX_SIDE || await isAnimated(file)) return null;
+  const size = fitWithin(width, height);
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const canvas = h('canvas', size);
+    const context = canvas.getContext('2d');
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(bitmap, 0, 0, size.width, size.height);
+    bitmap.close();
+    const blob = await new Promise((done) => canvas.toBlob(done, file.type, 0.86));
+    // Keep the original if the browser cannot write this format or the copy is no smaller.
+    if (!blob || blob.type !== file.type || blob.size >= file.size) return null;
+    return { file: new File([blob], file.name, { type: blob.type }), ...size };
+  } catch { return null; }
+}
+
 export async function upload(file, folder = 'general') {
   const type = TYPES[file.type];
   if (!type) throw new Error(`${file.name}: use JPG, PNG, WebP, GIF, PDF, MP4 or WebM.`);
   if (file.size > type[2] * MB) throw new Error(`${file.name}: the limit for this file type is ${type[2]} MB.`);
   const [width, height] = type[0] === 'image' ? await dimensions(file) : [null, null];
   if (type[0] === 'image' && !width) throw new Error(`${file.name} is not a readable image.`);
+  const smaller = type[0] === 'image' ? await shrink(file, width, height) : null;
+  const body = smaller?.file || file;
   const path = `${state.user.id}/${crypto.randomUUID()}.${type[1]}`;
-  await run(db.storage.from(BUCKET).upload(path, file, { upsert: false, contentType: file.type }));
+  await run(db.storage.from(BUCKET).upload(path, body, { upsert: false, contentType: file.type }));
   const url = db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-  const record = { path, url, name: file.name, mime_type: file.type, size_bytes: file.size, width, height, folder: folder.trim() || 'general', created_by: state.user.id };
+  const record = { path, url, name: file.name, mime_type: file.type, size_bytes: body.size, width: smaller?.width ?? width, height: smaller?.height ?? height, folder: folder.trim() || 'general', created_by: state.user.id };
   if (state.setup.media) {
     const { error } = await db.from('media_assets').insert(record);
     if (error) { await db.storage.from(BUCKET).remove([path]); throw error; }
   }
+  if (smaller) toast(`${file.name} was resized to ${smaller.width} × ${smaller.height} px so pages load faster.`);
   return record;
 }
 
@@ -144,6 +177,7 @@ function library({ kind = '', onPick }) {
 
   const picker = h('input', { type: 'file', multiple: true, accept: ACCEPT(kind), hidden: true });
   const uploadBtn = button('Upload files', () => picker.click(), 'primary');
+  const sizeNote = h('p', { class: 'muted' }, `JPG, PNG and WebP images larger than ${MAX_SIDE} px are saved at ${MAX_SIDE} px. Keep your own copy of the original.`);
   picker.addEventListener('change', () => busy(uploadBtn, async () => {
     let done = 0;
     try { for (const file of picker.files) { await upload(file, folderInput.value); done += 1; } }
@@ -157,7 +191,7 @@ function library({ kind = '', onPick }) {
       folderHost),
     h('div', { class: 'toolbar toolbar--upload' }, labelled('Upload into category', folderInput), uploadBtn, picker,
       onPick ? null : button('Import earlier uploads', (e) => busy(e.target, async () => { const n = await importExisting(); toast(n ? `Imported ${n} files.` : 'Nothing new to import.'); await reload(); }))),
-    grid);
+    sizeNote, grid);
   reload();
   return el;
 }
@@ -324,7 +358,7 @@ export function imageField(label, value, settings, onChange, note, { adjust = tr
     const shownSrc = src && !/^(https?:)?\//.test(src) ? `/${src}` : src;
     const img = src ? h('img', { src: shownSrc, alt: cfg.alt || 'Selected image' }) : null;
     if (img) { img.style.objectFit = cfg.fit || 'contain'; img.style.objectPosition = `${cfg.x ?? 50}% ${cfg.y ?? 50}%`; }
-    host.replaceChildren(h('legend', {}, label), h('div', { class: 'image-field-preview' }, img || h('span', {}, 'No image selected')),
+    host.replaceChildren(...[h('legend', {}, label), h('div', { class: 'image-field-preview' }, img || h('span', {}, 'No image selected')),
       h('div', { class: 'row' },
         button(src ? 'Upload replacement' : 'Upload image', () => file.click()),
         state.setup.media ? button('Media library', async () => { const a = await pickAsset('image'); if (a) setSrc(a.url, a.alt); }) : null,
@@ -332,7 +366,7 @@ export function imageField(label, value, settings, onChange, note, { adjust = tr
         src && state.setup.media ? button('Crop / resize', async () => { const a = await cropDialog(shownSrc, 'image'); if (a) { src = a.url; cfg = { ...cfg, x: 50, y: 50 }; emit(); } }) : null,
         src ? button('Remove', () => { src = ''; cfg = {}; emit(); }, 'danger') : null), file,
       src ? labelled('Alt text (describes the image)', h('input', { value: cfg.alt || '', maxlength: 300, onInput: (e) => { cfg.alt = e.target.value; onChange(src, cfg); } }), 'Leave empty only if the image is purely decorative or the title already describes it.') : null,
-      note ? h('small', {}, note) : null);
+      note ? h('small', {}, note) : null].filter(Boolean));
   }
   draw();
   return host;

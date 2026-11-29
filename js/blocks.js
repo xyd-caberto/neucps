@@ -67,6 +67,55 @@
   }
   const items = (b) => (Array.isArray(b.items) ? b.items : []);
 
+  /** "90", "90s" or "1m30s" as seconds; 0 if it is none of these. */
+  function seconds(value) {
+    const m = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(String(value || ''));
+    return m ? (Number(m[1]) || 0) * 3600 + (Number(m[2]) || 0) * 60 + (Number(m[3]) || 0) : 0;
+  }
+  /** The player address for a YouTube or Vimeo link; '' for anything else.
+      An address that is already a player keeps its options (playlist, start time, captions…). */
+  function videoEmbed(value) {
+    let url;
+    try { url = new URL(String(value ?? '').trim()); } catch { return ''; }
+    if (url.protocol !== 'https:') return '';
+    const host = url.hostname.replace(/^(www|m)\./, '');
+    const parts = url.pathname.split('/').filter(Boolean);
+    const asGiven = `https://${url.hostname}${url.pathname}${url.search}`;
+    const youtube = (id, options) => `https://www.youtube-nocookie.com/embed/${id}${options.size ? `?${options}` : ''}`;
+    if (host === 'youtu.be' || host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      const list = url.searchParams.get('list') || '';
+      const isPlayer = host !== 'youtu.be' && parts[0] === 'embed';
+      if (isPlayer && parts[1] === 'videoseries') return /^[\w-]+$/.test(list) ? asGiven : '';
+      if (host !== 'youtu.be' && parts[0] === 'playlist') return /^[\w-]+$/.test(list) ? youtube('videoseries', new URLSearchParams({ list })) : '';
+      const id = host === 'youtu.be' ? parts[0] : parts[0] === 'watch' ? url.searchParams.get('v') : (['embed', 'shorts', 'live'].includes(parts[0]) ? parts[1] : '');
+      if (!/^[\w-]{11}$/.test(id || '')) return '';
+      if (isPlayer) return asGiven;
+      const start = seconds(url.searchParams.get('start') || url.searchParams.get('t'));
+      return youtube(id, new URLSearchParams(start ? { start } : {}));
+    }
+    if (host !== 'vimeo.com' && host !== 'player.vimeo.com') return '';
+    if (host === 'player.vimeo.com') return parts[0] === 'video' && /^\d+$/.test(parts[1] || '') ? asGiven : '';
+    const [number, key] = parts;
+    if (!/^\d+$/.test(number || '')) return '';
+    return `https://player.vimeo.com/video/${number}${/^[a-z0-9]+$/i.test(key || '') ? `?h=${key}` : ''}`;
+  }
+
+  function video(b) {
+    const embed = videoEmbed(b.url);
+    const file = safeSrc(b.video);
+    let player = null;
+    if (embed) {
+      const frame = el('iframe');
+      for (const [name, v] of [['src', embed], ['title', b.caption || 'Embedded video'], ['loading', 'lazy'], ['allowfullscreen', ''], ['referrerpolicy', 'strict-origin-when-cross-origin'], ['allow', 'accelerometer; encrypted-media; picture-in-picture; fullscreen']]) frame.setAttribute(name, v);
+      player = el('div', 'video-frame', frame);
+    } else if (file) {
+      const tag = el('video'); tag.setAttribute('controls', ''); tag.setAttribute('preload', 'metadata'); tag.setAttribute('src', file);
+      if (b.caption) tag.setAttribute('aria-label', b.caption);
+      player = el('div', 'video-frame', tag);
+    } else player = link('Watch video', b.url, 'btn btn-outline'); // other sites open as a link
+    return player ? el('figure', 'cms-video', player, text('figcaption', b.caption)) : el('div');
+  }
+
   const BUILD = {
     richtext: (b) => rich(b.html),
     banner: (b) => el('div', 'cms-banner', picture(b.image, b.imageSettings, 'cms-banner__media'),
@@ -79,6 +128,7 @@
       picture(g.image, g.imageSettings, 'card-media card-media--wide', g.caption), text('figcaption', g.caption)))),
     imagetext: (b) => el('div', `cms-imagetext${b.side === 'right' ? ' cms-imagetext--right' : ''}`,
       picture(b.image, b.imageSettings, 'cms-imagetext__media'), el('div', '', text('h3', b.heading), rich(b.html))),
+    video,
     fields: (b) => el('div', '', text('h3', b.heading), el('dl', 'meta-list', ...items(b).filter((f) => f.label && f.value).map((f) => el('div', '', text('dt', f.label), text('dd', f.value))))),
   };
   const pick = (value, allowed) => (allowed.includes(value) ? value : allowed[0]);
@@ -93,5 +143,5 @@
   }
   const html = (blocks) => { const node = render(blocks); return node.childElementCount ? node.outerHTML : ''; };
 
-  window.cpsBlocks = { render, html, sanitize, sanitizeToString, safeHref };
+  window.cpsBlocks = { render, html, sanitize, sanitizeToString, safeHref, videoEmbed };
 })();

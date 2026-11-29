@@ -30,9 +30,23 @@ Routed pages (`/publication`, `/readings`, `/videos`, `/programs`) need an HTTP 
 ## Header, search and bulletin pages
 
 - **Menus** come from *Website Content → Navigation* in the admin once saved there; until then, from `content/navigation.json`. A menu saved earlier keeps its old entries until you edit it. Under Publication the intended items are *Kaningningan Journal* (`/publication`) and *Books* (`/publication/books`); the journal pages link to one another in a second row.
-- **Search** (header button, results at `/search?q=…`) looks through published bulletins, upcoming and past events that are still published, and the site's content documents. It runs in the browser and needs no database changes. It reads up to 1,000 bulletins and 1,000 events. Results for events lead to the homepage events panel.
+- **Search** (header button, results at `/search?q=…`) looks through published bulletins, upcoming events shown on the homepage, and the site's content documents. It runs in the browser and needs no database changes. It reads up to 1,000 bulletins and 1,000 events. An event result opens that event on the homepage.
 - **Bulletins** have their own pages at `/bulletin/<slug>`. `/bulletin` is the list.
 - `_redirects` (live host) and `server.js` (local) must both send `/search` and `/bulletin/*` to the application page.
+
+## Homepage and footer
+- **Carousel** (admin: Appearance → Homepage banner): up to 8 slides that can be added, hidden, removed and reordered. Each has an image (alt text, cropping, focus point, optional phone image), an optional heading, text and button, and an optional time on screen. Without its own heading, a slide shows the shared heading, tagline and button from Homepage sections. Rotation can be switched off; visitors can pause it, and it starts paused when their device asks for reduced motion. A banner saved before this change still displays; publishing it again saves the new format.
+- **Bulletin** shows three posts, pinned and featured first. **Upcoming Events** shows the next three, with a button for the rest. Search lists the events the homepage shows and links to each one.
+- **Footer**: address, email, telephone (left out when empty) and social links come from Contact Information (social links must start with `https://`); the short description comes from Site information; footer links come from Navigation, or the main menu sections when none are set.
+
+## Bulletin and About pages
+- **Bulletin** (`bulletin.html`): news and announcements with search (title, summary, text and content blocks) and a category filter. The choice stays in the address (`?q=`, `?category=news|announcement`, `?page=`) so it can be shared. With both categories shown, each lists its first six posts (seven when the first is pinned or featured); one category shows nine per page. `js/post-card.js` draws the cards here and on the homepage.
+- **About** (`about.html`): the timeline follows the order set in the admin. An advisor without a usable photo shows initials. A link to a section (such as `/about.html#timeline`) is re-aligned after saved content loads.
+
+## Publication, Readings, Videos and Programs
+- Readings categories, video collections and Books have search, a year filter (once items are dated) and 12 items per page. The choice stays in the address (`?q=`, `?year=`, `?page=`).
+- Reading, video and book pages list up to three related items from the same list, those sharing the most tags first. These pages and journal articles have a "Copy link" button.
+- Videos: an ordinary `https://` YouTube or Vimeo link works as the embed link. The **Video** content block places a video inside any page that has content blocks; only YouTube and Vimeo play in the page, an uploaded file plays in the browser's player, and other addresses appear as a link.
 
 ## Adding content
 Add an object to the relevant JSON array with a unique `id`; its page and card appear automatically. Fill `cover`/`thumbnail`/`pdf` with paths, `video.embed` (https URL) or `video.file`. Empty fields render as clearly labelled "not yet uploaded" placeholders.
@@ -44,7 +58,8 @@ One dashboard with a collapsible sidebar (`admin/index.html`, code in `admin/js/
 
 - **Sections:** published content lives in `site_content`; unpublished work lives in `content_drafts`. Publishing one entry leaves other drafts private. Delete, unpublish and reordering take effect on the live site immediately.
 - **Forms:** fields are defined in `admin/js/schemas.js`.
-- **Images:** display settings (alt text, fit, focal point, ratio, size, mobile image) are saved beside each image and applied by `js/cms-site.js`. Crop and resize save a new file and keep the original.
+- **Images:** display settings (alt text, fit, focal point, ratio, size, mobile image) are saved beside each image and applied by `js/cms-site.js`. Crop and resize save a new file and keep the original. JPG, PNG and WebP uploads longer than 2560 px on a side are saved at 2560 px (moving images, and any whose smaller copy would not be a smaller file, are kept as they are); files already uploaded are unchanged. If a phone image cannot load, the main image is shown. Missing pictures in article covers and content blocks are removed or, in galleries, replaced by a quiet frame.
+- **Built-in banner:** browsers pick one of `assets/banner-960.webp`, `-1600`, `-2400` or `-3300`; `assets/banner.png` is the fallback. After changing the artwork, remake the four copies.
 - **Media library:** use *Import earlier uploads* once to list files uploaded before the upgrade. Files referenced by content or drafts cannot be deleted.
 - **Content blocks:** run `supabase/cms-blocks.sql` once (after `cms-upgrade.sql`) to enable blocks on bulletin posts. Section pages need no extra SQL. All blocks are drawn by `js/blocks.js`, which rebuilds rich text from an allow-list. A *Hidden* block is not shown, but its text is still in the published data, so don't use it for private material.
 - **Publishing (run `supabase/cms-publishing.sql` once, after `cms-blocks.sql`):** bulletins and events get In review, Scheduled and Expired states, publish and removal times, homepage visibility and revision history; bulletins can be pinned or featured. Database rules apply the times when pages are read, so no cron job is needed (an already open page needs a reload). Section entries support In review and Archived but not timed publishing. Section history covers published versions only. History is kept indefinitely, including for deleted items (there is no screen to recover deleted items yet). Who may publish depends on roles (see below); until `supabase/cms-roles.sql` has run, any admin can publish.
@@ -55,7 +70,8 @@ One dashboard with a collapsible sidebar (`admin/index.html`, code in `admin/js/
 Navigation menus and footer links, homepage sections, the announcement bar, site information, SEO and redirects are stored in `site_content`, so they need no extra SQL. Until one is published, the pages keep what is built into the HTML (defaults are in `content/*.json`).
 
 - Changes apply after the page loads, so on a first visit the built-in wording can show briefly. Menus are cached in the browser to reduce this.
-- **SEO limits:** titles, descriptions, Open Graph tags and `noindex` are added by JavaScript. Google usually reads them; Facebook, Messenger and most chat apps do not. Link previews there need tags written into the HTML or added by a server. `robots.txt` and sitemaps are not managed.
+- **Search engine details:** every public page gets a description, a canonical address and social sharing tags. Articles, books, videos and bulletin posts use their own summary and picture. Rules saved in the admin SEO page take priority. Search results and unknown addresses are marked `noindex`.
+- **SEO limits:** per-page details are added by JavaScript. Google usually reads them; Facebook, Messenger and most chat apps do not, so they see only the tags written into `index.html`, `about.html` and `bulletin.html` (with no picture), and a general description for routed pages. Showing each article in link previews needs a server step. `robots.txt` keeps the admin area out of search. There is no sitemap yet: it needs the final website address.
 - **Redirects** run in the browser, and only for addresses that would otherwise show "Page not found". They are not HTTP 301 redirects. For those, use the host's redirect rules (`_redirects`, `.htaccess`). The host must serve `404.html` for unknown addresses.
 - Readings and Videos categories can be added, renamed, reordered and (when empty) deleted. Changing a URL slug adds a redirect. Update menu links and per-page SEO settings that use the old address. Bulletin types stay News and Announcements.
 - Tags are available on books, readings and videos (not bulletins or events).
@@ -81,8 +97,9 @@ Limits:
 - The activity log starts when the script runs and does not record sign-ins. Repeated draft edits by one person within 10 minutes count as one entry. People with SQL Editor access can change it.
 
 ## Deployment
-- Netlify / Cloudflare Pages: `_redirects` included.
-- Apache: `.htaccess` included.
+- Cloudflare Workers (current host) and Netlify: `_redirects` included. `.assetsignore` stops Cloudflare publishing `supabase/`, `docs/`, `server.js` and this README. Other hosts need their own rule for these.
+- After deploying, check that `/supabase/schema.sql` returns "not found" and that `/publication` still loads.
+- Apache: needs rewrite rules matching `_redirects` (no `.htaccess` file is in this repository).
 - nginx: `location ~ ^/(publication|readings|videos|programs)(/|$) { try_files /app.html =404; }` and `error_page 404 /404.html;`
 - GitHub Pages: no rewrites; copy `app.html` to `404.html` as a workaround (routes work, but with a 404 status).
 - On static hosts, unknown IDs inside valid sections show the in-app 404 with HTTP 200 (marked `noindex`).

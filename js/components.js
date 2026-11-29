@@ -140,7 +140,7 @@ export function pager(prev, next) {
 
 /* ---------- Video ---------- */
 export function videoPlayer(v) {
-  const embed = safeUrl(v.embedUrl, { httpsOnly: true });
+  const embed = window.cpsBlocks?.videoEmbed(v.embedUrl) || safeUrl(v.embedUrl, { httpsOnly: true });
   const file = safeUrl(v.file);
   const poster = safeUrl(v.thumbnail);
   let inner;
@@ -149,27 +149,43 @@ export function videoPlayer(v) {
   } else if (file) {
     inner = `<video controls preload="metadata"${poster ? ` poster="${esc(poster)}"` : ''}><source src="${esc(file)}">Your browser does not support embedded video.</video>`;
   } else {
-    inner = `<div class="video-frame__empty"><span class="play-badge play-badge--lg">${ICON.play}</span><p>Video placeholder</p><p class="video-frame__hint">Add an embed link, a video file, or an external link in content/videos.json.</p></div>`;
+    const elsewhere = safeUrl(v.externalUrl);
+    inner = `<div class="video-frame__empty"><span class="play-badge play-badge--lg">${ICON.play}</span><p>${elsewhere ? 'This video is on another website' : 'Video coming soon'}</p>${elsewhere ? '<p class="video-frame__hint">Use the button below to watch it.</p>' : ''}</div>`;
   }
   return `<div class="video-frame">${inner}</div>`;
 }
 
-/* ---------- Search / filter (client-side, works on any card list) ---------- */
+/* ---------- Search / filter / pages (client-side, works on any card list) ----------
+   The choice is kept in the address (?q=&year=&page=) so it can be shared. */
+const PER_PAGE = 12;
+const plain = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
 export function filterBar({ label, years = [] }) {
   return `<div class="filter-bar">
       <form class="search-form" role="search" data-filter-form>
         <label class="visually-hidden" for="filterInput">${esc(label)}</label>
         ${ICON.search.replace('<svg ', '<svg class="search-icon" ')}
-        <input id="filterInput" class="search-input" type="search" placeholder="${esc(label)}…" autocomplete="off" data-filter-input>
+        <input id="filterInput" class="search-input" type="search" maxlength="200" placeholder="${esc(label)}…" autocomplete="off" data-filter-input>
       </form>
-      <label class="visually-hidden" for="filterYear">Filter by year</label>
-      <select id="filterYear" class="filter-select" data-filter-year${years.length ? '' : ' disabled'}>
-        <option value="">${years.length ? 'All years' : 'Year (available once dated)'}</option>
+      ${years.length ? `<label class="visually-hidden" for="filterYear">Filter by year</label>
+      <select id="filterYear" class="filter-select" data-filter-year>
+        <option value="">All years</option>
         ${years.map((y) => `<option value="${esc(y)}">${esc(y)}</option>`).join('')}
-      </select>
+      </select>` : ''}
     </div>
     <p class="filter-status" data-filter-status role="status" aria-live="polite"></p>`;
 }
+
+/** A searchable, paged grid of cards; `items` that have no cards show the empty state instead. */
+export function listing({ cards, kind, label, years, heading, empty, noMatch }) {
+  if (!cards.length) return emptyState(...empty);
+  return `${filterBar({ label, years })}
+    <h2 class="visually-hidden">${esc(heading)}</h2>
+    ${grid(cards, kind)}
+    <p class="empty-note" data-filter-empty hidden>${esc(noMatch)}</p>
+    <nav class="pages" data-filter-pages aria-label="Result pages"></nav>`;
+}
+export const yearsOf = (items) => [...new Set(items.map((x) => yearOf(x.date)).filter(Boolean))].sort().reverse();
 
 export function bindFilter(root) {
   const input = root.querySelector('[data-filter-input]');
@@ -177,21 +193,68 @@ export function bindFilter(root) {
   const select = root.querySelector('[data-filter-year]');
   const status = root.querySelector('[data-filter-status]');
   const empty = root.querySelector('[data-filter-empty]');
+  const nav = root.querySelector('[data-filter-pages]');
   const cards = Array.from(root.querySelectorAll('[data-search]'));
+  const index = new Map(cards.map((c) => [c, plain(c.dataset.search)]));
 
-  const run = () => {
-    const terms = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    const year = select ? select.value : '';
-    let shown = 0;
-    cards.forEach((c) => {
-      const ok = terms.every((t) => c.dataset.search.includes(t)) && (!year || c.dataset.year === year);
-      c.hidden = !ok;
-      if (ok) shown += 1;
-    });
-    if (empty) empty.hidden = shown > 0;
-    status.textContent = terms.length || year ? `${shown} of ${cards.length} shown` : '';
+  const start = new URLSearchParams(location.search);
+  input.value = (start.get('q') || '').slice(0, 200);
+  if (select && [...select.options].some((o) => o.value === start.get('year'))) select.value = start.get('year');
+  let page = Math.max(1, parseInt(start.get('page'), 10) || 1);
+
+  const address = (target) => {
+    const p = new URLSearchParams(location.search);
+    for (const [key, value] of [['q', input.value.trim()], ['year', select?.value], ['page', target > 1 ? target : '']]) { if (value) p.set(key, value); else p.delete(key); }
+    const query = p.toString();
+    return location.pathname + (query ? `?${query}` : '');
   };
-  input.addEventListener('input', run);
-  select?.addEventListener('change', run);
+  const remember = (push) => {
+    if (push) { history.replaceState({ scrollY: window.scrollY }, ''); history.pushState({}, '', address(page)); }
+    else history.replaceState(history.state, '', address(page));
+    document.dispatchEvent(new Event('cps:url')); // tells the router this address is already on screen
+  };
+
+  const pageLink = (text, target) => {
+    const a = document.createElement('a');
+    a.className = 'chip'; a.textContent = text; a.href = address(target);
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault(); e.stopPropagation();
+      page = target; remember(true); run();
+      cards.find((c) => !c.hidden)?.querySelector('a')?.focus({ preventScroll: true });
+      root.querySelector('.filter-bar').scrollIntoView({ block: 'start' });
+    });
+    return a;
+  };
+
+  function run() {
+    const terms = plain(input.value).trim().split(/\s+/).filter(Boolean);
+    const year = select ? select.value : '';
+    const matching = cards.filter((c) => terms.every((t) => index.get(c).includes(t)) && (!year || c.dataset.year === year));
+    const total = Math.max(1, Math.ceil(matching.length / PER_PAGE));
+    page = Math.min(page, total);
+    const visible = new Set(matching.slice((page - 1) * PER_PAGE, page * PER_PAGE));
+    cards.forEach((c) => { c.hidden = !visible.has(c); });
+    if (empty) empty.hidden = matching.length > 0;
+    status.textContent = terms.length || year ? `${matching.length} of ${cards.length} match` : '';
+    if (!nav) return;
+    const label = document.createElement('span'); label.textContent = `Page ${page} of ${total}`;
+    nav.replaceChildren(...(total > 1 ? [page > 1 ? pageLink('Previous', page - 1) : null, label, page < total ? pageLink('Next', page + 1) : null].filter(Boolean) : []));
+  }
+  const changed = () => { page = 1; run(); remember(false); };
+  input.addEventListener('input', changed);
+  select?.addEventListener('change', changed);
   root.querySelector('[data-filter-form]').addEventListener('submit', (e) => e.preventDefault());
+  run();
+}
+
+/* ---------- Share ---------- */
+export const shareButton = (noun, primary = false) => `<button type="button" class="btn ${primary ? 'btn-primary' : 'btn-outline'}" data-share>Copy link to this ${esc(noun)}</button><span class="share-status" role="status" data-share-status></span>`;
+export function bindShare(root) {
+  root.querySelector('[data-share]')?.addEventListener('click', async () => {
+    const status = root.querySelector('[data-share-status]');
+    const link = location.origin + location.pathname;
+    try { await navigator.clipboard.writeText(link); status.textContent = 'Link copied.'; }
+    catch { status.textContent = link; }
+  });
 }

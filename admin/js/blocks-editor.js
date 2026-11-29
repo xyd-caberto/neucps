@@ -11,6 +11,7 @@ export const BLOCKS = {
   callout: { label: 'Callout', fields: [F('tone', 'Style', 'select', { options: [['info', 'Information'], ['important', 'Important']] }), F('heading', 'Heading'), F('html', 'Text', 'richtext')] },
   gallery: { label: 'Gallery', fields: [F('items', 'Pictures', 'repeater', { noun: 'picture', fields: [F('image', 'Image', 'image'), F('caption', 'Caption')] })] },
   imagetext: { label: 'Image and text', fields: [F('heading', 'Heading'), F('image', 'Image', 'image'), F('side', 'Image position', 'select', { options: [['left', 'Left'], ['right', 'Right']] }), F('html', 'Text', 'richtext')] },
+  video: { label: 'Video', fields: [F('url', 'YouTube or Vimeo link', 'url', { httpsOnly: true, note: 'The ordinary address of the video, starting with https://' }), F('video', 'Or an uploaded video', 'file', { accept: 'video' }), F('caption', 'Caption')] },
   fields: { label: 'Custom fields', fields: [F('heading', 'Heading'), F('items', 'Fields', 'repeater', { noun: 'field', fields: [F('label', 'Field name', 'text', { required: true }), F('value', 'Value')] })] },
 };
 const SETTINGS = [
