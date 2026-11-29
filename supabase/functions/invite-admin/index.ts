@@ -57,10 +57,32 @@ Deno.serve(async (req) => {
     if (existingError) throw existingError;
     if (existingAdmin) return respond({ error: "That email already has dashboard access. Change their role in Users and Roles." }, 409);
 
+    // Replace only an unconfirmed account that Supabase identifies as invited.
+    // Confirmed users and ordinary unconfirmed sign-ups are never deleted.
+    const { data: listed, error: listError } = await adminClient.auth.admin.listUsers({ page: 1, perPage: 1000 });
+    if (listError) throw listError;
+    const priorInvite = listed.users.find((candidate) => candidate.email?.toLowerCase() === email);
+    if (priorInvite?.email_confirmed_at) {
+      return respond({ error: "That email already belongs to a confirmed account. Use the existing role controls if it is already an administrator." }, 409);
+    }
+    if (priorInvite && !priorInvite.invited_at) {
+      return respond({ error: "An unconfirmed account already exists for this email, but it was not created by an invitation. Resolve that account before inviting it." }, 409);
+    }
+
     const { error: pendingError } = await adminClient
       .from("cps_pending_admin_invites")
       .upsert({ email, role, invited_by: user.id, created_at: new Date().toISOString() }, { onConflict: "email" });
     if (pendingError) throw pendingError;
+
+    // Supabase has no invite-resend endpoint. Replace the unconfirmed invitation
+    // identity to issue a fresh one-time link; this account has not gained access.
+    if (priorInvite) {
+      const { error: deleteError } = await adminClient.auth.admin.deleteUser(priorInvite.id);
+      if (deleteError) {
+        await adminClient.from("cps_pending_admin_invites").delete().eq("email", email);
+        throw deleteError;
+      }
+    }
 
     const redirectTo = "https://neucps.roddneycaberto.workers.dev/admin/";
     const { error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(email, { redirectTo });
