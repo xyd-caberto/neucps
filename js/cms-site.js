@@ -17,18 +17,22 @@
     const useMobile = small && safe(s.mobileSrc);
     if (!img.dataset.desktopSrc) img.dataset.desktopSrc = img.getAttribute('src') || '';
     const wanted = useMobile ? safe(s.mobileSrc) : img.dataset.desktopSrc;
+    // A list of sizes would override the phone image, so it is set aside while that is shown.
+    if (useMobile && img.hasAttribute('srcset')) { img.dataset.desktopSet = img.getAttribute('srcset'); img.removeAttribute('srcset'); }
+    else if (!useMobile && img.dataset.desktopSet) { img.setAttribute('srcset', img.dataset.desktopSet); delete img.dataset.desktopSet; }
     if (img.getAttribute('src') !== wanted) img.setAttribute('src', wanted);
     // "important" so a per-image choice beats the website-wide default rule.
     if (['cover', 'contain', 'scale-down'].includes(s.fit)) img.style.setProperty('object-fit', s.fit, 'important');
     if (s.x !== undefined || useMobile) img.style.setProperty('object-position', useMobile ? `${pct(s.mobileX)}% ${pct(s.mobileY)}%` : `${pct(s.x)}% ${pct(s.y)}%`, 'important');
     const frame = img.parentElement;
-    if (!frame || img.matches('.slide-img, .brand-logo, .footer-logo, .hero-logo')) return;
+    if (!frame || frame.matches('.avatar') || img.matches('.slide-img, .brand-logo, .footer-logo, .hero-logo')) return;
     const ratio = /^\d+ \/ \d+$/.test(s.ratio || '') ? s.ratio : '';
     const width = !small && Number(s.width) >= 40 ? `${Number(s.width)}px` : '';
     const height = !small && Number(s.height) >= 40 ? `${Number(s.height)}px` : '';
     if (!ratio && !s.width && !s.height) return;
     Object.assign(frame.style, { aspectRatio: height ? 'auto' : ratio, maxWidth: width, height, minHeight: ratio || height ? '0' : '', flexBasis: height ? 'auto' : '', marginInline: width ? 'auto' : '', width: width ? '100%' : '' });
-    if (ratio || height) { img.style.width = '100%'; img.style.height = '100%'; }
+    // The chosen shape replaces any built-in height limit, so no blank strip is left under the picture.
+    if (ratio || height) { img.style.width = '100%'; img.style.height = '100%'; img.style.maxHeight = 'none'; }
   }
   function applyImage(img, settings) {
     if (!settings || !Object.keys(settings).length) return;
@@ -38,6 +42,30 @@
   }
   window.cpsApplyImage = applyImage;
   phone.addEventListener('change', () => applied.forEach((s, img) => (img.isConnected ? paint(img, s) : applied.delete(img))));
+
+  /* ---------- Images that cannot load ----------
+     This runs before other handlers. A broken phone image gives way to the main image. */
+  window.addEventListener('error', (event) => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement)) return;
+    const s = applied.get(img);
+    const small = s && safe(s.mobileSrc);
+    if (small && img.getAttribute('src') === small && img.dataset.desktopSrc && img.dataset.desktopSrc !== small) {
+      event.stopPropagation();
+      const next = { ...s, mobileSrc: '' };
+      applied.set(img, next);
+      img.style.removeProperty('object-position');
+      paint(img, next);
+      return;
+    }
+    // Pictures in article covers and content blocks: no broken-image icon.
+    const frame = img.closest('.article-cover, .cms-banner__media, .cms-imagetext__media, .cms-blocks .card-media');
+    if (!frame) return;
+    if (!frame.closest('.cms-gallery')) { frame.remove(); return; }
+    frame.classList.add('is-missing');
+    if (img.alt) { frame.setAttribute('role', 'img'); frame.setAttribute('aria-label', img.alt); }
+    img.remove();
+  }, true);
 
   const scan = (node) => {
     if (node.nodeType !== 1) return;
@@ -79,7 +107,11 @@
   function branding(b) {
     for (const [value, settings, selector] of [[b.logo, b.logoSettings, '.brand-logo, .footer-logo'], [b.heroLogo, b.heroLogoSettings, '.hero-logo']]) {
       if (!safe(value)) continue;
-      document.querySelectorAll(selector).forEach((img) => { img.src = safe(value); delete img.dataset.desktopSrc; applyImage(img, settings); });
+      document.querySelectorAll(selector).forEach((img) => {
+        const builtIn = img.getAttribute('src');
+        img.addEventListener('error', () => { delete img.dataset.desktopSrc; applied.delete(img); img.src = builtIn; }, { once: true }); // a missing logo falls back to the original
+        img.src = safe(value); delete img.dataset.desktopSrc; applyImage(img, settings);
+      });
     }
   }
 
