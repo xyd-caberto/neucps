@@ -2,3 +2,5 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+
+Sitemap: https://neucps.roddneycaberto.workers.dev/sitemap.xml
