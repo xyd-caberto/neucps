@@ -121,8 +121,8 @@ async function detectSetup() {
 function showLogin(message = '') {
   state.user = null; state.dirty = false;
   document.querySelectorAll('dialog').forEach((d) => d.close());
-  $('app').hidden = true; $('login').hidden = false; $('view').replaceChildren();
-  $('loginMessage').textContent = message;
+  $('app').hidden = true; $('setPassword').hidden = true; $('login').hidden = false; $('view').replaceChildren();
+  $('loginMessage').textContent = message; $('loginNotice').textContent = '';
 }
 
 /* A missing function means cms-roles.sql has not run. Any other error stops sign-in. */
@@ -154,6 +154,70 @@ async function authorize() {
   await route();
 }
 
+/* After an invitation or reset link: the person chooses a password, then the dashboard opens.
+   The choice survives a reload of the tab. */
+const PENDING = 'cps-set-password';
+const session = {
+  get: () => { try { return JSON.parse(sessionStorage.getItem(PENDING)); } catch { return null; } },
+  set: (v) => { try { if (v) sessionStorage.setItem(PENDING, JSON.stringify(v)); else sessionStorage.removeItem(PENDING); } catch { /* reload will skip the step */ } },
+};
+const BAD_LINK = 'That link has expired or was already used. Enter your email and choose “Forgot password?” for a new one, or ask for a new invitation.';
+
+let passwordUserId = '';
+async function start() {
+  const link = window.cpsAuthLink || session.get();
+  if (!link) { await authorize(); return; }
+  const { data, error } = await db.auth.getSession(); // waits until Supabase has read the link
+  // Only now clear the address, so tokens do not stay in the history.
+  if (window.cpsAuthLink) history.replaceState(null, '', location.pathname + location.search);
+  if (link.failed) { session.set(null); showLogin(BAD_LINK); return; }
+  const user = data?.session?.user;
+  // Never change the password of some other account that was already signed in here.
+  if (error || !user || user.id !== link.userId) { session.set(null); showLogin(BAD_LINK); return; }
+  session.set(link);
+  passwordUserId = user.id;
+  $('passwordTitle').textContent = link.type === 'invite' ? 'Welcome! Choose a password' : 'Choose a new password';
+  $('passwordFor').textContent = `For ${user.email}`;
+  $('passwordUser').value = user.email;
+  $('login').hidden = true; $('app').hidden = true; $('setPassword').hidden = false;
+  $('newPassword').focus();
+}
+
+async function savePassword(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  const password = $('newPassword').value;
+  $('passwordMessage').textContent = '';
+  if (password.length < 10) { $('passwordMessage').textContent = 'Use at least 10 characters.'; return; }
+  if (password !== $('repeatPassword').value) { $('passwordMessage').textContent = 'The two passwords do not match.'; return; }
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    // The sign-in must still belong to the person the link was for.
+    const { data } = await db.auth.getSession();
+    if (data?.session?.user?.id !== passwordUserId) { session.set(null); showLogin(BAD_LINK); return; }
+    const { error } = await db.auth.updateUser({ password });
+    if (error) throw error;
+    session.set(null); window.cpsAuthLink = null; e.target.reset();
+    $('setPassword').hidden = true;
+    await authorize().catch((error2) => showLogin(errorText(error2)));
+  } catch (error) { $('passwordMessage').textContent = errorText(error); }
+  finally { btn.disabled = false; btn.textContent = 'Save password'; }
+}
+
+async function forgotPassword() {
+  const email = $('loginEmail').value.trim();
+  $('loginMessage').textContent = ''; $('loginNotice').textContent = '';
+  if (!email || !$('loginEmail').checkValidity()) { $('loginMessage').textContent = 'Enter your email address above first.'; $('loginEmail').focus(); return; }
+  $('forgotBtn').disabled = true;
+  try {
+    const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/admin/` });
+    if (error) throw error;
+    // The same message either way, so nobody can test which addresses have accounts.
+    $('loginNotice').textContent = 'If an account uses that address, we have emailed it a link to choose a new password.';
+  } catch (error) { $('loginMessage').textContent = error.status === 429 ? 'Too many emails were requested. Wait a while, then try again.' : 'The email could not be sent. Try again later.'; }
+  finally { $('forgotBtn').disabled = false; }
+}
+
 function init() {
   if (!db) { showLogin('Unable to connect to Supabase. Check your connection and refresh the page.'); return; }
   $('collapseBtn').append(icon('collapse')); $('menuBtn').append(icon('menu'));
@@ -178,7 +242,7 @@ function init() {
   $('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = e.target.querySelector('button');
-    btn.disabled = true; btn.textContent = 'Signing in…'; $('loginMessage').textContent = '';
+    btn.disabled = true; btn.textContent = 'Signing in…'; $('loginMessage').textContent = ''; $('loginNotice').textContent = '';
     try {
       const result = await Promise.race([db.auth.signInWithPassword({ email: $('loginEmail').value.trim(), password: $('loginPassword').value }),
         new Promise((_, reject) => setTimeout(() => reject(new Error('Sign-in is taking too long. Check your connection and try again.')), 15000))]);
@@ -187,8 +251,10 @@ function init() {
     } catch (error) { showLogin(errorText(error)); }
     finally { btn.disabled = false; btn.textContent = 'Sign in'; }
   });
+  $('passwordForm').addEventListener('submit', savePassword);
+  $('forgotBtn').addEventListener('click', forgotPassword);
   // Signed out in another tab, or the session expired.
   db.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT' && state.user) setTimeout(() => showLogin('You have been signed out.'), 0); });
-  authorize().catch((e) => showLogin(errorText(e)));
+  start().catch((e) => showLogin(errorText(e)));
 }
 init();

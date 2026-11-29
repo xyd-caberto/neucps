@@ -22,8 +22,28 @@
         <input id="loginPassword" type="password" autocomplete="current-password" required>
         <button class="btn-a btn-a--primary" type="submit">Sign in</button>
       </form>
+      <button id="forgotBtn" class="login-link" type="button">Forgot password?</button>
       <p id="loginMessage" class="login-message" role="alert"></p>
+      <p id="loginNotice" class="login-notice" role="status"></p>
       <a href="/">Back to the website</a>
+    </div>
+  </section>
+
+  <section id="setPassword" class="login" hidden>
+    <div class="login-card">
+      <img src="/assets/logo.jpg" alt="" width="60" height="80">
+      <p class="login-brand">Center for Philippine Studies<span>New Era University</span></p>
+      <h1 id="passwordTitle">Choose a password</h1>
+      <p id="passwordFor"></p>
+      <form id="passwordForm">
+        <input id="passwordUser" type="email" autocomplete="username" hidden>
+        <label for="newPassword">New password (at least 10 characters)</label>
+        <input id="newPassword" type="password" autocomplete="new-password" minlength="10" required>
+        <label for="repeatPassword">Type it again</label>
+        <input id="repeatPassword" type="password" autocomplete="new-password" minlength="10" required>
+        <button class="btn-a btn-a--primary" type="submit">Save password</button>
+      </form>
+      <p id="passwordMessage" class="login-message" role="alert"></p>
     </div>
   </section>
 
@@ -54,6 +74,7 @@
   <div id="toasts" class="toasts" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/admin/js/auth-link.js"></script>
   <script src="/js/supabase-client.js"></script>
   <script src="/js/blocks.js"></script>
   <script src="/js/visibility.js"></script>

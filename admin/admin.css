@@ -44,6 +44,8 @@
 .login-card form .btn-a{margin-top:.8rem}
 .login-brand{font-family:var(--font-display);color:var(--blue);font-weight:700}.login-brand span{display:block;font:400 .85rem var(--font-body);color:var(--text-muted)}
 .login-message{color:var(--red);font-weight:600}.login-message:empty{display:none}
+.login-notice{color:var(--blue);font-weight:600}.login-notice:empty{display:none}
+.login-link{background:none;border:0;padding:.25rem .5rem;font:inherit;color:var(--blue);text-decoration:underline;cursor:pointer}.login-link:disabled{opacity:.6;cursor:default}
 
 /* Shell */
 .app{display:flex;min-height:100vh}

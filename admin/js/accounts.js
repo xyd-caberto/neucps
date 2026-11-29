@@ -13,6 +13,15 @@ const ROLES = Object.entries(ROLE_LABEL);
 const needsSetup = () => empty('One-time database setup needed', 'Run supabase/cms-roles.sql in the website’s Supabase SQL Editor, then reload this page.');
 const date = (v) => new Date(v).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
+/* The email is sent by the "invite-admin" Edge Function, which holds the secret key. */
+async function sendInvite(email, role) {
+  const { data, error } = await db.functions.invoke('invite-admin', { body: { email, role } });
+  if (!error) return data || {};
+  let message = '';
+  try { message = (await error.context.json()).error || ''; } catch { /* no readable reply */ }
+  throw new Error(message || 'The invitation service did not answer. If this is the first invitation, check that the “invite-admin” function is deployed in Supabase (see the README).');
+}
+
 export async function usersPage(root) {
   const head = pageHead('Users and Roles', 'Who can sign in to this dashboard and what they can do.');
   if (!state.access.enabled) { root.replaceChildren(head, needsSetup()); return; }
@@ -50,6 +59,26 @@ export async function usersPage(root) {
           }, 'danger', { 'aria-label': `Remove access for ${u.email}` })));
       })));
 
+    const inviteEmail = h('input', { type: 'email', autocomplete: 'off', required: true });
+    let inviteRole = 'author';
+    const invite = h('form', { class: 'card editor', onSubmit: (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      busy(btn, async () => {
+        const address = inviteEmail.value.trim();
+        if (!address) throw new Error('Enter an email address.');
+        const label = ROLE_LABEL[inviteRole];
+        if (!await confirmDialog('Send invitation?', `${address} will be emailed a link to join the dashboard as ${label}. Check the address carefully.`, 'Send invitation', 'primary')) return;
+        const result = await sendInvite(address, inviteRole);
+        inviteEmail.value = '';
+        toast(result.resent ? 'Invitation sent again.' : 'Invitation sent.'); await load();
+      });
+    } },
+    h('h2', {}, 'Invite by email'),
+    h('p', { class: 'muted' }, 'They get an email with a link to choose a password. Their role appears in the list at once. To send the email again before they accept, invite the same address again. You can make them a super admin after they accept.'),
+    h('div', { class: 'toolbar' }, labelled('Email to invite', inviteEmail), labelled('Invite as', select(ROLES.filter(([role]) => role !== 'super_admin'), inviteRole, (v) => { inviteRole = v; }))),
+    h('div', { class: 'row' }, h('button', { type: 'submit', class: 'btn-a btn-a--primary' }, 'Send invitation')));
+
     const email = h('input', { type: 'email', autocomplete: 'off', required: true });
     let newRole = 'author';
     const add = h('form', { class: 'card editor', onSubmit: (e) => {
@@ -63,8 +92,8 @@ export async function usersPage(root) {
         toast('Access granted.'); await load();
       });
     } },
-    h('h2', {}, 'Give someone access'),
-    h('p', { class: 'muted' }, 'First create or invite their sign-in account in Supabase → Authentication → Users, and check that the email is really theirs. An invited person must accept the invitation first. Passwords are managed there, not here.'),
+    h('h2', {}, 'Give access to an existing account'),
+    h('p', { class: 'muted' }, 'For someone who already has a sign-in account (see Supabase → Authentication → Users). First check that the account is really theirs. If they were invited, they must accept first.'),
     h('div', { class: 'toolbar' }, labelled('Email address', email), labelled('Role', select(ROLES, newRole, (v) => { newRole = v; }))),
     h('div', { class: 'row' }, h('button', { type: 'submit', class: 'btn-a btn-a--primary' }, 'Give access')));
 
@@ -83,7 +112,7 @@ export async function usersPage(root) {
         }
         toast('Permissions saved. People already signed in see new buttons after reloading; database rules apply at once.'); await load();
       }), 'primary')));
-    host.replaceChildren(people, add, matrix);
+    host.replaceChildren(people, invite, add, matrix);
   }
   await load();
 }

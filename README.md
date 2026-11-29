@@ -83,7 +83,7 @@ Navigation menus and footer links, homepage sections, the announcement bar, site
 - Everyone who is already in `admin_users` becomes a **super admin**. Rows added later default to **author**. On a fresh install, add your first admin before running the script, or set that row's `role` to `super_admin`.
 - **Super admin:** everything, including accounts and permissions. **Editor** (default): create, edit, publish and delete content and media. **Author** (default): create and edit drafts, upload media and send work for review. Super admins can change what Editor and Author may do under *Users and Roles*.
 - The database enforces these rules; the dashboard only hides what a role cannot use. An open session updates its buttons after a reload.
-- **Accounts and passwords stay in Supabase Authentication.** Turn off public sign-ups. Create or invite the person there, wait until their email is confirmed, then give them access under *Users and Roles*.
+- **Accounts and passwords stay in Supabase Authentication.** Turn off public sign-ups. Invite people from the dashboard (below), or create the account in Supabase and then use *Give access to an existing account* once their email is confirmed.
 - If no super admin remains (for example, the account was deleted in Supabase), run in the SQL Editor: `update public.admin_users set role = 'super_admin' where email = 'person@example.com';`
 
 Limits:
@@ -95,6 +95,19 @@ Limits:
 - Editors do not have *Website settings* (menus, homepage, contact details, SEO and so on) by default.
 - If a section has neither a draft nor a published version in the database, the first save cannot be checked for removed entries, and may be logged under the section name only. The live website is not changed by a draft.
 - The activity log starts when the script runs and does not record sign-ins. Repeated draft edits by one person within 10 minutes count as one entry. People with SQL Editor access can change it.
+
+## Email invitations (admin: Users and Roles)
+A super admin enters an email and picks Editor or Author. The `invite-admin` Edge Function emails a link, the person chooses a password at `/admin/`, and the dashboard opens. *Forgot password?* on the sign-in screen uses the same password screen. The database checks that the caller is a super admin. Supabase supplies the secret key to the function; it is never in this repository or the browser.
+
+**Setup, once, in the website's Supabase project** (after `cms-roles.sql`):
+1. **Email service.** Supabase's built-in email only reaches your own project team, with a very low hourly limit ([docs](https://supabase.com/docs/guides/auth/auth-smtp)). Add your own SMTP provider under *Authentication → Emails → SMTP Settings*.
+2. **Addresses.** Under *Authentication → URL Configuration*, set *Site URL* to `https://neucps.roddneycaberto.workers.dev` and add `https://neucps.roddneycaberto.workers.dev/admin/` to *Redirect URLs*. Without this, email links open the wrong page.
+3. **Sign-ups.** Turn off *Allow new users to sign up* (*Authentication → Sign In / Providers*). Invitations still work.
+4. **Database.** Run `supabase/admin-invites.sql` in the SQL Editor.
+5. **Function.** *Edge Functions → Deploy a new function → Via Editor*. Name it `invite-admin`, replace the sample with `supabase/functions/invite-admin/index.ts`, and deploy. No secrets are needed. If the website address changes, add a `SITE_URL` secret and update step 2. If every request fails with "Invalid JWT" in the function logs, turn off the function's *Verify JWT* option; the function still checks the caller through the database.
+6. **Optional:** edit the *Invite user* and *Reset password* email templates under *Authentication → Emails*. Keep the confirmation link in them.
+
+Invitation links expire. To send a new one before the person has accepted, invite the same address again. If they opened the link but did not finish choosing a password, they use *Forgot password?*.
 
 ## Deployment
 - Cloudflare Workers (current host) and Netlify: `_redirects` included. `.assetsignore` stops Cloudflare publishing `supabase/`, `docs/`, `server.js` and this README. Other hosts need their own rule for these.
