@@ -219,7 +219,7 @@
   let seoDoc = null;
   const keyOf = (path) => (String(path || '').trim().replace(/index\.html$/, '').replace(/\.html$/, '').replace(/(.)\/+$/, '$1') || '/');
   const initialDescription = document.head.querySelector('meta[name="description"]')?.content || '';
-  const SHARE_IMAGE = '/assets/banner-1600.webp'; // used when neither the page nor the SEO settings name one
+  const SHARE_IMAGE = '/assets/share.jpg'; // used when neither the page nor the SEO settings name one
   function meta(attr, name, value) {
     let node = document.head.querySelector(`meta[${attr}="${name}"]`);
     if (!value) { node?.remove(); return; }
