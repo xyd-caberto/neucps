@@ -4,7 +4,7 @@ This enables the existing **Users and Roles → Send invitation** form. Admins d
 
 ## 1. Apply the database migration
 
-In the Supabase project used by NEU CPS, run `supabase/admin-invitations.sql` once in the SQL Editor. This creates a private pending-invitation table and a trigger that assigns the selected role when the invited Auth user is created. The table is inaccessible to browser users.
+In the Supabase project used by NEU CPS, run `supabase/admin-invitations.sql` once in the SQL Editor. This creates a private pending-invitation table and a trigger that assigns the selected role only after the invited Auth user confirms their email. The table is inaccessible to browser users.
 
 ## 2. Deploy the Edge Function
 
@@ -42,5 +42,5 @@ For Supabase authentication emails, turn off click tracking/link rewriting in Br
 
 - Only a signed-in **super_admin** can call the function; the server checks the caller's database role.
 - The selected role is assigned by a database trigger when Supabase creates the invited Auth user. Browser-supplied role metadata is not trusted.
-- Supabase invitation links expire according to the project's **Email OTP Expiration** setting (default: one hour). If an invite expires, a fresh invitation is required. Supabase does not provide a dedicated resend type for an already-created invitation; do not delete an Auth user automatically as a shortcut.
+- Supabase invitation links expire according to the project's **Email OTP Expiration** setting (default: one hour). If an invite expires, a fresh invitation is required. If the previous invite expired, using Send invitation again safely replaces only an unconfirmed Auth user that Supabase marks as invited, then sends a fresh link. Confirmed users and ordinary unconfirmed sign-ups are not deleted.
 - Existing accounts should continue to be managed with the role controls in Users and Roles.
