@@ -76,7 +76,7 @@ function repeater(f, data, changed, ctx) {
     rows.push(row); open.add(row); changed(); draw();
   });
   draw();
-  return h('fieldset', {}, h('legend', {}, f.label), list, add);
+  return h('fieldset', {}, h('legend', {}, f.label), f.note ? h('small', {}, f.note) : null, list, add);
 }
 
 /** Returns a list of human-readable problems. */

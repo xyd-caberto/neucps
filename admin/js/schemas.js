@@ -2,6 +2,8 @@
    Field types: text, textarea, paragraphs (string[]), lines (string[]), date, url,
    image, file, authors, repeater, readonly. Image display settings are stored
    beside the image as "<name>Settings". */
+import { EXPLORE_CARDS } from '../../js/explore-cards.js';
+
 const F = (name, label, type = 'text', extra = {}) => ({ name, label, type, ...extra });
 const title = F('title', 'Title', 'text', { required: true });
 const blocks = F('blocks', 'Content blocks', 'blocks');
@@ -63,8 +65,11 @@ export const SINGLES = {
     F('mission', 'Mission', 'textarea'), F('vision', 'Vision', 'textarea'),
     F('board', 'Board of Advisors', 'repeater', { noun: 'advisor', fields: [F('name', 'Name', 'text', { required: true }), F('position', 'Position'), F('affiliation', 'Affiliation'), F('photo', 'Photo', 'image')] }),
     F('timeline', 'Timeline', 'repeater', { noun: 'milestone', fields: [F('date', 'Year or date', 'text', { required: true }), F('title', 'Title', 'text', { required: true }), F('text', 'Details', 'textarea'), F('image', 'Image', 'image')] }), blocks] },
-  journal: { key: 'journal', title: 'About the Journal', route: '/publication', fields: [F('title', 'Journal title', 'text', { required: true }), F('about', 'About the journal', 'paragraphs'),
-    F('facts', 'Journal facts', 'repeater', { noun: 'fact', fields: [F('label', 'Label'), F('value', 'Value')] }), blocks] },
+  // `defaults` fills the form when the saved page has no such list yet.
+  journal: { key: 'journal', title: 'About the Journal', route: '/publication', defaults: { exploreCards: EXPLORE_CARDS }, fields: [F('title', 'Journal title', 'text', { required: true }), F('about', 'About the journal', 'paragraphs'),
+    F('facts', 'Journal facts', 'repeater', { noun: 'fact', fields: [F('label', 'Label'), F('value', 'Value')] }),
+    F('exploreCards', 'Explore cards', 'repeater', { noun: 'card', note: 'The cards under “Explore” on the Publication page. Open a card to hide or remove it. If every card is hidden or removed, the whole section disappears. Removing a card does not delete the page it links to.',
+      fields: [title, F('text', 'Short text', 'textarea'), F('label', 'Link wording', 'text', { note: 'For example Browse Books.' }), F('href', 'Link', 'url'), hidden] }), blocks] },
   'editorial-policy': { key: 'editorial-policy', title: 'Editorial Policy', route: '/publication/editorial-policy', fields: [F('intro', 'Introduction', 'textarea'),
     F('sections', 'Policy sections', 'repeater', { noun: 'section', idKey: 'id', fields: [F('title', 'Title', 'text', { required: true }), F('body', 'Text', 'paragraphs')] }),
     F('documents', 'Downloadable documents', 'repeater', { noun: 'document', fields: [F('label', 'Label'), F('file', 'File', 'file')] }), blocks] },

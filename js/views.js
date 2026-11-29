@@ -5,6 +5,7 @@
 import { load, authorMap } from './content.js';
 import * as ui from './components.js';
 import { bindSearch } from './search.js';
+import { EXPLORE_CARDS } from './explore-cards.js';
 
 const { esc } = ui;
 export class NotFound extends Error {}
@@ -43,12 +44,13 @@ const neighbours = (list, index, toLink) => [index > 0 ? toLink(list[index - 1])
 export async function publicationHome() {
   const j = await load('journal');
   const facts = (j.facts || []).map((f) => `<div class="fact"><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('');
-  const explore = ui.grid([
-    ui.card({ href: '/publication/editorial-board', title: 'Editorial Board', text: 'Members, positions and affiliations.', cta: 'View Editorial Board' }),
-    ui.card({ href: '/publication/editorial-policy', title: 'Editorial Policy', text: 'Publication ethics, peer review and submission policies.', cta: 'View Editorial Policy' }),
-    ui.card({ href: '/publication/volumes', title: 'Volumes', text: 'Browse journal volumes and their articles.', cta: 'Browse Volumes' }),
-    ui.card({ href: '/publication/books', title: 'Books', text: 'Books published by the Center.', cta: 'Browse Books' }),
-  ], 'people');
+  // The admin's list; hidden or untitled cards are left out.
+  const explore = (Array.isArray(j.exploreCards) ? j.exploreCards : EXPLORE_CARDS)
+    .filter((c) => c && !c.hidden && String(c.title || '').trim())
+    .map((c) => {
+      const href = ui.safeUrl(c.href);
+      return ui.card({ href, external: /^https?:/i.test(href), title: c.title, text: c.text, cta: c.label || `Open ${c.title}` });
+    });
 
   const body = `
     <section class="section" aria-labelledby="aboutJournalTitle">
@@ -62,7 +64,7 @@ export async function publicationHome() {
       </div>
     </section>
     ${j.blocks?.length ? ui.section({ body: ui.blocks(j.blocks) }) : ''}
-    ${ui.section({ id: 'explore', eyebrow: 'Publication', title: 'Explore', body: explore, alt: true })}`;
+    ${explore.length ? ui.section({ id: 'explore', eyebrow: 'Publication', title: 'Explore', body: ui.grid(explore, 'people'), alt: true }) : ''}`;
   return page({ title: j.title || 'Kaningningan Journal', crumbs: [{ label: 'Publication' }], body, description: (j.about || [])[0], subnav: journalNav('/publication') });
 }
 

@@ -240,10 +240,14 @@ export async function singlePage(root, name, restore) {
   root.replaceChildren(loading());
   let doc = await loadDoc(def.key);
   const data = { ...M.clone(doc.working), ...(restore || {}) };
+  // A list that was never saved shows what the website shows in its place.
+  const withDefaults = (source) => ({ ...source, ...Object.fromEntries(Object.entries(def.defaults || {}).filter(([n]) => source[n] === undefined).map(([n, v]) => [n, M.clone(v)])) });
+  const useDefaults = () => Object.assign(data, withDefaults(data));
   const mayPublish = can(SETTING_PAGES.includes(name) ? 'site.settings' : 'content.publish');
   const check = (value) => [...validate(def.fields, value), ...(CHECKS[def.check]?.(value) || [])];
   const share = def.check === 'seo' ? shareCard(data) : null;
   if (restore) for (const f of def.fields) for (const n of [f.name, `${f.name}Settings`]) if (!(n in restore)) delete data[n];
+  useDefaults();
   const status = h('span'); const saved = h('span', { class: 'save-state', role: 'status' });
   const auto = createAutosave({ view: root, status: saved, enabled: () => state.setup.drafts, persist: async () => {
     const issues = check(data);
@@ -256,7 +260,7 @@ export async function singlePage(root, name, restore) {
   const mine = (source) => Object.fromEntries(def.fields.flatMap((f) => [f.name, `${f.name}Settings`]).map((n) => [n, source[n]]));
   // An empty list means the same as no list, so it is not an "unpublished change".
   const filled = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && !(Array.isArray(v) && !v.length)));
-  const showStatus = () => status.replaceChildren(pill(M.same(filled(mine(doc.working)), filled(mine(doc.published))) ? 'published' : 'changed'));
+  const showStatus = () => status.replaceChildren(pill(M.same(filled(mine(withDefaults(doc.working))), filled(mine(withDefaults(doc.published)))) ? 'published' : 'changed'));
   // Only this page's fields are written, so lists sharing the document are left alone.
   const merge = (target) => {
     const next = { ...target };

@@ -96,6 +96,8 @@ Limits:
 - If a section has neither a draft nor a published version in the database, the first save cannot be checked for removed entries, and may be logged under the section name only. The live website is not changed by a draft.
 - The activity log starts when the script runs and does not record sign-ins. Repeated draft edits by one person within 10 minutes count as one entry. People with SQL Editor access can change it.
 
+**Explore cards:** *Publication → About the Journal → Explore cards* controls the cards on `/publication`. Hide, remove, add, edit or reorder them, then publish. With every card hidden or removed, the section disappears. This does not remove the linked page, its menu link or its search results.
+
 ## Deployment
 - Cloudflare Workers (current host) and Netlify: `_redirects` included. `.assetsignore` stops Cloudflare publishing `supabase/`, `docs/`, `server.js` and this README. Other hosts need their own rule for these.
 - After deploying, check that `/supabase/schema.sql` returns "not found" and that `/publication` still loads.
