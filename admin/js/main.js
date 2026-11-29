@@ -156,7 +156,8 @@ async function authorize() {
 
 function isInvitationCallback() {
   const params = new URLSearchParams(location.hash.replace(/^#/, ''));
-  return ['invite', 'recovery'].includes(params.get('type'));
+  const callbackType = window.cpsAuthCallbackType || params.get('type') || '';
+  return ['invite', 'recovery'].includes(callbackType);
 }
 
 async function setupInvitedPassword() {
