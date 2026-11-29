@@ -59,14 +59,15 @@ export async function usersPage(root) {
         const address = email.value.trim();
         if (!address) throw new Error('Enter an email address.');
         if (admins.some((u) => u.email.toLowerCase() === address.toLowerCase())) throw new Error('That person already has access. Change their role in the list.');
-        await run(db.rpc('cps_set_admin', { p_email: address, p_role: newRole }));
-        toast('Access granted.'); await load();
+        const { data, error } = await db.functions.invoke('invite-admin', { body: { email: address, role: newRole } });
+        if (error) throw error;
+        toast(data?.message || 'Invitation sent.'); email.value = ''; await load();
       });
     } },
     h('h2', {}, 'Give someone access'),
-    h('p', { class: 'muted' }, 'First create or invite their sign-in account in Supabase → Authentication → Users, and check that the email is really theirs. An invited person must accept the invitation first. Passwords are managed there, not here.'),
+    h('p', { class: 'muted' }, 'Send an invitation by email. The recipient can accept it and set up their password; the selected role is assigned automatically. Only super admins can send invitations.'),
     h('div', { class: 'toolbar' }, labelled('Email address', email), labelled('Role', select(ROLES, newRole, (v) => { newRole = v; }))),
-    h('div', { class: 'row' }, h('button', { type: 'submit', class: 'btn-a btn-a--primary' }, 'Give access')));
+    h('div', { class: 'row' }, h('button', { type: 'submit', class: 'btn-a btn-a--primary' }, 'Send invitation')));
 
     const chosen = new Set(granted.map((g) => `${g.role}:${g.permission}`));
     const box = (role, key, label) => h('input', { type: 'checkbox', 'aria-label': `${ROLE_LABEL[role]}: ${label}`, checked: role === 'super_admin' || chosen.has(`${role}:${key}`), disabled: role === 'super_admin',
