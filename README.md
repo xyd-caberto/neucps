@@ -97,8 +97,9 @@ Limits:
 - The activity log starts when the script runs and does not record sign-ins. Repeated draft edits by one person within 10 minutes count as one entry. People with SQL Editor access can change it.
 
 ## Deployment
-- Netlify / Cloudflare Pages: `_redirects` included.
-- Apache: `.htaccess` included.
+- Cloudflare Workers (current host) and Netlify: `_redirects` included. `.assetsignore` stops Cloudflare publishing `supabase/`, `docs/`, `server.js` and this README. Other hosts need their own rule for these.
+- After deploying, check that `/supabase/schema.sql` returns "not found" and that `/publication` still loads.
+- Apache: needs rewrite rules matching `_redirects` (no `.htaccess` file is in this repository).
 - nginx: `location ~ ^/(publication|readings|videos|programs)(/|$) { try_files /app.html =404; }` and `error_page 404 /404.html;`
 - GitHub Pages: no rewrites; copy `app.html` to `404.html` as a workaround (routes work, but with a 404 status).
 - On static hosts, unknown IDs inside valid sections show the in-app 404 with HTTP 200 (marked `noindex`).

@@ -708,6 +708,8 @@ address { font-style: normal; }
 .error-page h1::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 64px; height: 4px; transform: translateX(-50%); border-radius: 2px; background: linear-gradient(90deg, var(--gold) 0 50%, var(--red) 50% 100%); }
 .error-page p:not(.error-code) { max-width: 36rem; margin-inline: auto; color: var(--text-muted); }
 
+/* The routed page keeps the footer below the screen while its content loads, so nothing jumps. */
+#app { min-height: 100vh; }
 .loading { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 50vh; }
 .loading__dot { width: 12px; height: 12px; border-radius: 50%; background: var(--blue); animation: pulse 1s var(--ease) infinite; }
 .loading__dot:nth-child(2) { animation-delay: .15s; background: var(--gold); }

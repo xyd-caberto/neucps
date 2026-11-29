@@ -2,7 +2,7 @@
    Client-side router (History API, no dependencies).
    The server maps /publication, /readings, /videos and
    /programs (and everything below them) to app.html – see
-   server.js, .htaccess and _redirects.
+   server.js and _redirects.
    ========================================================= */
 import * as V from './views.js';
 import { esc } from './components.js';
