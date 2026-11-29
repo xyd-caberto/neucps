@@ -154,6 +154,42 @@ async function authorize() {
   await route();
 }
 
+function isInvitationCallback() {
+  const params = new URLSearchParams(location.hash.replace(/^#/, ''));
+  return ['invite', 'recovery'].includes(params.get('type'));
+}
+
+async function setupInvitedPassword() {
+  $('login').hidden = true;
+  $('app').hidden = true;
+  $('inviteSetup').hidden = false;
+  const message = $('invitePasswordMessage');
+  const form = $('invitePasswordForm');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const password = $('invitePassword').value;
+    const confirm = $('invitePasswordConfirm').value;
+    if (password.length < 8) { message.textContent = 'Use at least 8 characters.'; return; }
+    if (password !== confirm) { message.textContent = 'The passwords do not match.'; return; }
+    const btn = form.querySelector('button');
+    btn.disabled = true; btn.textContent = 'Saving…'; message.textContent = '';
+    try {
+      const { data: { session }, error: sessionError } = await db.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!session) throw new Error('This invitation link is invalid or has expired. Ask a super admin to send a new invitation.');
+      const { error } = await db.auth.updateUser({ password });
+      if (error) throw error;
+      $('inviteSetup').hidden = true;
+      history.replaceState(null, '', location.pathname + location.search);
+      $('invitePassword').value = ''; $('invitePasswordConfirm').value = '';
+      await authorize();
+    } catch (error) {
+      message.textContent = errorText(error);
+    } finally {
+      btn.disabled = false; btn.textContent = 'Save password and continue';
+    }
+  });
+}
 function init() {
   if (!db) { showLogin('Unable to connect to Supabase. Check your connection and refresh the page.'); return; }
   $('collapseBtn').append(icon('collapse')); $('menuBtn').append(icon('menu'));
@@ -189,6 +225,7 @@ function init() {
   });
   // Signed out in another tab, or the session expired.
   db.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT' && state.user) setTimeout(() => showLogin('You have been signed out.'), 0); });
-  authorize().catch((e) => showLogin(errorText(e)));
+  if (isInvitationCallback()) setupInvitedPassword();
+  else authorize().catch((e) => showLogin(errorText(e)));
 }
 init();
