@@ -11,7 +11,7 @@ In the Supabase project used by NEU CPS, run `supabase/admin-invitations.sql` on
 Deploy `supabase/functions/invite-admin/index.ts` as a function named `invite-admin` using the Supabase CLI:
 
 ```sh
-supabase functions deploy invite-admin --project-ref r ieftgabdzqlackjmgiu
+supabase functions deploy invite-admin --project-ref rietgabdzqlackjmgiu
 ```
 
 Use the actual project ref with no spaces: `rieftgabdzqlackjmgiu`.
