@@ -19,8 +19,12 @@ const JOURNAL_LINKS = [
 ];
 const journalNav = (current, exact = true) => `<nav class="subnav" aria-label="Kaningningan Journal"><div class="container"><ul>${JOURNAL_LINKS.map(([label, href]) => `<li><a href="${href}"${href !== current ? '' : exact ? ' aria-current="page"' : ' class="is-current"'}>${label}</a></li>`).join('')}</ul></div></nav>`;
 
-const page = ({ title, lead, crumbs, body, after, subnav = '' }) => ({
+/* description, image and type feed search results and link previews (js/cms-site.js). */
+const page = ({ title, lead, crumbs, body, after, subnav = '', description, image, type }) => ({
   title: `${title} | ${SITE}`,
+  description: description || lead,
+  image,
+  type,
   html: ui.pageHero({ title, lead, crumbs }) + subnav + body,
   after,
 });
@@ -59,7 +63,7 @@ export async function publicationHome() {
     </section>
     ${j.blocks?.length ? ui.section({ body: ui.blocks(j.blocks) }) : ''}
     ${ui.section({ id: 'explore', eyebrow: 'Publication', title: 'Explore', body: explore, alt: true })}`;
-  return page({ title: j.title || 'Kaningningan Journal', crumbs: [{ label: 'Publication' }], body, subnav: journalNav('/publication') });
+  return page({ title: j.title || 'Kaningningan Journal', crumbs: [{ label: 'Publication' }], body, description: (j.about || [])[0], subnav: journalNav('/publication') });
 }
 
 export async function editorialBoard() {
@@ -70,7 +74,7 @@ export async function editorialBoard() {
     href: ui.safeUrl(m.profileUrl), external: true, cta: m.profileUrl ? 'View profile' : '',
   }));
   const body = ui.section({ title: 'Members', eyebrow: 'Editorial Board', body: (d.intro ? `<p class="section-intro">${esc(d.intro)}</p>` : '') + (cards.length ? ui.grid(cards, 'people') : ui.emptyState('No members yet', 'The Editorial Board will be listed here.')) });
-  return page({ title: 'Editorial Board', crumbs: [PUBLICATION, { label: 'Editorial Board' }], body, subnav: journalNav('/publication/editorial-board') });
+  return page({ title: 'Editorial Board', description: d.intro || 'Members of the Editorial Board of the Kaningningan Journal.', crumbs: [PUBLICATION, { label: 'Editorial Board' }], body, subnav: journalNav('/publication/editorial-board') });
 }
 
 export async function editorialPolicy() {
@@ -85,7 +89,7 @@ export async function editorialPolicy() {
       <div class="policy-content">${d.intro ? `<p class="section-intro">${esc(d.intro)}</p>` : ''}${blocks}${ui.blocks(d.blocks)}${docs ? `<div class="actions">${docs}</div>` : ''}</div>
     </div>`,
   });
-  return page({ title: 'Editorial Policy', crumbs: [PUBLICATION, { label: 'Editorial Policy' }], body, subnav: journalNav('/publication/editorial-policy') });
+  return page({ title: 'Editorial Policy', description: 'Publication ethics, peer review and submission policies of the Kaningningan Journal.', crumbs: [PUBLICATION, { label: 'Editorial Policy' }], body, subnav: journalNav('/publication/editorial-policy') });
 }
 
 /* ----- Volumes ----- */
@@ -97,7 +101,7 @@ export async function volumesIndex() {
     kicker: `Volume ${v.number} · ${v.year}`, title: v.title, text: v.description, cta: 'View Volume', flash: true,
   }));
   const body = ui.section({ title: 'All Volumes', eyebrow: 'Journal', body: cards.length ? ui.grid(cards, 'cover') : ui.emptyState('No volumes yet', 'Journal volumes will be published here.') });
-  return page({ title: 'Volumes and Issues', crumbs: [PUBLICATION, { label: 'Volumes' }], body, subnav: journalNav('/publication/volumes') });
+  return page({ title: 'Volumes and Issues', description: 'Volumes and issues of the Kaningningan Journal.', crumbs: [PUBLICATION, { label: 'Volumes' }], body, subnav: journalNav('/publication/volumes') });
 }
 
 export async function volumeDetail({ volumeId }) {
@@ -127,7 +131,7 @@ export async function volumeDetail({ volumeId }) {
     ${v.blocks?.length ? ui.section({ body: ui.blocks(v.blocks) }) : ''}
     ${ui.section({ id: 'articles', eyebrow: `Volume ${v.number}`, title: 'Articles', alt: true,
       body: (rows.length ? `<div class="article-list">${rows.join('')}</div>` : ui.emptyState('No articles yet', 'Articles in this volume will be published here.')) + ui.pager(prev, next) })}`;
-  return page({ title: `Volume ${v.number}`, lead: `${v.title} · ${v.year}`, subnav: journalNav('/publication/volumes', false), crumbs: [PUBLICATION, { label: 'Volumes', href: '/publication/volumes' }, { label: `Volume ${v.number}` }], body });
+  return page({ title: `Volume ${v.number}`, lead: `${v.title} · ${v.year}`, description: v.description, image: v.cover, subnav: journalNav('/publication/volumes', false), crumbs: [PUBLICATION, { label: 'Volumes', href: '/publication/volumes' }, { label: `Volume ${v.number}` }], body });
 }
 
 export async function volumeArticle({ volumeId, articleId }) {
@@ -152,7 +156,7 @@ export async function volumeArticle({ volumeId, articleId }) {
     </div>`,
   });
   return page({
-    title: a.title, lead: `Volume ${v.number} · ${v.year}`, subnav: journalNav('/publication/volumes', false),
+    title: a.title, description: a.abstract, type: 'article', lead: `Volume ${v.number} · ${v.year}`, subnav: journalNav('/publication/volumes', false),
     crumbs: [PUBLICATION, { label: 'Volumes', href: '/publication/volumes' }, { label: `Volume ${v.number}`, href: base }, { label: 'Article' }], body, after: ui.bindShare,
   });
 }
@@ -163,7 +167,7 @@ export async function booksIndex() {
   const authors = await authorMap();
   const card = bookCard(authors);
   const body = ui.section({ body: ui.listing({ cards: books.map(card), kind: 'cover', label: 'Search books', years: ui.yearsOf(books), heading: 'All Books', empty: ['No books yet', 'Books published by the Center will be listed here.'], noMatch: 'No books match your search.' }) });
-  return page({ title: 'Books', crumbs: [PUBLICATION, { label: 'Books' }], body, after: ui.bindFilter });
+  return page({ title: 'Books', description: 'Books published by the Center for Philippine Studies.', crumbs: [PUBLICATION, { label: 'Books' }], body, after: ui.bindFilter });
 }
 const bookCard = (authors) => (b) => ui.card({
   href: `/publication/books/${encodeURIComponent(b.id)}`,
@@ -195,7 +199,7 @@ export async function bookDetail({ bookId }) {
     ${b.blocks?.length ? ui.section({ body: ui.blocks(b.blocks) }) : ''}
     ${(b.authors || []).length || prev || next ? ui.section({ title: (b.authors || []).length ? 'About the author' + (b.authors.length > 1 ? 's' : '') : '', body: ui.authorList(b.authors, authors) + ui.pager(prev, next) }) : ''}
     ${relatedSection('More Books', 'Books', relatedTo(books, b).map(bookCard(authors)), 'cover')}`;
-  return page({ title: b.title, lead: ui.authorNames(b.authors, authors), crumbs: [PUBLICATION, { label: 'Books', href: '/publication/books' }, { label: 'Book' }], body, after: ui.bindShare });
+  return page({ title: b.title, description: b.description, image: b.cover, lead: ui.authorNames(b.authors, authors), crumbs: [PUBLICATION, { label: 'Books', href: '/publication/books' }, { label: 'Book' }], body, after: ui.bindShare });
 }
 
 /* ================= Readings ================= */
@@ -210,7 +214,7 @@ export async function readingsCategory({ category }) {
     body: `${cat.description ? `<p class="section-intro">${esc(cat.description)}</p>` : ''}
       ${ui.listing({ cards: cat.articles.map(card), kind: 'thumb', label: 'Search articles', years: ui.yearsOf(cat.articles), heading: 'Articles', empty: ['No articles yet', 'Articles in this category will be published here.'], noMatch: 'No articles match your search.' })}`,
   });
-  return page({ title: cat.title, crumbs: [READINGS, { label: cat.title }], body, after: ui.bindFilter });
+  return page({ title: cat.title, description: cat.description, crumbs: [READINGS, { label: cat.title }], body, after: ui.bindFilter });
 }
 const readingCard = (cat, authors) => (a) => ui.card({
   href: `/readings/${cat.slug}/${encodeURIComponent(a.id)}`,
@@ -240,7 +244,7 @@ export async function readingArticle({ category, articleId }) {
     </div>`,
   });
   const related = relatedSection('Related Articles', cat.title, relatedTo(cat.articles, a).map(readingCard(cat, authors)));
-  return page({ title: a.title, lead: ui.authorNames(a.authors, authors), crumbs: [READINGS, { label: cat.title, href: `/readings/${cat.slug}` }, { label: 'Article' }], body: body + related, after: ui.bindShare });
+  return page({ title: a.title, description: a.description, image: a.thumbnail, type: 'article', lead: ui.authorNames(a.authors, authors), crumbs: [READINGS, { label: cat.title, href: `/readings/${cat.slug}` }, { label: 'Article' }], body: body + related, after: ui.bindShare });
 }
 
 /* ================= Videos ================= */
@@ -253,7 +257,7 @@ export async function videoGallery({ category }) {
     body: `${cat.description ? `<p class="section-intro">${esc(cat.description)}</p>` : ''}
       ${ui.listing({ cards: cat.videos.map(videoCard(cat)), kind: 'thumb', label: 'Search videos', years: ui.yearsOf(cat.videos), heading: 'Videos', empty: ['No videos yet', 'Videos in this collection will be shared here.'], noMatch: 'No videos match your search.' })}`,
   });
-  return page({ title: cat.title, crumbs: [VIDEOS, { label: cat.title }], body, after: ui.bindFilter });
+  return page({ title: cat.title, description: cat.description, crumbs: [VIDEOS, { label: cat.title }], body, after: ui.bindFilter });
 }
 const videoCard = (cat) => (v) => ui.card({
   href: `/videos/${cat.slug}/${encodeURIComponent(v.id)}`,
@@ -280,7 +284,7 @@ export async function videoDetail({ category, videoId }) {
     </div>`,
   });
   const related = relatedSection('More Videos', cat.title, relatedTo(cat.videos, v).map(videoCard(cat)));
-  return page({ title: v.title, lead: cat.title, crumbs: [VIDEOS, { label: cat.title, href: `/videos/${cat.slug}` }, { label: 'Video' }], body: body + related, after: ui.bindShare });
+  return page({ title: v.title, description: v.description, image: v.thumbnail, lead: cat.title, crumbs: [VIDEOS, { label: cat.title, href: `/videos/${cat.slug}` }, { label: 'Video' }], body: body + related, after: ui.bindShare });
 }
 
 /* ================= Programs ================= */
@@ -302,20 +306,20 @@ export async function programPage({ slug }) {
   ].join('');
   const onPage = [['description', 'Description'], ['objectives', 'Objectives'], ['activities', 'Activities'], ['photographs', 'Photographs'], ['resources', 'Related Resources']];
   const subnav = `<nav class="subnav" aria-label="On this page"><div class="container"><ul>${onPage.map(([id, label]) => `<li><a href="#${id}">${label}</a></li>`).join('')}</ul></div></nav>`;
-  return page({ title: p.title, lead: p.tagline, crumbs: [{ label: 'Programs', href: '/programs' }, { label: p.title }], body, subnav });
+  return page({ title: p.title, lead: p.tagline, description: p.tagline || [].concat(p.description || [])[0], image: (p.photos || []).find((ph) => ph.src)?.src, crumbs: [{ label: 'Programs', href: '/programs' }, { label: p.title }], body, subnav });
 }
 
 /* ================= Section index pages (/readings, /videos, /programs) ================= */
 export function sectionIndex(key) {
   const cfg = {
-    readings: { title: 'Readings', file: 'readings', list: 'categories', base: '/readings', cta: 'Browse Articles', text: (c) => c.description },
-    videos: { title: 'Videos', file: 'videos', list: 'categories', base: '/videos', cta: 'Browse Videos', text: (c) => c.description },
-    programs: { title: 'Programs', file: 'programs', list: 'programs', base: '/programs', cta: 'View Program', text: (c) => c.tagline },
+    readings: { title: 'Readings', file: 'readings', list: 'categories', base: '/readings', cta: 'Browse Articles', about: 'Readings from the Center for Philippine Studies, grouped by category.', text: (c) => c.description },
+    videos: { title: 'Videos', file: 'videos', list: 'categories', base: '/videos', cta: 'Browse Videos', about: 'Video collections of the Center for Philippine Studies.', text: (c) => c.description },
+    programs: { title: 'Programs', file: 'programs', list: 'programs', base: '/programs', cta: 'View Program', about: 'Programs of the Center for Philippine Studies.', text: (c) => c.tagline },
   }[key];
   return async () => {
     const data = await load(cfg.file);
     const cards = data[cfg.list].map((c) => ui.card({ href: `${cfg.base}/${c.slug}`, title: c.title, text: cfg.text(c), cta: cfg.cta }));
-    return page({ title: cfg.title, crumbs: [{ label: cfg.title }], body: ui.section({ title: `All ${cfg.title}`, eyebrow: cfg.title, body: ui.grid(cards, 'people') }) });
+    return page({ title: cfg.title, description: cfg.about, crumbs: [{ label: cfg.title }], body: ui.section({ title: `All ${cfg.title}`, eyebrow: cfg.title, body: ui.grid(cards, 'people') }) });
   };
 }
 
@@ -350,7 +354,7 @@ export async function bulletinArticle({ slug }) {
     id: 'related', eyebrow: 'Bulletin', title: `More ${kind.label}`, alt: true,
     body: ui.grid(related.map((p) => ui.card({ href: postHref(p), media: p.cover_image ? postMedia(p) : null, kicker: ui.fmtDate(p.published_at), title: p.title, text: p.excerpt, cta: 'Read article' })), 'thumb'),
   }) : '');
-  return page({ title: post.title, crumbs: [BULLETIN, kind, { label: 'Article' }], body, after: ui.bindShare });
+  return page({ title: post.title, description: post.excerpt || String(post.content || '').split(/\n\s*\n/)[0], image: post.cover_image, type: 'article', crumbs: [BULLETIN, kind, { label: 'Article' }], body, after: ui.bindShare });
 }
 
 /* ================= Search ================= */
@@ -370,7 +374,7 @@ export function searchPage() {
       <nav class="pages" id="searchPages" aria-label="Search result pages"></nav>
     </div>`,
   });
-  return page({ title: 'Search', crumbs: [{ label: 'Search' }], body, after: bindSearch });
+  return page({ title: 'Search', description: 'Search the Center for Philippine Studies website.', crumbs: [{ label: 'Search' }], body, after: bindSearch });
 }
 
 /* ================= Errors ================= */

@@ -86,6 +86,7 @@ async function render(pathname, { focus = true, scrollY = null } = {}) {
   announcer.textContent = view.title.split(' | ')[0];
   window.CPS_LAYOUT?.setActive(pathname);
   setRobots(view.notFound || pathname === '/search');
+  window.cpsPageMeta = { description: view.description, image: view.image, type: view.type, notFound: view.notFound };
   window.cpsApplySeo?.();
   view.after?.(app);
   initReveal(app);

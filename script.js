@@ -45,6 +45,17 @@
     if (!header.contains(e.target)) { setNav(false); setSearch(false); }
     if (!e.target.closest('.has-dropdown')) closeAll();
   });
+  /* The open mobile menu sits before its button in the page, so Tab is steered:
+     button -> menu items -> on to the page (and back again with Shift). */
+  header.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || !nav.classList.contains('is-open')) return;
+    const stops = [...nav.querySelectorAll('a[href], button')].filter((n) => getComputedStyle(n).visibility !== 'hidden');
+    if (!stops.length) return;
+    const at = document.activeElement;
+    if (at === navToggle && !e.shiftKey) { e.preventDefault(); stops[0].focus(); }
+    else if (at === stops[0] && e.shiftKey) { e.preventDefault(); navToggle.focus(); }
+    else if (at === stops[stops.length - 1] && !e.shiftKey) { setNav(false); closeAll(); navToggle.focus(); } // Tab then continues after the button
+  });
   // Tabbing past the open mobile menu closes it.
   header.addEventListener('focusout', (e) => { if (e.relatedTarget && !header.contains(e.relatedTarget)) { setNav(false); setSearch(false); } });
   window.matchMedia('(min-width: 1181px)').addEventListener('change', () => { setNav(false); closeAll(); });

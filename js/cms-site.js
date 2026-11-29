@@ -218,35 +218,52 @@
   /* ---------- SEO ---------- */
   let seoDoc = null;
   const keyOf = (path) => (String(path || '').trim().replace(/index\.html$/, '').replace(/\.html$/, '').replace(/(.)\/+$/, '$1') || '/');
-  const originals = new Map();
+  const initialDescription = document.head.querySelector('meta[name="description"]')?.content || '';
+  const SHARE_IMAGE = '/assets/banner-1600.webp'; // used when neither the page nor the SEO settings name one
   function meta(attr, name, value) {
     let node = document.head.querySelector(`meta[${attr}="${name}"]`);
-    if (!originals.has(name)) originals.set(name, node ? node.content : null);
-    const next = value || originals.get(name);
-    if (!next) { if (node && originals.get(name) === null) node.remove(); return; }
+    if (!value) { node?.remove(); return; }
     if (!node) { node = document.createElement('meta'); node.setAttribute(attr, name); document.head.append(node); }
-    node.content = next;
+    node.content = value;
   }
-  /* Runs on load and again after each routed page (js/router.js), which resets the title first. */
+  /* A tidy, single-line summary for search results and link previews. */
+  const summarise = (text) => {
+    const s = String(text || '').replace(/\s+/g, ' ').trim();
+    return s.length > 160 ? `${s.slice(0, 157).replace(/\s+\S*$/, '')}…` : s;
+  };
+  /* The address search engines should keep: no query, no #section, one spelling per page. */
+  function canonical(wanted) {
+    let node = document.head.querySelector('link[rel="canonical"]');
+    if (!wanted) { node?.remove(); return; }
+    if (!node) { node = document.createElement('link'); node.rel = 'canonical'; document.head.append(node); }
+    node.href = location.origin + (location.pathname.replace(/index\.html$/, '').replace(/(.)\/+$/, '$1') || '/');
+  }
+  /* Runs on load, again once the saved settings arrive, and after each routed page.
+     js/router.js sets the title and window.cpsPageMeta first. Saved SEO settings win. */
   function applySeo() {
-    if (!seoDoc) return;
-    const rule = (seoDoc.pages || []).find((r) => keyOf(r.path) === keyOf(location.pathname)) || {};
+    const page = window.cpsPageMeta || (document.querySelector('main > .error-page') ? { notFound: true } : {});
+    const rule = (seoDoc?.pages || []).find((r) => keyOf(r.path) === keyOf(location.pathname)) || {};
     if (rule.title) document.title = rule.title;
-    const description = rule.description || (originals.get('description') ?? document.head.querySelector('meta[name="description"]')?.content);
+    const description = rule.description || summarise(page.description) || initialDescription;
+    const image = safe(rule.shareImage || page.image || seoDoc?.shareImage) || SHARE_IMAGE;
     meta('name', 'description', description);
-    const image = safe(rule.shareImage || seoDoc.shareImage);
-    meta('property', 'og:title', rule.title || document.title);
+    meta('property', 'og:site_name', 'Center for Philippine Studies');
+    meta('property', 'og:title', document.title);
     meta('property', 'og:description', description);
-    meta('property', 'og:type', 'website');
-    meta('property', 'og:url', location.origin + location.pathname);
-    meta('property', 'og:image', image ? new URL(image, location.origin).href : '');
+    meta('property', 'og:type', page.type || 'website');
+    meta('property', 'og:url', page.notFound ? '' : location.origin + location.pathname);
+    meta('property', 'og:image', new URL(image, location.origin).href);
+    meta('name', 'twitter:card', 'summary_large_image');
+    canonical(!page.notFound);
     document.head.querySelector('meta[name="robots"][data-cms]')?.remove();
-    if (seoDoc.hideSite || rule.noindex) {
+    if (seoDoc?.hideSite || rule.noindex) {
       const robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex'; robots.dataset.cms = ''; document.head.append(robots);
     }
   }
   window.cpsApplySeo = applySeo;
   function seo(s) { seoDoc = s; applySeo(); }
+  // The routed shell waits for the router; other pages are ready now.
+  if (!document.getElementById('app')) applySeo();
 
   let moved = false;
   for (const type of ['wheel', 'touchstart', 'keydown', 'mousedown']) window.addEventListener(type, () => { moved = true; }, { once: true, passive: true });
