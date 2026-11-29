@@ -114,7 +114,8 @@
 
   form.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(typing); go({ q: input.value, page: 1 }, { replace: true }); });
   input.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => go({ q: input.value, page: 1 }, { replace: true }), 250); });
-  chips.forEach((chip) => chip.addEventListener('click', () => go({ category: chip.dataset.category, page: 1 })));
+  // A filter button also applies any search still waiting to run, so typed text is never lost.
+  chips.forEach((chip) => chip.addEventListener('click', () => { clearTimeout(typing); go({ category: chip.dataset.category, q: input.value, page: 1 }); }));
   window.addEventListener('popstate', () => { view = read(); input.value = view.q; draw(); });
   window.addEventListener('hashchange', revealSection);
 
