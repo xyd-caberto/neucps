@@ -157,7 +157,15 @@
     if (copy && a.overview) { copy.querySelectorAll('p:not(.eyebrow)').forEach((p) => p.remove()); copy.append(...a.overview.map((t) => el('p', '', t))); }
     if (a.pillars) document.querySelectorAll('.pillar').forEach((node, i) => { node.hidden = !a.pillars[i]; if (a.pillars[i]) { text(node.querySelector('h3'), a.pillars[i].title); text(node.querySelector('p'), a.pillars[i].text || ''); } });
     const mv = document.querySelectorAll('.mv-card p');
-    text(mv[0], a.mission); text(mv[1], a.vision);
+    [a.mission, a.vision].forEach((value, i) => {
+      const node = mv[i];
+      if (!node || value === undefined) return;
+      const content = window.cpsBlocks.sanitize(value);
+      const wrapper = document.createElement('div');
+      wrapper.className = node.className;
+      wrapper.append(content);
+      node.replaceWith(wrapper);
+    });
     const list = (id, rows, wrap, build) => {
       const container = q(`#${id} .container`);
       if (!container || !rows?.length) return;
