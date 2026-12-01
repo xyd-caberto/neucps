@@ -182,7 +182,7 @@
     const list = (id, rows, wrap, build) => {
       const container = q(`#${id} .container`);
       if (!container || !rows?.length) return;
-      container.querySelectorAll('.empty-card, .cards, .timeline').forEach((n) => n.remove());
+      container.querySelectorAll('.empty-card, .cards, .timeline, .goals-list').forEach((n) => n.remove());
       wrap.append(...rows.map(build)); container.append(wrap);
     };
     list('goals', a.goals, el('ol', 'goals-list'), (goal, index) => {
