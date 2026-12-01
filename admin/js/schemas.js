@@ -63,6 +63,7 @@ export const SINGLES = {
     F('lead', 'Page introduction'), F('heading', 'Overview heading', 'text', { required: true }), F('overview', 'Overview', 'richtext'),
     F('pillars', 'Pillars (first three keep their icons)', 'repeater', { noun: 'pillar', max: 3, fields: [F('title', 'Title', 'text', { required: true }), F('text', 'Text')] }),
     F('mission', 'Mission', 'richtext'), F('vision', 'Vision', 'richtext'),
+    F('goals', 'Goals', 'repeater', { noun: 'goal', fields: [F('text', 'Goal', 'richtext', { required: true })] }),
     F('board', 'Board of Advisors', 'repeater', { noun: 'advisor', fields: [F('name', 'Name', 'text', { required: true }), F('position', 'Position'), F('affiliation', 'Affiliation'), F('photo', 'Photo', 'image')] }),
     F('timeline', 'Timeline', 'repeater', { noun: 'milestone', fields: [F('date', 'Year or date', 'text', { required: true }), F('title', 'Title', 'text', { required: true }), F('text', 'Details', 'richtext'), F('image', 'Image', 'image')] }), blocks] },
   // `defaults` fills the form when the saved page has no such list yet.
