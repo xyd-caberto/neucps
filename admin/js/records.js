@@ -210,7 +210,7 @@ function editor(root, type, existing, action, recovery, restored = false) {
         : h(kind === 'textarea' ? 'textarea' : 'input', { type: kind === 'textarea' ? null : kind, rows: name === 'content' ? 12 : 4, maxlength: max, onInput: (e) => onInput(e.target.value) });
     if (!Array.isArray(kind) && kind !== 'richtext') el.value = (kind === 'time' ? r[name]?.slice(0, 5) : r[name]) || '';
     controls[name] = el;
-    return labelled(label, el);
+    return kind === 'richtext' ? el : labelled(label, el);
   }),
   imageField('Cover image', r.cover_image, r.cover_settings, (src, settings) => { r.cover_image = src || null; r.cover_settings = settings; changed(); },
     state.setup.imageColumns ? '' : 'Run the database setup to save alt text, fit and focal point for this image.', { adjust: state.setup.imageColumns }),
