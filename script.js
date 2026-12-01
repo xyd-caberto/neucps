@@ -151,14 +151,15 @@
      Slides can be replaced after load (js/home-cms.js), which announces 'cps:slides-changed'.
      Each slide may set its own time with data-duration (seconds). */
   const carousel = document.querySelector('.carousel');
-  if (carousel) initCarousel(carousel); // only present on the home page
+  if (carousel) initCarousel(carousel); // homepage carousel
+  window.cpsInitCarousel = initCarousel;
 
-  function initCarousel(carousel) {
-    const dotsWrap = document.getElementById('carouselDots');
-    const prevBtn = document.getElementById('carouselPrev');
-    const nextBtn = document.getElementById('carouselNext');
-    const pauseBtn = document.getElementById('carouselPause');
-    const track = document.getElementById('carouselTrack');
+  function initCarousel(carousel, prefix = '') {
+    const dotsWrap = document.getElementById(prefix + 'carouselDots');
+    const prevBtn = document.getElementById(prefix + 'carouselPrev');
+    const nextBtn = document.getElementById(prefix + 'carouselNext');
+    const pauseBtn = document.getElementById(prefix + 'carouselPause');
+    const track = document.getElementById(prefix + 'carouselTrack');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     let slides = [];
     let dots = [];
