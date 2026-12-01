@@ -308,13 +308,6 @@ export async function programPage({ slug }) {
           <img class="slide-img" src="${esc(ui.safeUrl(ph.src))}" alt="${esc(ph.srcSettings?.alt || ph.caption || p.title)}" ${ph.srcSettings && Object.keys(ph.srcSettings).length ? `data-cms-image="${esc(JSON.stringify(ph.srcSettings))}"` : ''} ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>
         </article>`).join('')}
       </div>
-      <div class="hero-overlay">
-        <div class="hero-content">
-          <p class="hero-eyebrow">Center for Philippine Studies</p>
-          <h1 class="hero-title">${esc(p.title)}</h1>
-          ${p.tagline ? `<p class="hero-tagline">${esc(p.tagline)}</p>` : ''}
-        </div>
-      </div>
       <button class="carousel-arrow carousel-arrow--prev" id="programCarouselPrev" type="button" aria-label="Previous photograph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
       <button class="carousel-arrow carousel-arrow--next" id="programCarouselNext" type="button" aria-label="Next photograph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       <div class="carousel-controls">
