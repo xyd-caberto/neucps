@@ -51,7 +51,7 @@ export const COLLECTIONS = {
   programs: {
     key: 'programs', list: 'programs', idKey: 'slug', noun: 'program', summary: (x) => x.tagline, route: (id) => `/programs/${id}`,
     fields: [title, F('tagline', 'Tagline'), F('description', 'Description', 'richtext'), F('objectives', 'Objectives', 'lines'), F('activities', 'Activities', 'lines'),
-      F('photos', 'Photographs', 'repeater', { noun: 'photograph', fields: [F('src', 'Image', 'image'), F('caption', 'Caption')] }),
+      F('photos', 'Carousel images', 'repeater', { noun: 'slide image', note: 'Images displayed in this program’s full-screen carousel. Add an image for each slide, optionally add a caption, and use Move up / Move down to change the order. Upload an image or choose one from the Media Library.', fields: [F('src', 'Slide image', 'image', { required: true }), F('caption', 'Caption (optional)')] }),
       F('resources', 'Related resources', 'repeater', { noun: 'resource', fields: [F('label', 'Label', 'text', { required: true }), F('file', 'File', 'file'), F('url', 'Or a link', 'url')] }), blocks],
   },
 };
