@@ -102,7 +102,7 @@
       summary.setAttribute('aria-label', `Details: ${event.title}`);
       details.append(summary);
       if (event.cover_image) details.append(image(event.cover_image, event.cover_settings, 'event-image'));
-      if (event.description) details.append(el('p', '', event.description));
+      if (event.description) { const description = el('div', 'prose'); description.append(window.cpsBlocks.sanitize(event.description)); details.append(description); }
       body.append(details);
     }
     card.append(badge, body);
