@@ -205,6 +205,8 @@
 .cms .rte-toolbar select{width:auto;min-height:34px;padding:.2rem .5rem;font-size:.85rem}
 .rte-btn{min-height:34px;min-width:34px;padding:0 .6rem;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--blue);font:700 .82rem var(--font-body);cursor:pointer}
 .rte-btn:hover{border-color:var(--blue)}
+.rte-btn[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.rte-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .rte-surface{min-height:140px;max-height:480px;overflow:auto;padding:.75rem .9rem}
 .rte-surface table{width:100%}
 .block-list{display:grid;gap:.6rem;min-width:0}

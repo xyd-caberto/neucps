@@ -119,10 +119,10 @@
   const BUILD = {
     richtext: (b) => rich(b.html),
     banner: (b) => el('div', 'cms-banner', picture(b.image, b.imageSettings, 'cms-banner__media'),
-      el('div', 'cms-banner__body', text('h2', b.heading), text('p', b.text), link(b.buttonLabel, b.buttonUrl, 'btn btn-primary'))),
+      el('div', 'cms-banner__body', text('h2', b.heading), rich(b.text), link(b.buttonLabel, b.buttonUrl, 'btn btn-primary'))),
     cards: (b) => el('div', 'cards cards--people', ...items(b).map((c) => el('article', 'card',
       picture(c.image, c.imageSettings, 'card-media', c.title),
-      el('div', 'card-body', text('h3', c.title), text('p', c.text), link(c.linkLabel || 'Read more', c.url, 'card-link'))))),
+      el('div', 'card-body', text('h3', c.title), rich(c.text), link(c.linkLabel || 'Read more', c.url, 'card-link'))))),
     callout: (b) => el('aside', `cms-callout cms-callout--${b.tone === 'important' ? 'important' : 'info'}`, text('h3', b.heading), rich(b.html)),
     gallery: (b) => el('div', 'cms-gallery', ...items(b).filter((g) => safeSrc(g.image)).map((g) => el('figure', '',
       picture(g.image, g.imageSettings, 'card-media card-media--wide', g.caption), text('figcaption', g.caption)))),
