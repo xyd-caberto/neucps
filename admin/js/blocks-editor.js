@@ -6,8 +6,8 @@ import { clone } from './model.js';
 const F = (name, label, type = 'text', extra = {}) => ({ name, label, type, ...extra });
 export const BLOCKS = {
   richtext: { label: 'Rich text', fields: [F('html', 'Text', 'richtext')] },
-  banner: { label: 'Banner', fields: [F('heading', 'Heading'), F('text', 'Text', 'textarea'), F('image', 'Image', 'image'), F('buttonLabel', 'Button text'), F('buttonUrl', 'Button link', 'url')] },
-  cards: { label: 'Cards', fields: [F('items', 'Cards', 'repeater', { noun: 'card', fields: [F('title', 'Title', 'text', { required: true }), F('text', 'Text', 'textarea'), F('image', 'Image', 'image'), F('url', 'Link', 'url'), F('linkLabel', 'Link text')] })] },
+  banner: { label: 'Banner', fields: [F('heading', 'Heading'), F('text', 'Text', 'richtext'), F('image', 'Image', 'image'), F('buttonLabel', 'Button text'), F('buttonUrl', 'Button link', 'url')] },
+  cards: { label: 'Cards', fields: [F('items', 'Cards', 'repeater', { noun: 'card', fields: [F('title', 'Title', 'text', { required: true }), F('text', 'Text', 'richtext'), F('image', 'Image', 'image'), F('url', 'Link', 'url'), F('linkLabel', 'Link text')] })] },
   callout: { label: 'Callout', fields: [F('tone', 'Style', 'select', { options: [['info', 'Information'], ['important', 'Important']] }), F('heading', 'Heading'), F('html', 'Text', 'richtext')] },
   gallery: { label: 'Gallery', fields: [F('items', 'Pictures', 'repeater', { noun: 'picture', fields: [F('image', 'Image', 'image'), F('caption', 'Caption')] })] },
   imagetext: { label: 'Image and text', fields: [F('heading', 'Heading'), F('image', 'Image', 'image'), F('side', 'Image position', 'select', { options: [['left', 'Left'], ['right', 'Right']] }), F('html', 'Text', 'richtext')] },
