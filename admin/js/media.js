@@ -167,6 +167,10 @@ function library({ kind = '', onPick }) {
         h('p', {}, `Dimensions: ${asset.width ? `${asset.width} × ${asset.height} px` : 'not recorded'} · Size: ${formatSize(asset.size_bytes)}`),
         h('p', {}, h('a', { href: asset.url, target: '_blank', rel: 'noopener' }, 'Open original file')))),
       actions: [
+        kindOf(asset.mime_type) === 'image' ? button('Crop / resize', (e) => busy(e.target, async () => {
+          const created = await cropDialog(asset.url, asset.name);
+          if (created) { toast('Edited image saved as a new file. The original is unchanged.'); m.close(); await reload(); }
+        })) : null,
         !can('media.delete') ? null : button('Delete', (e) => busy(e.target, async () => { if (await removeAsset(asset)) { m.close(); await reload(); } }), 'danger'),
         button('Save details', (e) => busy(e.target, async () => {
           await run(db.from('media_assets').update({ name: name.value.trim() || asset.name, alt: alt.value.trim(), folder: folder.value.trim() || 'general' }).eq('id', asset.id));
@@ -353,7 +357,15 @@ export function imageField(label, value, settings, onChange, note, { adjust = tr
   const emit = () => { onChange(src, cfg); draw(); };
   const setSrc = (url, alt) => { src = url; if (alt && !cfg.alt) cfg.alt = alt; emit(); };
   const file = h('input', { type: 'file', accept: ACCEPT('image'), hidden: true });
-  file.addEventListener('change', () => busy(null, async () => { if (file.files[0]) { const a = await upload(file.files[0]); toast('Image uploaded. Save to apply it.'); setSrc(a.url); } file.value = ''; }));
+  file.addEventListener('change', () => busy(null, async () => {
+    try {
+      if (file.files[0]) {
+        const a = await upload(file.files[0]);
+        toast('Image uploaded. Save to apply it.');
+        setSrc(a.url, a.alt);
+      }
+    } finally { file.value = ''; }
+  }));
   function draw() {
     const shownSrc = src && !/^(https?:)?\//.test(src) ? `/${src}` : src;
     const img = src ? h('img', { src: shownSrc, alt: cfg.alt || 'Selected image' }) : null;
