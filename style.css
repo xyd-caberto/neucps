@@ -1012,3 +1012,12 @@ section[hidden] { display: none; }
 .pages:empty { display: none; }
 .cms-video { margin: 0; }
 .cms-video figcaption { margin-top: .5rem; font-size: .9rem; color: var(--text-muted); }
+
+
+/* About page goals */
+.goals-list { display: grid; gap: 1rem; max-width: 900px; margin: 1.5rem auto 0; padding: 0; list-style: none; counter-reset: goals; }
+.goals-list__item { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); align-items: start; gap: 1rem; padding: 1.2rem 1.35rem; background: var(--white); border: 1px solid var(--border); border-left: 3px solid var(--blue); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.goals-list__number { display: grid; place-items: center; width: 2.7rem; height: 2.7rem; color: var(--blue); background: var(--light-blue); border-radius: 10px; font-weight: 800; font-size: .95rem; }
+.goals-list__text { color: var(--text-muted); line-height: 1.65; padding-top: .25rem; }
+.goals-list__text p { margin: 0; }
+@media (max-width: 480px) { .goals-list__item { grid-template-columns: 2.5rem minmax(0, 1fr); gap: .75rem; padding: 1rem; } .goals-list__number { width: 2.35rem; height: 2.35rem; } }
