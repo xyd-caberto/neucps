@@ -343,12 +343,17 @@ export async function bulletinArticle({ slug }) {
   const { data: others } = await feed().eq('category', post.category).order('published_at', { ascending: false }).limit(20);
   const related = (others || []).filter((p) => p.slug !== post.slug && p.slug && window.cpsVisibility.isLive(p)).slice(0, 3);
   const cover = ui.safeUrl(post.cover_image);
+  const postContent = String(post.content || '');
+  // New articles use sanitized rich HTML; legacy plain-text articles keep their paragraph layout.
+  const renderedPostContent = /<\/?[a-z][^>]*>/i.test(postContent)
+    ? window.cpsBlocks.sanitizeToString(postContent)
+    : ui.paragraphs(postContent.split(/\n\s*\n/).filter((t) => t.trim()));
   const body = ui.section({
     body: `<article class="article">
       ${cover ? `<figure class="article-cover"><img src="${esc(cover)}" alt="${esc(post.cover_settings?.alt || '')}"${post.cover_settings && Object.keys(post.cover_settings).length ? ` data-cms-image="${esc(JSON.stringify(post.cover_settings))}"` : ''}></figure>` : ''}
       ${ui.metaList([['Published', ui.fmtDate(post.published_at || post.publish_at)], ['Category', kind.label]])}
       ${post.excerpt ? `<p class="lead-text">${esc(post.excerpt)}</p>` : ''}
-      <div class="prose">${ui.paragraphs(String(post.content || '').split(/\n\s*\n/).filter((t) => t.trim()))}</div>
+      <div class="prose">${renderedPostContent}</div>
       ${ui.blocks(post.blocks)}
       <div class="actions"><a class="btn btn-outline" href="${kind.href}">More ${kind.label.toLowerCase()}</a>${ui.shareButton('article', true)}</div>
     </article>`,

@@ -3,7 +3,7 @@ import { db, state, h, button, confirmDialog, toast, busy, run, loading, empty, 
 import { imageField } from './media.js';
 import { slugify, uniqueId } from './model.js';
 import { previewCard } from './preview.js';
-import { blocksField, validateBlocks } from './blocks-editor.js';
+import { blocksField, richTextField, validateBlocks } from './blocks-editor.js';
 import { createAutosave } from './autosave.js';
 import { showHistory } from './history.js';
 
@@ -33,7 +33,7 @@ export const TYPES = {
     statuses: [['draft', 'Draft'], ['published', 'Published'], ['archived', 'Archived']],
     blank: () => ({ title: '', slug: '', category: 'news', excerpt: '', content: '', status: 'draft', cover_image: null, cover_settings: {} }),
     meta: (r) => `${r.category === 'news' ? 'News' : 'Announcement'} · Updated ${formatDate(r.updated_at)}`,
-    fields: [['title', 'Title *', 'text', 180], ['category', 'Type', [['news', 'News'], ['announcement', 'Announcement']]], ['slug', 'URL slug *', 'text', 200], ['excerpt', 'Short summary', 'textarea', 400], ['content', 'Article text', 'textarea']],
+    fields: [['title', 'Title *', 'text', 180], ['category', 'Type', [['news', 'News'], ['announcement', 'Announcement']]], ['slug', 'URL slug *', 'text', 200], ['excerpt', 'Short summary', 'textarea', 400], ['content', 'Article text', 'richtext']],
   },
   events: {
     table: 'events', title: 'Events and Calendar', lead: 'Plan events and publish them to the homepage.', noun: 'event', off: 'cancelled', offLabel: 'Cancel event',
@@ -206,10 +206,11 @@ function editor(root, type, existing, action, recovery, restored = false) {
       if (name === 'title' && type === 'bulletin' && !slugTouched) { r.slug = slugify(value); controls.slug.value = r.slug; }
     };
     const el = Array.isArray(kind) ? select(kind, r[name], onInput)
-      : h(kind === 'textarea' ? 'textarea' : 'input', { type: kind === 'textarea' ? null : kind, rows: name === 'content' ? 12 : 4, maxlength: max, onInput: (e) => onInput(e.target.value) });
-    if (!Array.isArray(kind)) el.value = (kind === 'time' ? r[name]?.slice(0, 5) : r[name]) || '';
+      : kind === 'richtext' ? richTextField(label, r[name] || '', onInput)
+        : h(kind === 'textarea' ? 'textarea' : 'input', { type: kind === 'textarea' ? null : kind, rows: name === 'content' ? 12 : 4, maxlength: max, onInput: (e) => onInput(e.target.value) });
+    if (!Array.isArray(kind) && kind !== 'richtext') el.value = (kind === 'time' ? r[name]?.slice(0, 5) : r[name]) || '';
     controls[name] = el;
-    return labelled(label, el);
+    return kind === 'richtext' ? el : labelled(label, el);
   }),
   imageField('Cover image', r.cover_image, r.cover_settings, (src, settings) => { r.cover_image = src || null; r.cover_settings = settings; changed(); },
     state.setup.imageColumns ? '' : 'Run the database setup to save alt text, fit and focal point for this image.', { adjust: state.setup.imageColumns }),
