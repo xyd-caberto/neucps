@@ -22,5 +22,19 @@
   "mission": "To advance the study, preservation, and appreciation of Philippine history, language, culture, and heritage through research, publications, and public programs.",
   "vision": "A community of scholars, students, and citizens who understand and take pride in the Filipino story.",
   "board": [],
-  "timeline": []
+  "timeline": [],
+  "goals": [
+    {
+      "text": "To come up with regular research and publication on Philippine history and culture;"
+    },
+    {
+      "text": "To facilitate intellectual discussions on present issues in the country;"
+    },
+    {
+      "text": "To train aspiring researchers in a more engaged study with indigenous peoples in the Philippines; and"
+    },
+    {
+      "text": "To provide assistance to partner universities abroad in their research pertaining to the Philippines."
+    }
+  ]
 }
