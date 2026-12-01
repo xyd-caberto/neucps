@@ -1017,6 +1017,8 @@ section[hidden] { display: none; }
 /* About page goals */
 .goals-list { display: grid; gap: 1rem; max-width: 900px; margin: 1.5rem auto 0; padding: 0; list-style: none; counter-reset: goals; }
 .goals-list__item { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); align-items: start; gap: 1rem; padding: 1.2rem 1.35rem; background: var(--white); border: 1px solid var(--border); border-left: 3px solid var(--blue); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.goals-list__item { transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-left-color .3s var(--ease); }
+.goals-list__item:hover { transform: translateX(4px); box-shadow: var(--shadow-md); border-left-color: var(--red); }
 .goals-list__number { display: grid; place-items: center; width: 2.7rem; height: 2.7rem; color: var(--blue); background: var(--light-blue); border-radius: 10px; font-weight: 800; font-size: .95rem; }
 .goals-list__text { color: var(--text-muted); line-height: 1.65; padding-top: .25rem; }
 .goals-list__text p { margin: 0; }
