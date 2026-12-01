@@ -29,8 +29,8 @@ export const COLLECTIONS = {
   readings: {
     key: 'readings', groups: 'categories', list: 'articles', idKey: 'id', noun: 'article', route: (id, g) => `/readings/${g}/${id}`,
     summary: (x) => x.date, image: 'thumbnail', ratio: 'thumb',
-    fields: [title, F('authors', 'Authors', 'authors'), F('date', 'Date', 'date'), F('description', 'Short description', 'richtext'),
-      F('body', 'Article text', 'paragraphs'), F('thumbnail', 'Thumbnail', 'image'), F('document', 'Document (PDF)', 'file'), tags, blocks],
+    fields: [title, F('authors', 'Authors', 'authors'), F('date', 'Date', 'date'), F('description', 'Description', 'richtext'),
+      F('body', 'Article text', 'richtext'), F('thumbnail', 'Thumbnail', 'image'), F('document', 'Document (PDF)', 'file'), tags, blocks],
     groupFields: [title, F('description', 'Category description', 'richtext')],
   },
   videos: {
