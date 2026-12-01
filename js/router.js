@@ -89,6 +89,7 @@ async function render(pathname, { focus = true, scrollY = null } = {}) {
   window.cpsPageMeta = { description: view.description, image: view.image, type: view.type, notFound: view.notFound };
   window.cpsApplySeo?.();
   view.after?.(app);
+  if (pathname === '/programs/hamm') { const hero = app.querySelector('.program-hero'); if (hero) window.cpsInitCarousel?.(hero, 'programCarousel'); }
   initReveal(app);
 
   const hashTarget = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));

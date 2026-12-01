@@ -1023,3 +1023,12 @@ section[hidden] { display: none; }
 .goals-list__text { color: var(--text-muted); line-height: 1.65; padding-top: .25rem; }
 .goals-list__text p { margin: 0; }
 @media (max-width: 480px) { .goals-list__item { grid-template-columns: 2.5rem minmax(0, 1fr); gap: .75rem; padding: 1rem; } .goals-list__number { width: 2.35rem; height: 2.35rem; } }
+
+
+/* Full-viewport photo carousel for individual program pages */
+.program-hero.carousel { height: 100vh; height: 100svh; min-height: 560px; max-height: none; }
+.program-hero .hero-overlay { align-items: center; padding-top: 0; }
+.program-hero .hero-content { padding: 1.5rem; }
+.program-hero .hero-eyebrow { color: var(--blue); }
+.program-hero .hero-title { margin-bottom: .5rem; }
+@media (max-width: 640px) { .program-hero.carousel { min-height: 520px; } .program-hero .hero-title { font-size: clamp(2rem, 9vw, 3rem); } }
