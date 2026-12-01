@@ -185,6 +185,14 @@
       container.querySelectorAll('.empty-card, .cards, .timeline').forEach((n) => n.remove());
       wrap.append(...rows.map(build)); container.append(wrap);
     };
+    list('goals', a.goals, el('ol', 'goals-list'), (goal, index) => {
+      const item = el('li', 'goals-list__item');
+      const number = el('span', 'goals-list__number', String(index + 1).padStart(2, '0'));
+      const body = el('div', 'goals-list__text');
+      body.append(window.cpsBlocks.sanitize(goal.text || ''));
+      item.append(number, body);
+      return item;
+    });
     list('board', a.board, el('div', 'cards cards--people'), advisor);
     list('timeline', a.timeline, el('ol', 'timeline'), milestone);
     q('#main .cms-blocks-section')?.remove();
