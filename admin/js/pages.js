@@ -34,7 +34,7 @@ export async function dashboard(root) {
     const list = (title, items, sub, none) => h('section', { class: 'card' }, h('h2', {}, title), items.length
       ? h('ul', { class: 'link-list' }, items.slice(0, 6).map((r) => h('li', {}, h('a', { href: r.href }, h('span', {}, h('strong', {}, r.title), h('small', {}, sub(r))), pill(r.status)))))
       : empty(none, ''));
-    const quick = [['Add bulletin post', '#/bulletin/new', 'news'], ['Add event', '#/events/new', 'calendar'], ['Add reading', '#/collection/readings/new', 'read'], ['Add video', '#/collection/videos/new', 'video'], ['Upload media', '#/media', 'media']];
+    const quick = [['Add bulletin post', '#/bulletin/new', 'news'], ['Add event', '#/events/new', 'calendar'], ['Add reading', '#/collection/readings/new', 'read'], ['Add video', '#/collection/videos/new', 'video'], ['Add carousel images', '#/collection/programs', 'image'], ['Upload media', '#/media', 'media']];
     root.lastChild.replaceWith(h('div', {},
       h('div', { class: 'stats' }, stats.map(([label, n]) => h('div', { class: 'stat' }, h('strong', {}, n), h('span', {}, label)))),
       h('section', { class: 'card' }, h('h2', {}, 'Quick actions'), h('div', { class: 'row' }, quick.map(([label, href, i]) => h('a', { class: 'btn-a btn-a--secondary', href }, icon(i), label)))),
