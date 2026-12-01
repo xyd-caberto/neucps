@@ -65,7 +65,7 @@ export async function publicationHome() {
         <div class="about-copy">
           <p class="eyebrow eyebrow--blue">${esc(j.title)}</p>
           <h2 id="aboutJournalTitle">About the Journal</h2>
-          ${ui.paragraphs(j.about)}
+          ${contentText(j.about)}
         </div>
         <dl class="facts">${facts}</dl>
       </div>
