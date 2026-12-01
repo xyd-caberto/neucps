@@ -40,7 +40,7 @@ export const TYPES = {
     statuses: [['draft', 'Draft'], ['published', 'Published'], ['cancelled', 'Cancelled']],
     blank: () => ({ title: '', event_date: localDate(), start_time: null, end_time: null, location: '', description: '', status: 'draft', cover_image: null, cover_settings: {} }),
     meta: (r) => [day(r.event_date), r.start_time?.slice(0, 5), r.location || 'No venue'].filter(Boolean).join(' · '),
-    fields: [['title', 'Event title *', 'text', 180], ['event_date', 'Date *', 'date'], ['start_time', 'Start time', 'time'], ['end_time', 'End time', 'time'], ['location', 'Venue or location', 'text', 200], ['description', 'Description', 'textarea', 1200]],
+    fields: [['title', 'Event title *', 'text', 180], ['event_date', 'Date *', 'date'], ['start_time', 'Start time', 'time'], ['end_time', 'End time', 'time'], ['location', 'Venue or location', 'text', 200], ['description', 'Description', 'richtext']],
   },
 };
 
