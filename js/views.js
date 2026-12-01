@@ -310,7 +310,7 @@ export async function programPage({ slug }) {
       </div>
       <div class="hero-overlay">
         <div class="hero-content">
-          <p class="hero-eyebrow">${esc(p.title)}</p>
+          <p class="hero-eyebrow">Center for Philippine Studies</p>
           <h1 class="hero-title">${esc(p.title)}</h1>
           ${p.tagline ? `<p class="hero-tagline">${esc(p.tagline)}</p>` : ''}
         </div>
@@ -323,23 +323,21 @@ export async function programPage({ slug }) {
       </div>
       <div class="carousel-fade" aria-hidden="true"></div>
     </section>` : '';
-  const photos = programPhotos.map((ph) => `<figure class="reveal">${ui.media({ src: ph.src, settings: ph.srcSettings, alt: ph.caption, label: 'Photo placeholder', kind: 'wide' })}${ph.caption ? `<figcaption>${esc(ph.caption)}</figcaption>` : ''}</figure>`).join('');
   const resources = (p.resources || []).map((r) => {
     const url = ui.safeUrl(r.file) || ui.safeUrl(r.url);
-    return `<li class="resource-row"><span>${esc(r.label)}</span>${ui.docButton(url, 'Open', { primary: false })}</li>`;
-  }).join('');
+    return url ? `<li class="resource-row"><span>${esc(r.label)}</span>${ui.docButton(url, 'Open', { primary: false })}</li>` : '';
+  }).filter(Boolean).join('');
   const body = [
     photoCarousel,
-    ui.section({ id: 'description', eyebrow: p.title, title: 'Description', body: `<div class="prose">${contentText(p.description)}</div>` }),
-    ui.section({ id: 'objectives', eyebrow: p.title, title: 'Objectives', alt: true, body: p.objectives?.length ? ui.bullets(p.objectives) : ui.emptyState('No objectives yet', 'The program objectives will be added here.') }),
-    ui.section({ id: 'activities', eyebrow: p.title, title: 'Activities', body: p.activities?.length ? ui.bullets(p.activities) : ui.emptyState('No activities yet', 'Program activities will be added here.') }),
+    ui.section({ id: 'description', eyebrow: 'About the Program', title: 'Overview', body: `<div class="program-copy prose">${contentText(p.description)}</div>` }),
+    ui.section({ id: 'objectives', eyebrow: p.title, title: 'Objectives', alt: true, body: p.objectives?.length ? `<div class="program-list">${ui.bullets(p.objectives)}</div>` : ui.emptyState('No objectives yet', 'Program objectives will be added here.') }),
+    ui.section({ id: 'activities', eyebrow: p.title, title: 'Activities', body: p.activities?.length ? `<div class="program-list">${ui.bullets(p.activities)}</div>` : ui.emptyState('No activities yet', 'Program activities will be added here.') }),
     p.blocks?.length ? ui.section({ id: 'more', body: ui.blocks(p.blocks) }) : '',
-    ui.section({ id: 'photographs', eyebrow: p.title, title: 'Photographs', alt: true, body: photos ? `<div class="gallery">${photos}</div>` : ui.emptyState('No photographs yet', 'Photographs from this program will be shared here.') }),
-    ui.section({ id: 'resources', eyebrow: p.title, title: 'Related Resources', body: resources ? `<ul class="resource-list">${resources}</ul>` : ui.emptyState('No resources yet', 'Related resources will be added here.') }),
+    resources ? ui.section({ id: 'resources', eyebrow: p.title, title: 'Related Resources', alt: true, body: `<ul class="resource-list">${resources}</ul>` }) : '',
   ].join('');
-  const onPage = [['description', 'Description'], ['objectives', 'Objectives'], ['activities', 'Activities'], ['photographs', 'Photographs'], ['resources', 'Related Resources']];
+  const onPage = [['description', 'Overview'], ['objectives', 'Objectives'], ['activities', 'Activities'], ...(resources ? [['resources', 'Resources']] : [])];
   const subnav = `<nav class="subnav" aria-label="On this page"><div class="container"><ul>${onPage.map(([id, label]) => `<li><a href="#${id}">${label}</a></li>`).join('')}</ul></div></nav>`;
-  return page({ title: p.title, lead: p.tagline, description: p.tagline || [].concat(p.description || [])[0], image: (p.photos || []).find((ph) => ph.src)?.src, crumbs: [{ label: 'Programs', href: '/programs' }, { label: p.title }], body, subnav });
+  return page({ title: p.title, lead: p.tagline, description: p.tagline || [].concat(p.description || [])[0], image: programPhotos[0]?.src, crumbs: [{ label: 'Programs', href: '/programs' }, { label: p.title }], body, subnav });
 }
 
 /* ================= Section index pages (/readings, /videos, /programs) ================= */

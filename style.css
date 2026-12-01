@@ -1032,3 +1032,35 @@ section[hidden] { display: none; }
 .program-hero .hero-eyebrow { color: var(--blue); }
 .program-hero .hero-title { margin-bottom: .5rem; }
 @media (max-width: 640px) { .program-hero.carousel { min-height: 520px; } .program-hero .hero-title { font-size: clamp(2rem, 9vw, 3rem); } }
+
+
+/* HAMM program page: clearer hero contrast and calmer, readable content layout */
+.program-hero .hero-overlay { align-items: center; padding: 1.5rem; }
+.program-hero .hero-overlay::before {
+  inset: 0; height: 100%;
+  background: linear-gradient(90deg, rgba(0, 20, 44, .76), rgba(0, 33, 71, .58) 55%, rgba(0, 20, 44, .42));
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  -webkit-mask-image: none; mask-image: none;
+}
+.program-hero .hero-content {
+  width: min(820px, 100%); padding: clamp(1.5rem, 4vw, 3rem);
+  background: rgba(0, 25, 54, .72); border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 18px; box-shadow: 0 18px 55px rgba(0, 0, 0, .28);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.program-hero .hero-eyebrow { margin-bottom: .85rem; color: var(--navy); }
+.program-hero .hero-title { margin: 0 0 .8rem; font-size: clamp(2.5rem, 7vw, 5rem); line-height: 1.08; overflow-wrap: anywhere; }
+.program-hero .hero-tagline { max-width: 42rem; margin: 0; color: #fff; font-size: clamp(1.05rem, 2vw, 1.3rem); line-height: 1.7; text-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
+.program-copy { max-width: 850px; margin-inline: auto; color: var(--text); font-size: 1.08rem; line-height: 1.9; overflow-wrap: anywhere; }
+.program-copy > * + * { margin-top: 1rem; }
+.program-copy p { color: var(--text); }
+.program-list { max-width: 850px; margin-inline: auto; }
+.program-list ul, .program-list ol { display: grid; gap: .9rem; padding-left: 1.5rem; list-style: disc; color: var(--text); }
+.program-list li { padding-left: .25rem; font-size: 1.04rem; line-height: 1.8; overflow-wrap: anywhere; }
+.program-list li::marker { color: var(--red); }
+@media (max-width: 640px) {
+  .program-hero .hero-content { padding: 1.35rem 1.15rem; }
+  .program-hero .hero-title { font-size: clamp(2.2rem, 11vw, 3.5rem); }
+  .program-copy { font-size: 1rem; line-height: 1.8; }
+  .program-list li { font-size: 1rem; }
+}
