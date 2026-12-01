@@ -82,7 +82,7 @@ export async function editorialBoard() {
     kicker: m.position, title: m.name, text: m.affiliation,
     href: ui.safeUrl(m.profileUrl), external: true, cta: m.profileUrl ? 'View profile' : '',
   }));
-  const body = ui.section({ title: 'Members', eyebrow: 'Editorial Board', body: (d.intro ? `<p class="section-intro">${contentText(d.intro)}</div>` : '') + (cards.length ? ui.grid(cards, 'people') : ui.emptyState('No members yet', 'The Editorial Board will be listed here.')) });
+  const body = ui.section({ title: 'Members', eyebrow: 'Editorial Board', body: (d.intro ? `<div class="section-intro">${contentText(d.intro)}</div>` : '') + (cards.length ? ui.grid(cards, 'people') : ui.emptyState('No members yet', 'The Editorial Board will be listed here.')) });
   return page({ title: 'Editorial Board', description: d.intro || 'Members of the Editorial Board of the Kaningningan Journal.', crumbs: [PUBLICATION, { label: 'Editorial Board' }], body, subnav: journalNav('/publication/editorial-board') });
 }
 
@@ -95,7 +95,7 @@ export async function editorialPolicy() {
     title: 'Policies', eyebrow: 'Editorial Policy',
     body: `<div class="policy-layout">
       <aside class="toc" aria-label="On this page"><p class="toc__title">On this page</p><ul>${toc}</ul></aside>
-      <div class="policy-content">${d.intro ? `<p class="section-intro">${contentText(d.intro)}</div>` : ''}${blocks}${ui.blocks(d.blocks)}${docs ? `<div class="actions">${docs}</div>` : ''}</div>
+      <div class="policy-content">${d.intro ? `<div class="section-intro">${contentText(d.intro)}</div>` : ''}${blocks}${ui.blocks(d.blocks)}${docs ? `<div class="actions">${docs}</div>` : ''}</div>
     </div>`,
   });
   return page({ title: 'Editorial Policy', description: 'Publication ethics, peer review and submission policies of the Kaningningan Journal.', crumbs: [PUBLICATION, { label: 'Editorial Policy' }], body, subnav: journalNav('/publication/editorial-policy') });
@@ -131,7 +131,7 @@ export async function volumeDetail({ volumeId }) {
         <div class="detail__body">
           <p class="eyebrow eyebrow--blue">Volume ${esc(v.number)} · ${esc(v.year)}</p>
           <h2>${esc(v.title)}</h2>
-          <p>${contentText(v.description)}</p>
+          <div>${contentText(v.description)}</div>
           ${ui.metaList([['Volume', v.number], ['Year', v.year], ['Articles', String((v.articles || []).length)]])}
           <div class="actions">${ui.docButton(v.pdf, 'Download full volume (PDF)')}</div>
         </div>
@@ -200,7 +200,7 @@ export async function bookDetail({ bookId }) {
           <p class="eyebrow eyebrow--blue">Book</p>
           <h2>${esc(b.title)}</h2>
           ${ui.metaList([['Authors', ui.authorNames(b.authors, authors)], ['Publication date', ui.fmtDate(b.date) || 'Date placeholder'], ['Tags', (b.tags || []).join(', ')]])}
-          <p>${contentText(b.description)}</p>
+          <div>${contentText(b.description)}</div>
           <div class="actions">${ui.docButton(b.pdf, 'Read / download (PDF)')}${ui.linkButton(b.purchaseUrl, 'Get a copy')}${ui.shareButton('book')}</div>
         </div>
       </div>
@@ -244,7 +244,7 @@ export async function readingArticle({ category, articleId }) {
       ${a.placeholder ? ui.placeholderNote() : ''}
       ${ui.media({ src: a.thumbnail, settings: a.thumbnailSettings, alt: '', label: 'Thumbnail placeholder', kind: 'thumb' })}
       ${ui.metaList([['Authors', ui.authorNames(a.authors, authors)], ['Date', ui.fmtDate(a.date) || 'Date placeholder'], ['Category', cat.title], ['Tags', (a.tags || []).join(', ')]])}
-      <p class="lead-text">${contentText(a.description)}</p>
+      <div class="lead-text">${contentText(a.description)}</div>
       <div class="prose">${contentText(a.body)}</div>
       ${ui.blocks(a.blocks)}
       <div class="actions">${ui.docButton(a.document, 'Open article document')}<a class="btn btn-outline" href="/readings/${esc(cat.slug)}">More in ${esc(cat.title)}</a>${ui.shareButton('article')}</div>
@@ -286,7 +286,7 @@ export async function videoDetail({ category, videoId }) {
       ${v.placeholder ? ui.placeholderNote() : ''}
       ${ui.videoPlayer(v)}
       ${ui.metaList([['Date', ui.fmtDate(v.date) || 'Date placeholder'], ['Collection', cat.title], ['Tags', (v.tags || []).join(', ')]])}
-      <p class="lead-text">${contentText(v.description)}</p>
+      <div class="lead-text">${contentText(v.description)}</div>
       ${ui.blocks(v.blocks)}
       <div class="actions">${ui.linkButton(v.externalUrl, 'Watch on external site')}<a class="btn btn-outline" href="/videos/${esc(cat.slug)}">More in ${esc(cat.title)}</a>${ui.shareButton('video')}</div>
       ${ui.pager(prev, next)}
