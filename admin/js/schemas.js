@@ -46,7 +46,7 @@ export const COLLECTIONS = {
   },
   authors: {
     key: 'authors', list: 'authors', idKey: 'id', noun: 'author', titleKey: 'name', summary: (x) => x.affiliation, image: 'photo', ratio: 'square',
-    fields: [F('name', 'Name', 'text', { required: true }), F('affiliation', 'Affiliation'), F('photo', 'Photo', 'image'), F('bio', 'Biography', 'richtext')],
+    fields: [F('name', 'Name', 'text', { required: true }), F('affiliation', 'Affiliation'), F('photo', 'Photo', 'image'), F('bio', 'Biography', 'textarea')],
   },
   programs: {
     key: 'programs', list: 'programs', idKey: 'slug', noun: 'program', summary: (x) => x.tagline, route: (id) => `/programs/${id}`,
@@ -62,9 +62,9 @@ export const SINGLES = {
   about: { key: 'about', title: 'About page', route: '/about.html', fields: [
     F('lead', 'Page introduction'), F('heading', 'Overview heading', 'text', { required: true }), F('overview', 'Overview', 'paragraphs'),
     F('pillars', 'Pillars (first three keep their icons)', 'repeater', { noun: 'pillar', max: 3, fields: [F('title', 'Title', 'text', { required: true }), F('text', 'Text')] }),
-    F('mission', 'Mission', 'richtext'), F('vision', 'Vision', 'richtext'),
+    F('mission', 'Mission', 'textarea'), F('vision', 'Vision', 'textarea'),
     F('board', 'Board of Advisors', 'repeater', { noun: 'advisor', fields: [F('name', 'Name', 'text', { required: true }), F('position', 'Position'), F('affiliation', 'Affiliation'), F('photo', 'Photo', 'image')] }),
-    F('timeline', 'Timeline', 'repeater', { noun: 'milestone', fields: [F('date', 'Year or date', 'text', { required: true }), F('title', 'Title', 'text', { required: true }), F('text', 'Details', 'richtext'), F('image', 'Image', 'image')] }), blocks] },
+    F('timeline', 'Timeline', 'repeater', { noun: 'milestone', fields: [F('date', 'Year or date', 'text', { required: true }), F('title', 'Title', 'text', { required: true }), F('text', 'Details', 'textarea'), F('image', 'Image', 'image')] }), blocks] },
   // `defaults` fills the form when the saved page has no such list yet.
   journal: { key: 'journal', title: 'About the Journal', route: '/publication', defaults: { exploreCards: EXPLORE_CARDS }, fields: [F('title', 'Journal title', 'text', { required: true }), F('about', 'About the journal', 'paragraphs'),
     F('facts', 'Journal facts', 'repeater', { noun: 'fact', fields: [F('label', 'Label'), F('value', 'Value')] }),
