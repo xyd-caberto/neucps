@@ -300,12 +300,36 @@ export async function videoDetail({ category, videoId }) {
 export async function programPage({ slug }) {
   const { programs } = await load('programs');
   const p = need(programs.find((x) => x.slug === slug));
-  const photos = (p.photos || []).map((ph) => `<figure class="reveal">${ui.media({ src: ph.src, settings: ph.srcSettings, alt: ph.caption, label: 'Photo placeholder', kind: 'wide' })}${ph.caption ? `<figcaption>${esc(ph.caption)}</figcaption>` : ''}</figure>`).join('');
+  const programPhotos = (p.photos || []).filter((ph) => ph && ui.safeUrl(ph.src));
+  const photoCarousel = programPhotos.length ? `
+    <section class="carousel program-hero" aria-roledescription="carousel" aria-label="${esc(p.title)} photographs" tabindex="0">
+      <div class="carousel-track" id="programCarouselTrack">
+        ${programPhotos.map((ph, index) => `<article class="slide${index === 0 ? ' is-active' : ''}" role="group" aria-roledescription="slide" aria-label="${index + 1} of ${programPhotos.length}">
+          <img class="slide-img" src="${esc(ui.safeUrl(ph.src))}" alt="${esc(ph.srcSettings?.alt || ph.caption || p.title)}" ${ph.srcSettings && Object.keys(ph.srcSettings).length ? `data-cms-image="${esc(JSON.stringify(ph.srcSettings))}"` : ''} ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>
+        </article>`).join('')}
+      </div>
+      <div class="hero-overlay">
+        <div class="hero-content">
+          <p class="hero-eyebrow">${esc(p.title)}</p>
+          <h1 class="hero-title">${esc(p.title)}</h1>
+          ${p.tagline ? `<p class="hero-tagline">${esc(p.tagline)}</p>` : ''}
+        </div>
+      </div>
+      <button class="carousel-arrow carousel-arrow--prev" id="programCarouselPrev" type="button" aria-label="Previous photograph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button class="carousel-arrow carousel-arrow--next" id="programCarouselNext" type="button" aria-label="Next photograph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      <div class="carousel-controls">
+        <button type="button" class="carousel-pause" id="programCarouselPause" aria-label="Pause automatic slide show"><svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM15 5h4v14h-4z"/></svg><svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m7 4 13 8-13 8z"/></svg></button>
+        <div class="carousel-dots" id="programCarouselDots" role="group" aria-label="Choose photograph"></div>
+      </div>
+      <div class="carousel-fade" aria-hidden="true"></div>
+    </section>` : '';
+  const photos = programPhotos.map((ph) => `<figure class="reveal">${ui.media({ src: ph.src, settings: ph.srcSettings, alt: ph.caption, label: 'Photo placeholder', kind: 'wide' })}${ph.caption ? `<figcaption>${esc(ph.caption)}</figcaption>` : ''}</figure>`).join('');
   const resources = (p.resources || []).map((r) => {
     const url = ui.safeUrl(r.file) || ui.safeUrl(r.url);
     return `<li class="resource-row"><span>${esc(r.label)}</span>${ui.docButton(url, 'Open', { primary: false })}</li>`;
   }).join('');
   const body = [
+    photoCarousel,
     ui.section({ id: 'description', eyebrow: p.title, title: 'Description', body: `<div class="prose">${contentText(p.description)}</div>` }),
     ui.section({ id: 'objectives', eyebrow: p.title, title: 'Objectives', alt: true, body: p.objectives?.length ? ui.bullets(p.objectives) : ui.emptyState('No objectives yet', 'The program objectives will be added here.') }),
     ui.section({ id: 'activities', eyebrow: p.title, title: 'Activities', body: p.activities?.length ? ui.bullets(p.activities) : ui.emptyState('No activities yet', 'Program activities will be added here.') }),
