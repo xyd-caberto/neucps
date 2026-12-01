@@ -16,14 +16,14 @@ export const COLLECTIONS = {
     key: 'volumes', list: 'volumes', idKey: 'id', noun: 'volume',
     route: (id) => `/publication/volumes/${id}`,
     summary: (x) => [`Volume ${x.number || '?'}`, x.year].filter(Boolean).join(' · '), image: 'cover', ratio: 'cover',
-    fields: [title, F('number', 'Volume number', 'text', { required: true }), F('year', 'Year'), F('description', 'Description', 'textarea'),
+    fields: [title, F('number', 'Volume number', 'text', { required: true }), F('year', 'Year'), F('description', 'Description', 'richtext'),
       F('cover', 'Cover image', 'image'), F('pdf', 'Full volume (PDF)', 'file'),
-      F('articles', 'Articles', 'repeater', { noun: 'article', idKey: 'id', fields: [title, F('authors', 'Authors', 'authors'), F('pages', 'Pages'), F('abstract', 'Abstract', 'textarea'), F('pdf', 'Article (PDF)', 'file'), blocks] }), blocks],
+      F('articles', 'Articles', 'repeater', { noun: 'article', idKey: 'id', fields: [title, F('authors', 'Authors', 'authors'), F('pages', 'Pages'), F('abstract', 'Abstract', 'richtext'), F('pdf', 'Article (PDF)', 'file'), blocks] }), blocks],
   },
   books: {
     key: 'books', list: 'books', idKey: 'id', noun: 'book', route: (id) => `/publication/books/${id}`,
     summary: (x) => x.date, image: 'cover', ratio: 'cover',
-    fields: [title, F('authors', 'Authors', 'authors'), F('date', 'Publication date', 'date'), F('description', 'Description', 'textarea'),
+    fields: [title, F('authors', 'Authors', 'authors'), F('date', 'Publication date', 'date'), F('description', 'Description', 'richtext'),
       F('cover', 'Cover image', 'image'), F('pdf', 'Book file (PDF)', 'file'), F('purchaseUrl', 'Purchase link', 'url'), tags, blocks],
   },
   readings: {
@@ -36,7 +36,7 @@ export const COLLECTIONS = {
   videos: {
     key: 'videos', groups: 'categories', list: 'videos', idKey: 'id', noun: 'video', route: (id, g) => `/videos/${g}/${id}`,
     summary: (x) => x.date, image: 'thumbnail', ratio: 'thumb',
-    fields: [title, F('date', 'Date', 'date'), F('description', 'Description', 'textarea'), F('thumbnail', 'Thumbnail', 'image'),
+    fields: [title, F('date', 'Date', 'date'), F('description', 'Description', 'richtext'), F('thumbnail', 'Thumbnail', 'image'),
       F('embedUrl', 'Embed link (YouTube or Vimeo)', 'url', { httpsOnly: true }), F('file', 'Or a video file', 'file', { accept: 'video' }), F('externalUrl', 'Or an external link', 'url'), tags, blocks],
     groupFields: [title, F('description', 'Collection description', 'textarea')],
   },
@@ -46,7 +46,7 @@ export const COLLECTIONS = {
   },
   authors: {
     key: 'authors', list: 'authors', idKey: 'id', noun: 'author', titleKey: 'name', summary: (x) => x.affiliation, image: 'photo', ratio: 'square',
-    fields: [F('name', 'Name', 'text', { required: true }), F('affiliation', 'Affiliation'), F('photo', 'Photo', 'image'), F('bio', 'Biography', 'textarea')],
+    fields: [F('name', 'Name', 'text', { required: true }), F('affiliation', 'Affiliation'), F('photo', 'Photo', 'image'), F('bio', 'Biography', 'richtext')],
   },
   programs: {
     key: 'programs', list: 'programs', idKey: 'slug', noun: 'program', summary: (x) => x.tagline, route: (id) => `/programs/${id}`,
@@ -62,18 +62,18 @@ export const SINGLES = {
   about: { key: 'about', title: 'About page', route: '/about.html', fields: [
     F('lead', 'Page introduction'), F('heading', 'Overview heading', 'text', { required: true }), F('overview', 'Overview', 'paragraphs'),
     F('pillars', 'Pillars (first three keep their icons)', 'repeater', { noun: 'pillar', max: 3, fields: [F('title', 'Title', 'text', { required: true }), F('text', 'Text')] }),
-    F('mission', 'Mission', 'textarea'), F('vision', 'Vision', 'textarea'),
+    F('mission', 'Mission', 'richtext'), F('vision', 'Vision', 'richtext'),
     F('board', 'Board of Advisors', 'repeater', { noun: 'advisor', fields: [F('name', 'Name', 'text', { required: true }), F('position', 'Position'), F('affiliation', 'Affiliation'), F('photo', 'Photo', 'image')] }),
-    F('timeline', 'Timeline', 'repeater', { noun: 'milestone', fields: [F('date', 'Year or date', 'text', { required: true }), F('title', 'Title', 'text', { required: true }), F('text', 'Details', 'textarea'), F('image', 'Image', 'image')] }), blocks] },
+    F('timeline', 'Timeline', 'repeater', { noun: 'milestone', fields: [F('date', 'Year or date', 'text', { required: true }), F('title', 'Title', 'text', { required: true }), F('text', 'Details', 'richtext'), F('image', 'Image', 'image')] }), blocks] },
   // `defaults` fills the form when the saved page has no such list yet.
   journal: { key: 'journal', title: 'About the Journal', route: '/publication', defaults: { exploreCards: EXPLORE_CARDS }, fields: [F('title', 'Journal title', 'text', { required: true }), F('about', 'About the journal', 'paragraphs'),
     F('facts', 'Journal facts', 'repeater', { noun: 'fact', fields: [F('label', 'Label'), F('value', 'Value')] }),
     F('exploreCards', 'Explore cards', 'repeater', { noun: 'card', note: 'The cards under “Explore” on the Publication page. Open a card to hide or remove it. If every card is hidden or removed, the whole section disappears. Removing a card does not delete the page it links to.',
       fields: [title, F('text', 'Short text', 'textarea'), F('label', 'Link wording', 'text', { note: 'For example Browse Books.' }), F('href', 'Link', 'url'), hidden] }), blocks] },
-  'editorial-policy': { key: 'editorial-policy', title: 'Editorial Policy', route: '/publication/editorial-policy', fields: [F('intro', 'Introduction', 'textarea'),
+  'editorial-policy': { key: 'editorial-policy', title: 'Editorial Policy', route: '/publication/editorial-policy', fields: [F('intro', 'Introduction', 'richtext'),
     F('sections', 'Policy sections', 'repeater', { noun: 'section', idKey: 'id', fields: [F('title', 'Title', 'text', { required: true }), F('body', 'Text', 'paragraphs')] }),
     F('documents', 'Downloadable documents', 'repeater', { noun: 'document', fields: [F('label', 'Label'), F('file', 'File', 'file')] }), blocks] },
-  'board-intro': { key: 'editorial-board', title: 'Editorial Board introduction', route: '/publication/editorial-board', only: true, fields: [F('intro', 'Introduction', 'textarea')] },
+  'board-intro': { key: 'editorial-board', title: 'Editorial Board introduction', route: '/publication/editorial-board', only: true, fields: [F('intro', 'Introduction', 'richtext')] },
   contact: { key: 'contact', title: 'Contact information', route: '/', fields: [F('address', 'Address', 'textarea', { required: true }), F('email', 'Email address', 'text', { required: true }), F('phone', 'Telephone', 'text', { note: 'Leave empty to leave it out of the footer.' }),
     F('social', 'Social media links', 'repeater', { noun: 'social link', fields: [F('label', 'Name (for example Facebook)', 'text', { required: true }), F('href', 'Web address', 'url', { required: true, httpsOnly: true })] })] },
   navigation: { key: 'navigation', title: 'Navigation menus', route: '/', check: 'menus', fields: [
