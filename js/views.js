@@ -33,8 +33,8 @@ const need = (item) => { if (!item) throw new NotFound(); return item; };
 // Rich HTML is always passed through the shared allow-list sanitizer. Legacy plain text
 // and paragraph arrays continue through the existing escaped paragraph renderer.
 const contentText = (value) => {
-  if (typeof value === 'string' && /<\\/?[a-z][^>]*>/i.test(value)) return window.cpsBlocks.sanitizeToString(value);
-  const paragraphs = Array.isArray(value) ? value : String(value || '').split(/\\n\\s*\\n/).filter((part) => part.trim());
+  if (typeof value === 'string' && /<\/?[a-z][^>]*>/i.test(value)) return window.cpsBlocks.sanitizeToString(value);
+  const paragraphs = Array.isArray(value) ? value : String(value || '').split(/\n\s*\n/).filter((part) => part.trim());
   return ui.paragraphs(paragraphs);
 };
 
@@ -65,7 +65,7 @@ export async function publicationHome() {
         <div class="about-copy">
           <p class="eyebrow eyebrow--blue">${esc(j.title)}</p>
           <h2 id="aboutJournalTitle">About the Journal</h2>
-          ${ui.paragraphs(j.about)}
+          ${contentText(j.about)}
         </div>
         <dl class="facts">${facts}</dl>
       </div>

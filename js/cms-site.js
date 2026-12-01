@@ -138,7 +138,11 @@
     const box = el('div', 'timeline__card');
     if (t.date) item.append(el('p', 'timeline__date', t.date));
     box.append(el('h3', '', t.title));
-    if (t.text) box.append(el('p', 'timeline__text', t.text));
+    if (t.text) {
+      const details = el('div', 'timeline__text');
+      details.append(window.cpsBlocks.sanitize(t.text));
+      box.append(details);
+    }
     if (safe(t.image)) {
       const frame = picture(t.image, t.imageSettings, 'timeline__media', '');
       frame.firstChild.addEventListener('error', () => frame.remove());
@@ -154,7 +158,16 @@
     const text = (node, value) => { if (node && value !== undefined) node.textContent = value; };
     text(q('.page-hero .lead'), a.lead); text(q('#aboutTitle'), a.heading);
     const copy = q('.about-copy');
-    if (copy && a.overview) { copy.querySelectorAll('p:not(.eyebrow)').forEach((p) => p.remove()); copy.append(...a.overview.map((t) => el('p', '', t))); }
+    if (copy && a.overview) {
+      copy.querySelectorAll('p:not(.eyebrow), .about-overview').forEach((node) => node.remove());
+      const overview = el('div', 'about-overview');
+      if (Array.isArray(a.overview)) {
+        a.overview.forEach((paragraph) => overview.append(el('p', '', String(paragraph ?? ''))));
+      } else {
+        overview.append(window.cpsBlocks.sanitize(a.overview));
+      }
+      copy.append(overview);
+    }
     if (a.pillars) document.querySelectorAll('.pillar').forEach((node, i) => { node.hidden = !a.pillars[i]; if (a.pillars[i]) { text(node.querySelector('h3'), a.pillars[i].title); text(node.querySelector('p'), a.pillars[i].text || ''); } });
     const mv = document.querySelectorAll('.mv-card p');
     [a.mission, a.vision].forEach((value, i) => {

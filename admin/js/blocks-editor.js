@@ -29,7 +29,15 @@ export function validateBlocks(blocks, prefix = '') {
 /* ---------- Rich text ---------- */
 export function richTextField(label, value, onChange) {
   const surface = h('div', { class: 'rte-surface cms-rich', contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': label });
-  surface.append(window.cpsBlocks.sanitize(value));
+  if (Array.isArray(value)) {
+    value.forEach((paragraph) => {
+      const p = document.createElement('p');
+      p.textContent = String(paragraph ?? '');
+      surface.append(p);
+    });
+  } else {
+    surface.append(window.cpsBlocks.sanitize(value));
+  }
   const emit = () => onChange(window.cpsBlocks.sanitizeToString(surface.innerHTML));
   const selectionNode = () => {
     const sel = window.getSelection();
