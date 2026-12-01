@@ -220,7 +220,7 @@ export async function readingsCategory({ category }) {
   const authors = await authorMap();
   const card = readingCard(cat, authors);
   const body = ui.section({
-    body: `${cat.description ? `<p class="section-intro">${esc(cat.description)}</p>` : ''}
+    body: `${cat.description ? `<div class="section-intro">${contentText(cat.description)}</div>` : ''}
       ${ui.listing({ cards: cat.articles.map(card), kind: 'thumb', label: 'Search articles', years: ui.yearsOf(cat.articles), heading: 'Articles', empty: ['No articles yet', 'Articles in this category will be published here.'], noMatch: 'No articles match your search.' })}`,
   });
   return page({ title: cat.title, description: cat.description, crumbs: [READINGS, { label: cat.title }], body, after: ui.bindFilter });
@@ -263,7 +263,7 @@ export async function videoGallery({ category }) {
   const { categories } = await load('videos');
   const cat = need(categories.find((c) => c.slug === category));
   const body = ui.section({
-    body: `${cat.description ? `<p class="section-intro">${esc(cat.description)}</p>` : ''}
+    body: `${cat.description ? `<div class="section-intro">${contentText(cat.description)}</div>` : ''}
       ${ui.listing({ cards: cat.videos.map(videoCard(cat)), kind: 'thumb', label: 'Search videos', years: ui.yearsOf(cat.videos), heading: 'Videos', empty: ['No videos yet', 'Videos in this collection will be shared here.'], noMatch: 'No videos match your search.' })}`,
   });
   return page({ title: cat.title, description: cat.description, crumbs: [VIDEOS, { label: cat.title }], body, after: ui.bindFilter });
