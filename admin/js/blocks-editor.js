@@ -51,7 +51,19 @@ export function richTextField(label, value, onChange) {
     document.execCommand(name, false, arg);
     emit();
   };
-  const tool = (text, title, action) => h('button', { type: 'button', class: 'rte-btn', title, 'aria-label': title, onMousedown: (e) => e.preventDefault(), onClick: action }, text);
+  const tool = (text, title, action, commandName = '') => {
+    const btn = h('button', { type: 'button', class: 'rte-btn', title, 'aria-label': title,
+      'aria-pressed': 'false', onMousedown: (e) => e.preventDefault(), onClick: action });
+    btn.textContent = text;
+    if (commandName) btn.dataset.command = commandName;
+    return btn;
+  };
+  const refreshToolbar = () => {
+    for (const btn of surface.parentElement?.querySelectorAll('.rte-btn[data-command]') || []) {
+      const active = Boolean(selectionNode()) && document.queryCommandState(btn.dataset.command);
+      btn.setAttribute('aria-pressed', String(active));
+    }
+  };
 
   function addLink() {
     const sel = window.getSelection();
@@ -93,7 +105,18 @@ export function richTextField(label, value, onChange) {
   const style = select([['', 'Text style…'], ['p', 'Paragraph'], ['h2', 'Heading'], ['h3', 'Subheading'], ['h4', 'Small heading'], ['blockquote', 'Quotation']], '', (v) => { if (v) command('formatBlock', v); style.value = ''; }, { 'aria-label': 'Text style' });
   const tableTools = select([['', 'Table…'], ['insert', 'Insert table'], ['row', 'Add row below'], ['column', 'Add column right'], ['delete-row', 'Delete row'], ['delete-column', 'Delete column'], ['delete', 'Delete table']], '', (v) => { if (v === 'insert') insertTable(); else if (v) editTable(v); tableTools.value = ''; }, { 'aria-label': 'Table tools' });
 
-  surface.addEventListener('input', emit);
+  surface.addEventListener('input', () => { emit(); refreshToolbar(); });
+  surface.addEventListener('keyup', refreshToolbar);
+  surface.addEventListener('mouseup', refreshToolbar);
+  surface.addEventListener('focus', refreshToolbar);
+  surface.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const key = e.key.toLowerCase();
+    if (key !== 'b' && key !== 'i') return;
+    e.preventDefault();
+    command(key === 'b' ? 'bold' : 'italic');
+    refreshToolbar();
+  });
   surface.addEventListener('paste', (e) => {
     e.preventDefault();
     const html = e.clipboardData.getData('text/html');
@@ -103,7 +126,8 @@ export function richTextField(label, value, onChange) {
 
   return h('div', { class: 'field' }, h('span', { class: 'rte-label' }, label), h('div', { class: 'rte' },
     h('div', { class: 'rte-toolbar', role: 'toolbar', 'aria-label': `${label} formatting` }, style,
-      tool('B', 'Bold', () => command('bold')), tool('I', 'Italic', () => command('italic')),
+      tool('B', 'Bold (Ctrl/Cmd+B)', () => { command('bold'); refreshToolbar(); }, 'bold'),
+      tool('I', 'Italic (Ctrl/Cmd+I)', () => { command('italic'); refreshToolbar(); }, 'italic'),
       tool('• List', 'Bulleted list', () => command('insertUnorderedList')), tool('1. List', 'Numbered list', () => command('insertOrderedList')),
       tool('Link', 'Add or edit link', addLink), tool('Unlink', 'Remove link', () => command('unlink')), tableTools,
       tool('Undo', 'Undo', () => command('undo')), tool('Redo', 'Redo', () => command('redo'))),
