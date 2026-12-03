@@ -59,6 +59,7 @@ function setRobots(noindex) {
 
 /* ---------- Render ---------- */
 let renderToken = 0;
+let leavePage = null; // stops timers and listeners belonging to the page on screen
 let onScreen = ''; // path and query of the page being shown
 const here = () => normalize(location.pathname) + location.search;
 document.addEventListener('cps:url', () => { onScreen = here(); });
@@ -81,6 +82,8 @@ async function render(pathname, { focus = true, scrollY = null } = {}) {
   clearTimeout(spinner);
   if (token !== renderToken) return; // a newer navigation superseded this one
 
+  leavePage?.();
+  leavePage = null;
   app.innerHTML = view.html;
   document.title = view.title;
   announcer.textContent = view.title.split(' | ')[0];
@@ -88,8 +91,11 @@ async function render(pathname, { focus = true, scrollY = null } = {}) {
   setRobots(view.notFound || pathname === '/search');
   window.cpsPageMeta = { description: view.description, image: view.image, type: view.type, notFound: view.notFound };
   window.cpsApplySeo?.();
-  view.after?.(app);
-  if (pathname === '/programs/hamm') { const hero = app.querySelector('.program-hero'); if (hero) window.cpsInitCarousel?.(hero, 'programCarousel'); }
+  // A fault in one widget must not leave the rest of the page unfinished.
+  try {
+    const leave = view.after?.(app);
+    if (typeof leave === 'function') leavePage = leave;
+  } catch (err) { console.error(err); }
   initReveal(app);
 
   const hashTarget = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
@@ -144,6 +150,10 @@ document.addEventListener('click', (e) => {
 window.addEventListener('popstate', () => {
   if (here() !== onScreen) { render(normalize(location.pathname), { focus: false, scrollY: history.state?.scrollY ?? 0 }); return; }
   if (!location.hash) window.scrollTo(0, history.state?.scrollY ?? 0); // back from a link within the page
+});
+// A program page restored from the browser's back/forward cache is read again.
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted && location.pathname.startsWith('/programs/')) render(normalize(location.pathname), { focus: false, scrollY: window.scrollY });
 });
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
