@@ -18,24 +18,7 @@
         "Activity placeholder 2",
         "Activity placeholder 3"
       ],
-      "photos": [
-        {
-          "src": "",
-          "caption": "Photograph caption placeholder"
-        },
-        {
-          "src": "",
-          "caption": "Photograph caption placeholder"
-        },
-        {
-          "src": "",
-          "caption": "Photograph caption placeholder"
-        },
-        {
-          "src": "",
-          "caption": "Photograph caption placeholder"
-        }
-      ],
+      "photos": [],
       "resources": [
         {
           "label": "Related resource placeholder 1",
@@ -66,24 +49,7 @@
         "Activity placeholder 2",
         "Activity placeholder 3"
       ],
-      "photos": [
-        {
-          "src": "",
-          "caption": "Photograph caption placeholder"
-        },
-        {
-          "src": "",
-          "caption": "Photograph caption placeholder"
-        },
-        {
-          "src": "",
-          "caption": "Photograph caption placeholder"
-        },
-        {
-          "src": "",
-          "caption": "Photograph caption placeholder"
-        }
-      ],
+      "photos": [],
       "resources": [
         {
           "label": "Related resource placeholder 1",

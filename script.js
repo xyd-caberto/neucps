@@ -154,12 +154,13 @@
   if (carousel) initCarousel(carousel); // homepage carousel
   window.cpsInitCarousel = initCarousel;
 
-  function initCarousel(carousel, prefix = '') {
-    const dotsWrap = document.getElementById(prefix + 'carouselDots');
-    const prevBtn = document.getElementById(prefix + 'carouselPrev');
-    const nextBtn = document.getElementById(prefix + 'carouselNext');
-    const pauseBtn = document.getElementById(prefix + 'carouselPause');
-    const track = document.getElementById(prefix + 'carouselTrack');
+  function initCarousel(carousel, prefix = 'carousel') {
+    // Control IDs are the prefix plus a part name: "carouselDots", "programCarouselDots".
+    const dotsWrap = document.getElementById(prefix + 'Dots');
+    const prevBtn = document.getElementById(prefix + 'Prev');
+    const nextBtn = document.getElementById(prefix + 'Next');
+    const pauseBtn = document.getElementById(prefix + 'Pause');
+    const track = document.getElementById(prefix + 'Track');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     let slides = [];
     let dots = [];
@@ -169,6 +170,9 @@
     let stopped = reduce.matches;
     let hovering = false;
     let focused = false;
+    // Lets a routed page remove every listener and timer when it is replaced.
+    const life = new AbortController();
+    const on = (target, type, handler, options = {}) => target?.addEventListener(type, handler, { ...options, signal: life.signal });
 
     const seconds = (slide) => {
       const value = Number(slide?.dataset.duration || carousel.dataset.interval);
@@ -191,10 +195,12 @@
         s.setAttribute('aria-hidden', String(!active));
         s.inert = !active;
       });
+      // Fetch the neighbouring pictures early, so a transition never reveals an empty slide.
+      for (const step of [1, slides.length - 1]) slides[(current + step) % slides.length].querySelector('img[loading="lazy"]')?.setAttribute('loading', 'eager');
       dots.forEach((d, i) => { if (i === current) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
       // A slide with its own heading shows it in place of the shared one.
       const own = Boolean(slides[current].querySelector('.slide-text'));
-      carousel.querySelector('.hero-overlay').classList.toggle('is-covered', own);
+      carousel.querySelector('.hero-overlay')?.classList.toggle('is-covered', own); // image-only carousels have none
       schedule();
     }
 
@@ -205,7 +211,7 @@
       pauseBtn.setAttribute('aria-label', stopped ? 'Start automatic slide show' : 'Pause automatic slide show');
     }
 
-    function refresh() {
+    function refresh(start = 0) {
       slides = Array.from(carousel.querySelectorAll('.slide'));
       slides.forEach((s, i) => { s.setAttribute('aria-label', `${i + 1} of ${slides.length}`); });
       dots = slides.map((_, i) => {
@@ -221,27 +227,27 @@
       for (const node of [prevBtn, nextBtn, dotsWrap]) node.hidden = single;
       carousel.querySelector('.carousel-controls').hidden = single;
       drawPause();
-      goTo(0);
+      goTo(start);
     }
 
-    nextBtn.addEventListener('click', () => goTo(current + 1));
-    prevBtn.addEventListener('click', () => goTo(current - 1));
-    pauseBtn?.addEventListener('click', () => { stopped = !stopped; drawPause(); schedule(); });
+    on(nextBtn, 'click', () => goTo(current + 1));
+    on(prevBtn, 'click', () => goTo(current - 1));
+    on(pauseBtn, 'click', () => { stopped = !stopped; drawPause(); schedule(); });
 
-    carousel.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; schedule(); } });
-    carousel.addEventListener('pointerleave', () => { hovering = false; schedule(); });
+    on(carousel, 'pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; schedule(); } });
+    on(carousel, 'pointerleave', () => { hovering = false; schedule(); });
     // Only keyboard focus holds the rotation; a mouse or finger press on a control does not.
-    carousel.addEventListener('focusin', (e) => { focused = e.target.matches(':focus-visible') && e.target !== pauseBtn; schedule(); });
-    carousel.addEventListener('focusout', (e) => { if (!carousel.contains(e.relatedTarget)) { focused = false; schedule(); } });
+    on(carousel, 'focusin', (e) => { focused = e.target.matches(':focus-visible') && e.target !== pauseBtn; schedule(); });
+    on(carousel, 'focusout', (e) => { if (!carousel.contains(e.relatedTarget)) { focused = false; schedule(); } });
 
-    carousel.addEventListener('keydown', (e) => {
+    on(carousel, 'keydown', (e) => {
       if (e.key === 'ArrowRight') goTo(current + 1);
       if (e.key === 'ArrowLeft') goTo(current - 1);
     });
 
     let touch = null;
-    carousel.addEventListener('touchstart', (e) => { touch = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
-    carousel.addEventListener('touchend', (e) => {
+    on(carousel, 'touchstart', (e) => { touch = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+    on(carousel, 'touchend', (e) => {
       if (!touch) return;
       const dx = e.changedTouches[0].clientX - touch[0];
       const dy = e.changedTouches[0].clientY - touch[1];
@@ -249,10 +255,11 @@
       touch = null;
     });
 
-    document.addEventListener('visibilitychange', schedule);
-    reduce.addEventListener('change', () => { stopped = reduce.matches; drawPause(); schedule(); });
-    document.addEventListener('cps:slides-changed', refresh);
+    on(document, 'visibilitychange', schedule);
+    on(reduce, 'change', () => { stopped = reduce.matches; drawPause(); schedule(); });
+    on(document, 'cps:slides-changed', () => refresh());
     refresh();
+    return { refresh, index: () => current, destroy: () => { life.abort(); clearTimeout(timer); } };
   }
 
   /* ---------- Footer year ---------- */

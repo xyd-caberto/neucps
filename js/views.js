@@ -6,6 +6,7 @@ import { load, authorMap } from './content.js';
 import * as ui from './components.js';
 import { bindSearch } from './search.js';
 import { EXPLORE_CARDS } from './explore-cards.js';
+import { visiblePhotos, photoCarousel, mountPhotoCarousel } from './program-carousel.js';
 
 const { esc } = ui;
 export class NotFound extends Error {}
@@ -298,30 +299,16 @@ export async function videoDetail({ category, videoId }) {
 
 /* ================= Programs ================= */
 export async function programPage({ slug }) {
-  const { programs } = await load('programs');
+  // Always read the saved version, so changes made in the dashboard show without a stale or stand-in copy.
+  const { programs } = await load('programs', { live: true });
   const p = need(programs.find((x) => x.slug === slug));
-  const programPhotos = (p.photos || []).filter((ph) => ph && ui.safeUrl(ph.src));
-  const photoCarousel = programPhotos.length ? `
-    <section class="carousel program-hero" aria-roledescription="carousel" aria-label="${esc(p.title)} photographs" tabindex="0">
-      <div class="carousel-track" id="programCarouselTrack">
-        ${programPhotos.map((ph, index) => `<article class="slide${index === 0 ? ' is-active' : ''}" role="group" aria-roledescription="slide" aria-label="${index + 1} of ${programPhotos.length}">
-          <img class="slide-img" src="${esc(ui.safeUrl(ph.src))}" alt="${esc(ph.srcSettings?.alt || ph.caption || p.title)}" ${ph.srcSettings && Object.keys(ph.srcSettings).length ? `data-cms-image="${esc(JSON.stringify(ph.srcSettings))}"` : ''} ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>
-        </article>`).join('')}
-      </div>
-      <button class="carousel-arrow carousel-arrow--prev" id="programCarouselPrev" type="button" aria-label="Previous photograph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-      <button class="carousel-arrow carousel-arrow--next" id="programCarouselNext" type="button" aria-label="Next photograph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-      <div class="carousel-controls">
-        <button type="button" class="carousel-pause" id="programCarouselPause" aria-label="Pause automatic slide show"><svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM15 5h4v14h-4z"/></svg><svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m7 4 13 8-13 8z"/></svg></button>
-        <div class="carousel-dots" id="programCarouselDots" role="group" aria-label="Choose photograph"></div>
-      </div>
-      <div class="carousel-fade" aria-hidden="true"></div>
-    </section>` : '';
+  const photos = visiblePhotos(p.photos);
   const resources = (p.resources || []).map((r) => {
     const url = ui.safeUrl(r.file) || ui.safeUrl(r.url);
     return url ? `<li class="resource-row"><span>${esc(r.label)}</span>${ui.docButton(url, 'Open', { primary: false })}</li>` : '';
   }).filter(Boolean).join('');
   const body = [
-    photoCarousel,
+    photoCarousel(p, photos),
     ui.section({ id: 'description', eyebrow: 'About the Program', title: 'Overview', body: `<div class="program-copy prose">${contentText(p.description)}</div>` }),
     ui.section({ id: 'objectives', eyebrow: p.title, title: 'Objectives', alt: true, body: p.objectives?.length ? `<div class="program-list">${ui.bullets(p.objectives)}</div>` : ui.emptyState('No objectives yet', 'Program objectives will be added here.') }),
     ui.section({ id: 'activities', eyebrow: p.title, title: 'Activities', body: p.activities?.length ? `<div class="program-list">${ui.bullets(p.activities)}</div>` : ui.emptyState('No activities yet', 'Program activities will be added here.') }),
@@ -330,7 +317,7 @@ export async function programPage({ slug }) {
   ].join('');
   const onPage = [['description', 'Overview'], ['objectives', 'Objectives'], ['activities', 'Activities'], ...(resources ? [['resources', 'Resources']] : [])];
   const subnav = `<nav class="subnav" aria-label="On this page"><div class="container"><ul>${onPage.map(([id, label]) => `<li><a href="#${id}">${label}</a></li>`).join('')}</ul></div></nav>`;
-  return page({ title: p.title, lead: p.tagline, description: p.tagline || [].concat(p.description || [])[0], image: programPhotos[0]?.src, crumbs: [{ label: 'Programs', href: '/programs' }, { label: p.title }], body, subnav });
+  return page({ title: p.title, lead: p.tagline, description: p.tagline || [].concat(p.description || [])[0], image: photos[0]?.src, crumbs: [{ label: 'Programs', href: '/programs' }, { label: p.title }], body, subnav, after: mountPhotoCarousel });
 }
 
 /* ================= Section index pages (/readings, /videos, /programs) ================= */
