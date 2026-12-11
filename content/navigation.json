@@ -24,24 +24,23 @@
       ]
     },
     {
-      "key": "bulletin",
-      "label": "Bulletin",
-      "items": [
-        {
-          "label": "News",
-          "href": "/bulletin.html#news"
-        },
-        {
-          "label": "Announcements",
-          "href": "/bulletin.html#announcements"
-        }
-      ]
+      "key": "news",
+      "label": "News",
+      "href": "/bulletin.html#news"
     },
     {
-      "key": "publication",
-      "label": "Publication",
-      "href": "/publication",
+      "key": "events",
+      "label": "Upcoming Events",
+      "href": "/events"
+    },
+    {
+      "key": "research-publication",
+      "label": "Research and Publication",
       "items": [
+        {
+          "label": "Research",
+          "href": "/research"
+        },
         {
           "label": "Kaningningan Journal",
           "href": "/publication"
@@ -49,33 +48,14 @@
         {
           "label": "Books",
           "href": "/publication/books"
-        }
-      ]
-    },
-    {
-      "key": "readings",
-      "label": "Readings",
-      "href": "/readings",
-      "items": [
-        {
-          "label": "History and Culture",
-          "href": "/readings/history-and-culture"
         },
         {
-          "label": "Economy and Governance",
-          "href": "/readings/economy-and-governance"
+          "label": "Insights",
+          "href": "/insights"
         },
         {
-          "label": "Literature",
-          "href": "/readings/literature"
-        },
-        {
-          "label": "Sports and Leisure",
-          "href": "/readings/sports-and-leisure"
-        },
-        {
-          "label": "Feature Articles",
-          "href": "/readings/feature-articles"
+          "label": "Features",
+          "href": "/features"
         }
       ]
     },

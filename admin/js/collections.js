@@ -9,7 +9,7 @@ import { previewPage } from './preview.js';
 import { createAutosave } from './autosave.js';
 import { showHistory } from './history.js';
 
-const TITLES = { volumes: 'Volumes', books: 'Books', readings: 'Readings', videos: 'Videos', 'editorial-board': 'Editorial Board', authors: 'Authors', programs: 'Programs' };
+const TITLES = { volumes: 'Volumes', books: 'Books', readings: 'Insights', research: 'Research', features: 'Features', videos: 'Videos', 'editorial-board': 'Editorial Board', authors: 'Authors', programs: 'Programs' };
 const titleOf = (def, x) => x[def.titleKey || 'title'] || '(untitled)';
 const draftNotice = () => (state.setup.drafts ? null : h('p', { class: 'notice' }, 'Drafts are off until supabase/cms-upgrade.sql has been run. For now, saving publishes straight to the website.'));
 const CHECKS = { menus: M.checkMenus, dates: M.checkDates, seo: M.checkSeo, redirects: (v) => M.checkRedirects(v, window.cpsRedirect?.resolve) };
@@ -62,7 +62,7 @@ export async function collectionPage(root, key, action, id) {
           const btn = e.target;
           if (await confirmDialog('Archive?', `"${name}" will be removed from the public website and kept in the archive.`, 'Archive')) act(btn, ({ published, working }) => ({ working: M.setFlag(working, eid, 'archived'), published: M.remove(published, def, eid) }), 'Archived.');
         }) : null,
-        publisher ? [button('Move up', reorder(-1), 'secondary', { disabled: index === 0 }), button('Move down', reorder(1), 'secondary', { disabled: index === total - 1 })] : null,
+        publisher && !def.flat ? [button('Move up', reorder(-1), 'secondary', { disabled: index === 0 }), button('Move down', reorder(1), 'secondary', { disabled: index === total - 1 })] : null,
         !can('content.delete') || (!publisher && onSite) ? null : button('Delete', async (e) => {
           const btn = e.target;
           const extra = key === 'authors' ? ' Entries that credit this author will show "Author placeholder".' : '';
@@ -81,7 +81,7 @@ export async function collectionPage(root, key, action, id) {
         const src = def.image && entry[def.image];
         rows.push(h('tr', {},
           h('td', { 'data-label': 'Title' }, h('div', { class: 'cell-title' }, def.image ? h('span', { class: 'row-thumb' }, src ? h('img', { src: /^(https?:)?\//.test(src) ? src : `/${src}`, alt: '' }) : null) : null,
-            h('div', {}, h('strong', {}, titleOf(def, entry)), h('small', {}, [group?.title, def.summary?.(entry)].filter(Boolean).join(' · '))))),
+            h('div', {}, h('strong', {}, titleOf(def, entry)), h('small', {}, [def.flat ? null : group?.title, def.summary?.(entry)].filter(Boolean).join(' · '))))),
           h('td', { 'data-label': 'Status' }, pill(status)),
           h('td', {}, actions(entry, group, status, index, items.length))));
       });
@@ -131,7 +131,7 @@ export async function collectionPage(root, key, action, id) {
   }
 
   function build() {
-    const groups = def.groups ? M.lists(doc.working, def).map((l) => [l.group.slug, l.group.title]) : null;
+    const groups = def.groups && !def.flat ? M.lists(doc.working, def).map((l) => [l.group.slug, l.group.title]) : null;
     bar.replaceChildren(
       labelled('Search', h('input', { type: 'search', placeholder: 'Search all fields', value: filters.q, onInput: (e) => { filters.q = e.target.value; draw(); } })),
       labelled('Status', select([['', 'All statuses'], ['published', 'Published'], ['changed', 'Unpublished changes'], ['draft', 'Draft'], ['in_review', 'In review'], ['archived', 'Archived']], filters.status, (v) => { filters.status = v; draw(); })),
@@ -153,9 +153,9 @@ async function entryEditor(root, def, key, id, restore) {
     ? (await loadDoc('authors')).working.authors || [] : [];
   const hit = id ? M.find(doc.working, def, id) : null;
   if (id && !hit) { root.replaceChildren(empty('Entry not found', 'It may have been deleted.', h('a', { href: `#/collection/${key}` }, 'Back to the list'))); return; }
-  const groups = def.groups ? M.lists(doc.working, def).map((l) => [l.group.slug, l.group.title]) : null;
+  const groups = def.groups && !def.flat ? M.lists(doc.working, def).map((l) => [l.group.slug, l.group.title]) : null;
   const item = restore ? M.clone(restore.item) : hit ? M.clone(hit.item) : {};
-  let group = restore && (!groups || groups.some(([g]) => g === restore.group)) ? restore.group : hit ? hit.group : groups?.[0]?.[0] || '';
+  let group = restore && (!groups || groups.some(([g]) => g === restore.group)) ? restore.group : hit ? hit.group : def.flat ? M.defaultGroup(doc.working, def) : groups?.[0]?.[0] || '';
   let isNew = !hit;
   const status = h('span');
   const saved = h('span', { class: 'save-state', role: 'status' });
@@ -240,6 +240,8 @@ export async function singlePage(root, name, restore) {
   root.replaceChildren(loading());
   let doc = await loadDoc(def.key);
   const data = { ...M.clone(doc.working), ...(restore || {}) };
+  // Menus saved before the Research and Publication structure are shown in it (see js/nav-config.js).
+  if (def.key === 'navigation' && window.CPS_UPGRADE_MENUS) data.menus = window.CPS_UPGRADE_MENUS(data.menus);
   // A list that was never saved shows what the website shows in its place.
   const withDefaults = (source) => ({ ...source, ...Object.fromEntries(Object.entries(def.defaults || {}).filter(([n]) => source[n] === undefined).map(([n, v]) => [n, M.clone(v)])) });
   const useDefaults = () => Object.assign(data, withDefaults(data));

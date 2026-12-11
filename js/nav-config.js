@@ -13,28 +13,16 @@ window.CPS_NAV = [
       { label: 'Timeline', href: '/about.html#timeline' },
     ],
   },
+  { key: 'news', label: 'News', href: '/bulletin.html#news' },
+  { key: 'events', label: 'Upcoming Events', href: '/events' },
   {
-    key: 'bulletin', label: 'Bulletin',
+    key: 'research-publication', label: 'Research and Publication',
     items: [
-      { label: 'News', href: '/bulletin.html#news' },
-      { label: 'Announcements', href: '/bulletin.html#announcements' },
-    ],
-  },
-  {
-    key: 'publication', label: 'Publication', href: '/publication',
-    items: [
+      { label: 'Research', href: '/research' },
       { label: 'Kaningningan Journal', href: '/publication' },
       { label: 'Books', href: '/publication/books' },
-    ],
-  },
-  {
-    key: 'readings', label: 'Readings', href: '/readings',
-    items: [
-      { label: 'History and Culture', href: '/readings/history-and-culture' },
-      { label: 'Economy and Governance', href: '/readings/economy-and-governance' },
-      { label: 'Literature', href: '/readings/literature' },
-      { label: 'Sports and Leisure', href: '/readings/sports-and-leisure' },
-      { label: 'Feature Articles', href: '/readings/feature-articles' },
+      { label: 'Insights', href: '/insights' },
+      { label: 'Features', href: '/features' },
     ],
   },
   {
@@ -52,3 +40,22 @@ window.CPS_NAV = [
     ],
   },
 ];
+
+/* Menus saved in the admin before this structure existed (Bulletin, Publication, Readings) are
+   moved to it when read. Other menus, and menus already saved in the new structure, are untouched.
+   supabase/nav-research-publication.sql does the same once in the database. */
+window.CPS_UPGRADE_MENUS = (menus) => {
+  if (!Array.isArray(menus)) return menus;
+  const legacy = menus.some((m) => m && (m.key === 'readings' || m.key === 'publication'));
+  if (!legacy || menus.some((m) => m && m.key === 'research-publication')) return menus;
+  const copy = (key) => JSON.parse(JSON.stringify(window.CPS_NAV.find((m) => m.key === key)));
+  const out = [];
+  for (const m of menus) {
+    if (!m || m.key === 'readings') continue;
+    if (m.key === 'bulletin') out.push(copy('news'), copy('events'));
+    else if (m.key === 'publication') out.push(copy('research-publication'));
+    else out.push(m);
+  }
+  if (!out.some((m) => m.key === 'research-publication')) out.push(copy('research-publication'));
+  return out;
+};

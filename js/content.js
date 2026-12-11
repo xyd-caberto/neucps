@@ -34,6 +34,23 @@ export function load(name, { live = false } = {}) {
   return cache.get(name);
 }
 
+/** Insights: every saved Readings article, in one list. Categories are not shown. The saved
+    document keeps its shape, so no record is moved or deleted. Newest first; undated last.
+    `key` is the article's address; an id used in two categories gets its category as a prefix. */
+export function insightItems(doc) {
+  const seen = new Set();
+  const out = [];
+  for (const c of doc?.categories || []) {
+    for (const a of c?.articles || []) {
+      if (!a?.id) continue;
+      const key = seen.has(a.id) ? `${c.slug}-${a.id}` : a.id;
+      seen.add(key);
+      out.push({ ...a, key, categorySlug: c.slug });
+    }
+  }
+  return out.map((x, i) => [x, i]).sort((a, b) => String(b[0].date || '').localeCompare(String(a[0].date || '')) || a[1] - b[1]).map(([x]) => x);
+}
+
 /** Map of author id -> author profile (content/authors.json). */
 export async function authorMap() {
   const data = await load('authors');

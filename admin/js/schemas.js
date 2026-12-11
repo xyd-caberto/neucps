@@ -11,6 +11,9 @@ const tags = F('tags', 'Tags', 'lines');
 const hidden = F('hidden', 'Hide from the website', 'checkbox');
 const link = [F('label', 'Label', 'text', { required: true }), F('href', 'Link', 'text', { note: 'For example /about.html#mission or https://…' }), hidden];
 
+const ARTICLE_FIELDS = [title, F('authors', 'Authors', 'authors'), F('date', 'Date', 'date'), F('description', 'Description', 'richtext'),
+  F('body', 'Article text', 'richtext'), F('thumbnail', 'Thumbnail', 'image'), F('document', 'Document (PDF)', 'file'), tags, blocks];
+
 export const COLLECTIONS = {
   volumes: {
     key: 'volumes', list: 'volumes', idKey: 'id', noun: 'volume',
@@ -26,12 +29,19 @@ export const COLLECTIONS = {
     fields: [title, F('authors', 'Authors', 'authors'), F('date', 'Publication date', 'date'), F('description', 'Description', 'richtext'),
       F('cover', 'Cover image', 'image'), F('pdf', 'Book file (PDF)', 'file'), F('purchaseUrl', 'Purchase link', 'url'), tags, blocks],
   },
+  // Insights. Stored in the existing "readings" document so no saved article moves; the saved
+  // categories are not shown or edited (flat). New articles join the first stored category.
   readings: {
-    key: 'readings', groups: 'categories', list: 'articles', idKey: 'id', noun: 'article', route: (id, g) => `/readings/${g}/${id}`,
-    summary: (x) => x.date, image: 'thumbnail', ratio: 'thumb',
-    fields: [title, F('authors', 'Authors', 'authors'), F('date', 'Date', 'date'), F('description', 'Description', 'richtext'),
-      F('body', 'Article text', 'richtext'), F('thumbnail', 'Thumbnail', 'image'), F('document', 'Document (PDF)', 'file'), tags, blocks],
-    groupFields: [title, F('description', 'Category description', 'richtext')],
+    key: 'readings', groups: 'categories', flat: { slug: 'insights', title: 'Insights' }, list: 'articles', idKey: 'id', noun: 'insight', route: (id) => `/insights/${id}`,
+    summary: (x) => x.date, image: 'thumbnail', ratio: 'thumb', fields: ARTICLE_FIELDS,
+  },
+  research: {
+    key: 'research', list: 'research', idKey: 'id', noun: 'research item', route: (id) => `/research/${id}`,
+    summary: (x) => x.date, image: 'thumbnail', ratio: 'thumb', fields: ARTICLE_FIELDS,
+  },
+  features: {
+    key: 'features', list: 'features', idKey: 'id', noun: 'feature', route: (id) => `/features/${id}`,
+    summary: (x) => x.date, image: 'thumbnail', ratio: 'thumb', fields: ARTICLE_FIELDS,
   },
   videos: {
     key: 'videos', groups: 'categories', list: 'videos', idKey: 'id', noun: 'video', route: (id, g) => `/videos/${g}/${id}`,
@@ -105,13 +115,17 @@ export const NAV = [
   { label: 'Dashboard', icon: 'home', href: '#/' },
   { heading: 'Website Content' },
   { label: 'About', icon: 'info', href: '#/single/about' },
-  { label: 'Bulletin', icon: 'news', href: '#/bulletin' },
-  { label: 'Publication', icon: 'journal', children: [['About the Journal', '#/single/journal'], ['Volumes', '#/collection/volumes'], ['Editorial Board', '#/collection/editorial-board'], ['Board introduction', '#/single/board-intro'], ['Editorial Policy', '#/single/editorial-policy'], ['Authors', '#/collection/authors']] },
-  { label: 'Books', icon: 'book', href: '#/collection/books' },
-  { label: 'Readings', icon: 'read', href: '#/collection/readings' },
+  { label: 'News', icon: 'news', href: '#/bulletin' },
+  { label: 'Upcoming Events', icon: 'calendar', href: '#/events' },
+  { label: 'Research and Publication', icon: 'journal', children: [
+    ['Research', '#/collection/research'],
+    ['Kaningningan Journal', '#/single/journal', [['Volumes', '#/collection/volumes'], ['Editorial Board', '#/collection/editorial-board'], ['Board introduction', '#/single/board-intro'], ['Editorial Policy', '#/single/editorial-policy']]],
+    ['Books', '#/collection/books'],
+    ['Insights', '#/collection/readings'],
+    ['Features', '#/collection/features']] },
+  { label: 'Authors', icon: 'info', href: '#/collection/authors' },
   { label: 'Videos', icon: 'video', href: '#/collection/videos' },
   { label: 'Programs', icon: 'program', href: '#/collection/programs' },
-  { label: 'Events and Calendar', icon: 'calendar', href: '#/events' },
   { label: 'Contact Information', need: 'site.settings', icon: 'contact', href: '#/single/contact' },
   { heading: 'Assets' },
   { label: 'Media Library', icon: 'media', href: '#/media' },

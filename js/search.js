@@ -3,7 +3,7 @@
    same published content the pages show (CMS or /content),
    so it needs no extra tables.
    ========================================================= */
-import { load } from './content.js';
+import { load, insightItems } from './content.js';
 import * as ui from './components.js';
 
 const { esc } = ui;
@@ -43,7 +43,7 @@ async function bulletinsAndEvents() {
     ...live(posts.data).sort(window.cpsVisibility.rank).map((p) => entry(
       p.category === 'announcement' ? 'Announcements' : 'News', p.title,
       p.slug ? `/bulletin/${encodeURIComponent(p.slug)}` : '/bulletin.html', p.excerpt, p.content, blockText(p.blocks))),
-    ...live(events.data).filter((e) => e.event_date >= today && e.show_on_home !== false).map((e) => entry('Events', e.title, `/#event-${encodeURIComponent(e.id)}`, words(ui.fmtDate(e.event_date), e.location), e.description)),
+    ...live(events.data).filter((e) => e.event_date >= today).map((e) => entry('Events', e.title, `/events#event-${encodeURIComponent(e.id)}`, words(ui.fmtDate(e.event_date), e.location), e.description)),
   ];
 }
 
@@ -86,11 +86,16 @@ const SOURCES = [
     return (books || []).map((b) => entry('Books', b.title, `/publication/books/${encodeURIComponent(b.id)}`, b.description, names(b.authors), b.tags, blockText(b.blocks)));
   },
   async () => {
-    const [{ categories }, names] = await Promise.all([load('readings'), authorNames()]);
-    return (categories || []).flatMap((c) => [
-      entry('Readings', c.title, `/readings/${c.slug}`, c.description),
-      ...(c.articles || []).map((a) => entry('Readings', a.title, `/readings/${c.slug}/${encodeURIComponent(a.id)}`, a.description, c.title, names(a.authors), a.tags, a.body, blockText(a.blocks))),
-    ]);
+    const [doc, names] = await Promise.all([load('readings'), authorNames()]);
+    return insightItems(doc).map((a) => entry('Insights', a.title, `/insights/${encodeURIComponent(a.key)}`, a.description, names(a.authors), a.tags, a.body, blockText(a.blocks)));
+  },
+  async () => {
+    const [{ research }, names] = await Promise.all([load('research'), authorNames()]);
+    return (research || []).map((a) => entry('Research', a.title, `/research/${encodeURIComponent(a.id)}`, a.description, names(a.authors), a.tags, a.body, blockText(a.blocks)));
+  },
+  async () => {
+    const [{ features }, names] = await Promise.all([load('features'), authorNames()]);
+    return (features || []).map((a) => entry('Features', a.title, `/features/${encodeURIComponent(a.id)}`, a.description, names(a.authors), a.tags, a.body, blockText(a.blocks)));
   },
   async () => {
     const { categories } = await load('videos');

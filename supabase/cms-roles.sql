@@ -163,7 +163,7 @@ language sql immutable as $$
   with lists as (
     select ''::text as grp, ''::text as prefix,
       p_doc -> case p_key when 'editorial-board' then 'members' when 'block-templates' then 'templates' else p_key end as items
-    where p_key in ('volumes','books','editorial-board','authors','programs','block-templates')
+    where p_key in ('volumes','books','research','features','editorial-board','authors','programs','block-templates')
     union all
     select c ->> 'slug', '', c -> case p_key when 'readings' then 'articles' else 'videos' end
     from jsonb_array_elements(case when p_key in ('readings','videos') and jsonb_typeof(p_doc -> 'categories') = 'array' then p_doc -> 'categories' else '[]'::jsonb end) c
