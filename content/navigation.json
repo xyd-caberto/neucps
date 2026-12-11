@@ -24,14 +24,18 @@
       ]
     },
     {
-      "key": "news",
-      "label": "News",
-      "href": "/bulletin.html#news"
-    },
-    {
-      "key": "events",
-      "label": "Upcoming Events",
-      "href": "/events"
+      "key": "bulletin",
+      "label": "Bulletin",
+      "items": [
+        {
+          "label": "News",
+          "href": "/bulletin.html#news"
+        },
+        {
+          "label": "Upcoming Events",
+          "href": "/events"
+        }
+      ]
     },
     {
       "key": "research-publication",
