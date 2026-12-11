@@ -198,7 +198,7 @@
       });
     });
     if (best.href) currentKey = best.key;
-    // Top-level links and section index pages (/news, /events, /videos, /programs)
+    // Top-level links and section index pages (/videos, /programs)
     NAV.forEach((g) => { const base = g.href && samePage(g.href.split('#')[0]); if (base && base !== '/' && g.href.startsWith('/') && (path === base || path.startsWith(`${base}/`))) currentKey = g.key; });
 
     document.querySelectorAll('.dropdown-link').forEach((a) => {

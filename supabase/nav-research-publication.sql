@@ -1,8 +1,9 @@
 -- NEU CPS: navigation and content structure revision.
 -- Run once in the Supabase SQL Editor. Safe to run again: it changes nothing once applied.
 --
--- 1. Moves the saved header menus (Bulletin, Publication, Readings) to News, Upcoming Events and
---    Research and Publication (Research, Kaningningan Journal, Books, Insights, Features).
+-- 1. Moves the saved header menus to the current structure: Bulletin (News, Upcoming Events) and
+--    Research and Publication (Research, Kaningningan Journal, Books, Insights, Features). It also
+--    fixes menus saved by the first version of this script (News and Upcoming Events as separate menus).
 --    Other menus and any footer links are left as they are. Both the published copy (site_content)
 --    and the private draft copy (content_drafts) are updated.
 -- 2. Lets the delete-permission check see entries in the new Research and Features lists.
@@ -13,25 +14,33 @@
 create or replace function public.cps_nav_upgrade(p_menus jsonb)
 returns jsonb language plpgsql immutable as $$
 declare
-  m jsonb; out jsonb := '[]'::jsonb;
+  m jsonb; out jsonb := '[]'::jsonb; bulletin_done boolean := false;
+  has_rp boolean; stale boolean;
+  bul jsonb := '{"key":"bulletin","label":"Bulletin","items":[{"label":"News","href":"/bulletin.html#news"},{"label":"Upcoming Events","href":"/events"}]}';
   rp jsonb := '{"key":"research-publication","label":"Research and Publication","items":[
     {"label":"Research","href":"/research"},{"label":"Kaningningan Journal","href":"/publication"},
     {"label":"Books","href":"/publication/books"},{"label":"Insights","href":"/insights"},{"label":"Features","href":"/features"}]}';
 begin
   if jsonb_typeof(p_menus) is distinct from 'array' then return p_menus; end if;
-  if not exists (select 1 from jsonb_array_elements(p_menus) e where e ->> 'key' in ('readings','publication'))
-     or exists (select 1 from jsonb_array_elements(p_menus) e where e ->> 'key' = 'research-publication') then
-    return p_menus;
-  end if;
+  has_rp := exists (select 1 from jsonb_array_elements(p_menus) e where e ->> 'key' = 'research-publication');
+  stale := exists (select 1 from jsonb_array_elements(p_menus) e where e ->> 'key' in ('readings','news','events'))
+        or (not has_rp and exists (select 1 from jsonb_array_elements(p_menus) e where e ->> 'key' = 'publication'))
+        or exists (select 1 from jsonb_array_elements(p_menus) e where e ->> 'key' = 'bulletin'
+                   and not (e -> 'items') @> '[{"href":"/events"}]');
+  if not stale then return p_menus; end if;
   for m in select * from jsonb_array_elements(p_menus) loop
-    if m ->> 'key' = 'readings' then continue;
-    elsif m ->> 'key' = 'bulletin' then
-      out := out || '[{"key":"news","label":"News","href":"/bulletin.html#news"},{"key":"events","label":"Upcoming Events","href":"/events"}]'::jsonb;
-    elsif m ->> 'key' = 'publication' then out := out || jsonb_build_array(rp);
+    if m ->> 'key' in ('readings','events') then continue;
+    elsif m ->> 'key' in ('news','bulletin') then
+      if bulletin_done then continue; end if;
+      bulletin_done := true;
+      if m ->> 'key' = 'bulletin' and (m -> 'items') @> '[{"href":"/events"}]' then out := out || jsonb_build_array(m);
+      else out := out || jsonb_build_array(bul); end if;
+    elsif m ->> 'key' = 'publication' then
+      if not has_rp then out := out || jsonb_build_array(rp); end if;
     else out := out || jsonb_build_array(m);
     end if;
   end loop;
-  if not exists (select 1 from jsonb_array_elements(out) e where e ->> 'key' = 'research-publication') then
+  if not has_rp and not exists (select 1 from jsonb_array_elements(out) e where e ->> 'key' = 'research-publication') then
     out := out || jsonb_build_array(rp);
   end if;
   return out;
