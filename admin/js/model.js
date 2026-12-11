@@ -14,6 +14,15 @@ export function lists(doc, def) {
 }
 const gid = (group) => (group ? group.slug : '');
 
+/* A "flat" collection (Insights) is stored in categories but has none in the dashboard.
+   Existing entries stay where they are; new ones go to the first stored category. */
+export const defaultGroup = (doc, def) => (doc[def.groups] || [])[0]?.slug ?? def.flat.slug;
+function groupList(doc, def, slug) {
+  const find = () => lists(doc, def).find((l) => gid(l.group) === slug);
+  if (!find() && def.flat) (doc[def.groups] ||= []).push({ slug, title: def.flat.title, description: '', [def.list]: [] });
+  return find();
+}
+
 export function find(doc, def, id) {
   for (const { group, items } of lists(doc, def)) {
     const index = items.findIndex((x) => x[def.idKey] === id);
@@ -56,7 +65,7 @@ export function put(doc, def, item, group = '', at) {
   const hit = find(next, def, item[def.idKey]);
   if (hit && hit.group === group) { hit.items[hit.index] = clone(item); return next; }
   if (hit) hit.items.splice(hit.index, 1);
-  const target = lists(next, def).find((l) => gid(l.group) === group);
+  const target = groupList(next, def, group);
   if (!target) throw new Error('That category no longer exists. Reload the page.');
   target.items.splice(at ?? target.items.length, 0, clone(item));
   return next;
@@ -70,7 +79,7 @@ export function publishEntry(published, working, def, id) {
   const p = find(published, def, id);
   if (p && p.group === w.group) return put(published, def, w.item, w.group);
   const base = remove(published, def, id);
-  const target = lists(base, def).find((l) => gid(l.group) === w.group);
+  const target = groupList(base, def, w.group);
   if (!target) throw new Error('That category is not on the public site.');
   // Place it after the closest earlier sibling that is already public.
   let at = 0;

@@ -6,7 +6,7 @@ Static site: HTML5, CSS3, vanilla JavaScript. No frameworks, no build step.
 ```
 node server.js          # http://localhost:3000  (PORT=8080 node server.js)
 ```
-Routed pages (`/publication`, `/readings`, `/videos`, `/programs`) need an HTTP server because they use clean URLs and `fetch` JSON. Opening `index.html` via `file://` works for the static pages; routed links show a notice.
+Routed pages (`/publication`, `/research`, `/insights`, `/features`, `/events`, `/videos`, `/programs`) need an HTTP server because they use clean URLs and `fetch` JSON. Opening `index.html` via `file://` works for the static pages; routed links show a notice.
 
 ## Structure
 - `index.html`, `about.html`, `bulletin.html` – static pages.
@@ -23,7 +23,11 @@ Routed pages (`/publication`, `/readings`, `/videos`, `/programs`) need an HTTP 
 | `/publication/editorial-board`, `/publication/editorial-policy` | Board, policy |
 | `/publication/volumes`, `/:volumeId`, `/:volumeId/:articleId` | Volumes, volume, article |
 | `/publication/books`, `/:bookId` | Books, book |
-| `/readings` and `/readings/{history-and-culture,economy-and-governance,literature,sports-and-leisure,feature-articles}`, `/readings/:category/:articleId` | Readings |
+| `/research`, `/:id` | Research |
+| `/insights`, `/:id` | Insights (the saved Readings articles, in one list; no categories) |
+| `/features`, `/:id` | Features |
+| `/events` | Upcoming Events |
+| `/readings…` | Old addresses: sent to `/insights` (`/readings/:category/:id` goes to the same article) |
 | `/videos`, `/videos/{rizal-lecture-series,kasaysayan-at-kulturang-pilipino}`, `/videos/:category/:videoId` | Videos |
 | `/programs`, `/programs/hamm`, `/programs/level-up` | Programs |
 
@@ -43,9 +47,10 @@ Routed pages (`/publication`, `/readings`, `/videos`, `/programs`) need an HTTP 
 - **Bulletin** (`bulletin.html`): news and announcements with search (title, summary, text and content blocks) and a category filter. The choice stays in the address (`?q=`, `?category=news|announcement`, `?page=`) so it can be shared. With both categories shown, each lists its first six posts (seven when the first is pinned or featured); one category shows nine per page. `js/post-card.js` draws the cards here and on the homepage.
 - **About** (`about.html`): the timeline follows the order set in the admin. An advisor without a usable photo shows initials. A link to a section (such as `/about.html#timeline`) is re-aligned after saved content loads.
 
-## Publication, Readings, Videos and Programs
-- Readings categories, video collections and Books have search, a year filter (once items are dated) and 12 items per page. The choice stays in the address (`?q=`, `?year=`, `?page=`).
-- Reading, video and book pages list up to three related items from the same list, those sharing the most tags first. These pages and journal articles have a "Copy link" button.
+## Research and Publication, Videos and Programs
+- The header menu is News, Upcoming Events, Research and Publication (Research, Kaningningan Journal, Books, Insights, Features), Videos and Programs. **Insights** reads the saved *Readings* document (`content_key = readings`), so no record was moved or deleted; its categories are kept in the data but not shown. New Insights articles join the first saved category. Menus saved in the admin before this change are moved to the new structure when read, and once in the database by `supabase/nav-research-publication.sql`.
+- Insights, Research, Features, video collections and Books have search, a year filter (once items are dated) and 12 items per page. The choice stays in the address (`?q=`, `?year=`, `?page=`).
+- Insight, research, feature, video and book pages list up to three related items from the same list, those sharing the most tags first. These pages and journal articles have a "Copy link" button.
 - Videos: an ordinary `https://` YouTube or Vimeo link works as the embed link. The **Video** content block places a video inside any page that has content blocks; only YouTube and Vimeo play in the page, an uploaded file plays in the browser's player, and other addresses appear as a link.
 
 ## Adding content
@@ -73,8 +78,8 @@ Navigation menus and footer links, homepage sections, the announcement bar, site
 - **Search engine details:** every public page gets a description, a canonical address and social sharing tags. Articles, books, videos and bulletin posts use their own summary and picture. Rules saved in the admin SEO page take priority. Search results and unknown addresses are marked `noindex`.
 - **SEO limits:** per-page details are added by JavaScript. Google usually reads them; Facebook, Messenger and most chat apps do not, so they see only the tags written into the pages: their own summary for the homepage, About and Bulletin, a general one for routed pages, and the banner picture (`assets/share.jpg`) for all of them. Showing each article in link previews needs a server step. `robots.txt` keeps the admin area out of search. The website address, https://neucps.roddneycaberto.workers.dev, is written into `robots.txt`, `sitemap.xml` and the head tags of `index.html`, `about.html`, `bulletin.html` and `app.html`; change it in all of them if the address changes. The sitemap is a fixed list of the main section pages; it does not list individual articles, books, videos or posts.
 - **Redirects** run in the browser, and only for addresses that would otherwise show "Page not found". They are not HTTP 301 redirects. For those, use the host's redirect rules (`_redirects`, `.htaccess`). The host must serve `404.html` for unknown addresses.
-- Readings and Videos categories can be added, renamed, reordered and (when empty) deleted. Changing a URL slug adds a redirect. Update menu links and per-page SEO settings that use the old address. Bulletin types stay News and Announcements.
-- Tags are available on books, readings and videos (not bulletins or events).
+- Video categories can be added, renamed, reordered and (when empty) deleted. Changing a URL slug adds a redirect. Update menu links and per-page SEO settings that use the old address. Bulletin types stay News and Announcements.
+- Tags are available on books, insights, research, features and videos (not bulletins or events).
 
 ## Roles and activity log (admin: Administration)
 
@@ -102,6 +107,6 @@ Limits:
 - Cloudflare Workers (current host) and Netlify: `_redirects` included. `.assetsignore` stops Cloudflare publishing `supabase/`, `docs/`, `server.js` and this README. Other hosts need their own rule for these.
 - After deploying, check that `/supabase/schema.sql` returns "not found" and that `/publication` still loads.
 - Apache: needs rewrite rules matching `_redirects` (no `.htaccess` file is in this repository).
-- nginx: `location ~ ^/(publication|readings|videos|programs)(/|$) { try_files /app.html =404; }` and `error_page 404 /404.html;`
+- nginx: `location ~ ^/(publication|research|insights|features|events|readings|videos|programs)(/|$) { try_files /app.html =404; }` and `error_page 404 /404.html;`
 - GitHub Pages: no rewrites; copy `app.html` to `404.html` as a workaround (routes work, but with a 404 status).
 - On static hosts, unknown IDs inside valid sections show the in-app 404 with HTTP 200 (marked `noindex`).

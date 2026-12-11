@@ -2,7 +2,7 @@
    Views – one function per route. Each returns
    { title, html, after? } and reads its data from /content.
    ========================================================= */
-import { load, authorMap } from './content.js';
+import { load, authorMap, insightItems } from './content.js';
 import * as ui from './components.js';
 import { bindSearch } from './search.js';
 import { EXPLORE_CARDS } from './explore-cards.js';
@@ -12,7 +12,7 @@ const { esc } = ui;
 export class NotFound extends Error {}
 
 const SITE = 'Center for Philippine Studies';
-const PUBLICATION = { label: 'Publication', href: '/publication' };
+const PUBLICATION = { label: 'Research and Publication', href: '/publication' };
 
 /* The journal's own pages share a second row of links under the page title. */
 const JOURNAL_LINKS = [
@@ -73,7 +73,7 @@ export async function publicationHome() {
     </section>
     ${j.blocks?.length ? ui.section({ body: ui.blocks(j.blocks) }) : ''}
     ${explore.length ? ui.section({ id: 'explore', eyebrow: 'Publication', title: 'Explore', body: ui.grid(explore, 'people'), alt: true }) : ''}`;
-  return page({ title: j.title || 'Kaningningan Journal', crumbs: [{ label: 'Publication' }], body, description: (j.about || [])[0], subnav: journalNav('/publication') });
+  return page({ title: j.title || 'Kaningningan Journal', crumbs: [{ label: 'Research and Publication' }], body, description: (j.about || [])[0], subnav: journalNav('/publication') });
 }
 
 export async function editorialBoard() {
@@ -212,50 +212,110 @@ export async function bookDetail({ bookId }) {
   return page({ title: b.title, description: b.description, image: b.cover, lead: ui.authorNames(b.authors, authors), crumbs: [PUBLICATION, { label: 'Books', href: '/publication/books' }, { label: 'Book' }], body, after: ui.bindShare });
 }
 
-/* ================= Readings ================= */
-const READINGS = { label: 'Readings', href: '/readings' };
-
-export async function readingsCategory({ category }) {
-  const { categories } = await load('readings');
-  const cat = need(categories.find((c) => c.slug === category));
-  const authors = await authorMap();
-  const card = readingCard(cat, authors);
-  const body = ui.section({
-    body: `${cat.description ? `<div class="section-intro">${contentText(cat.description)}</div>` : ''}
-      ${ui.listing({ cards: cat.articles.map(card), kind: 'thumb', label: 'Search articles', years: ui.yearsOf(cat.articles), heading: 'Articles', empty: ['No articles yet', 'Articles in this category will be published here.'], noMatch: 'No articles match your search.' })}`,
-  });
-  return page({ title: cat.title, description: cat.description, crumbs: [READINGS, { label: cat.title }], body, after: ui.bindFilter });
-}
-const readingCard = (cat, authors) => (a) => ui.card({
-  href: `/readings/${cat.slug}/${encodeURIComponent(a.id)}`,
+/* ================= Insights, Research and Features ================= */
+/* Three lists with the same pages. Insights reads the saved Readings document (see insightItems). */
+const LISTS = {
+  insights: {
+    file: 'readings', base: '/insights', title: 'Insights', noun: 'Insight', cta: 'Read Insight',
+    about: 'Insights from the Center for Philippine Studies.',
+    items: (doc) => insightItems(doc),
+    empty: ['No insights yet', 'Insights published by the Center will be listed here.'],
+  },
+  research: {
+    file: 'research', base: '/research', title: 'Research', noun: 'Research', cta: 'Read More',
+    about: 'Research of the Center for Philippine Studies.',
+    items: (doc) => (doc.research || []).filter((x) => x?.id).map((x) => ({ ...x, key: x.id })),
+    empty: ['No research yet', 'Research published by the Center will be listed here.'],
+  },
+  features: {
+    file: 'features', base: '/features', title: 'Features', noun: 'Feature', cta: 'Read Feature',
+    about: 'Features from the Center for Philippine Studies.',
+    items: (doc) => (doc.features || []).filter((x) => x?.id).map((x) => ({ ...x, key: x.id })),
+    empty: ['No features yet', 'Features published by the Center will be listed here.'],
+  },
+};
+const listCard = (cfg, authors) => (a) => ui.card({
+  href: `${cfg.base}/${encodeURIComponent(a.key)}`,
   media: { src: a.thumbnail, settings: a.thumbnailSettings, alt: '', label: 'Thumbnail placeholder', kind: 'thumb', badge: a.placeholder },
-  kicker: ui.fmtDate(a.date) || 'Publication date', title: a.title, meta: ui.authorNames(a.authors, authors), text: a.description, cta: 'Read Article',
+  kicker: ui.fmtDate(a.date) || 'Publication date', title: a.title, meta: ui.authorNames(a.authors, authors), text: a.description, cta: cfg.cta,
   search: `${a.title} ${ui.authorNames(a.authors, authors)} ${a.description || ''} ${(a.tags || []).join(' ')}`, year: ui.yearOf(a.date),
 });
 
-export async function readingArticle({ category, articleId }) {
-  const { categories } = await load('readings');
-  const cat = need(categories.find((c) => c.slug === category));
-  const i = cat.articles.findIndex((a) => a.id === articleId);
-  const a = need(cat.articles[i] ?? null);
+export const listIndex = (name) => async () => {
+  const cfg = LISTS[name];
+  const items = cfg.items(await load(cfg.file));
   const authors = await authorMap();
-  const [prev, next] = neighbours(cat.articles, i, (x) => ({ label: x.title, href: `/readings/${cat.slug}/${encodeURIComponent(x.id)}` }));
+  const body = ui.section({ body: ui.listing({ cards: items.map(listCard(cfg, authors)), kind: 'thumb', label: `Search ${cfg.title.toLowerCase()}`, years: ui.yearsOf(items), heading: `All ${cfg.title}`, empty: cfg.empty, noMatch: `No ${cfg.title.toLowerCase()} match your search.` }) });
+  return page({ title: cfg.title, description: cfg.about, crumbs: [PUBLICATION, { label: cfg.title }], body, after: ui.bindFilter });
+};
+
+export const listDetail = (name) => async ({ id }) => {
+  const cfg = LISTS[name];
+  const items = cfg.items(await load(cfg.file));
+  const i = items.findIndex((x) => x.key === id);
+  const a = need(items[i] ?? null);
+  const authors = await authorMap();
+  const [prev, next] = neighbours(items, i, (x) => ({ label: x.title, href: `${cfg.base}/${encodeURIComponent(x.key)}` }));
   const body = ui.section({
     body: `<div class="article">
       ${a.placeholder ? ui.placeholderNote() : ''}
       ${ui.media({ src: a.thumbnail, settings: a.thumbnailSettings, alt: '', label: 'Thumbnail placeholder', kind: 'thumb' })}
-      ${ui.metaList([['Authors', ui.authorNames(a.authors, authors)], ['Date', ui.fmtDate(a.date) || 'Date placeholder'], ['Category', cat.title], ['Tags', (a.tags || []).join(', ')]])}
+      ${ui.metaList([['Authors', ui.authorNames(a.authors, authors)], ['Date', ui.fmtDate(a.date) || 'Date placeholder'], ['Tags', (a.tags || []).join(', ')]])}
       <div class="lead-text">${contentText(a.description)}</div>
       <div class="prose">${contentText(a.body)}</div>
       ${ui.blocks(a.blocks)}
-      <div class="actions">${ui.docButton(a.document, 'Open article document')}<a class="btn btn-outline" href="/readings/${esc(cat.slug)}">More in ${esc(cat.title)}</a>${ui.shareButton('article')}</div>
+      <div class="actions">${ui.docButton(a.document, 'Open document')}<a class="btn btn-outline" href="${cfg.base}">More ${esc(cfg.title)}</a>${ui.shareButton('article')}</div>
       ${(a.authors || []).length ? `<h2>About the author${a.authors.length > 1 ? 's' : ''}</h2>${ui.authorList(a.authors, authors)}` : ''}
       ${ui.pager(prev, next)}
     </div>`,
   });
-  const related = relatedSection('Related Articles', cat.title, relatedTo(cat.articles, a).map(readingCard(cat, authors)));
-  return page({ title: a.title, description: a.description, image: a.thumbnail, type: 'article', lead: ui.authorNames(a.authors, authors), crumbs: [READINGS, { label: cat.title, href: `/readings/${cat.slug}` }, { label: 'Article' }], body: body + related, after: ui.bindShare });
+  const related = relatedSection(`More ${cfg.title}`, cfg.title, relatedTo(items, { ...a, id: a.key }).map(listCard(cfg, authors)));
+  return page({ title: a.title, description: a.description, image: a.thumbnail, type: 'article', lead: ui.authorNames(a.authors, authors), crumbs: [PUBLICATION, { label: cfg.title, href: cfg.base }, { label: cfg.noun }], body: body + related, after: ui.bindShare });
+};
+
+/* Readings addresses from before the rename lead to the same article under Insights. */
+export const legacyReadings = async ({ category, articleId } = {}) => {
+  if (!articleId) return { redirect: '/insights' };
+  const doc = await load('readings');
+  // Resolve through the same list the Insights page uses, so a repeated id still finds its own article.
+  const hit = insightItems(doc).find((x) => x.categorySlug === category && (x.id === articleId));
+  return { redirect: hit ? `/insights/${encodeURIComponent(hit.key)}` : '/insights' };
+};
+
+/* ================= Upcoming Events ================= */
+const clock = (t) => { const [h, m] = String(t).split(':'); const hh = Number(h); return `${((hh + 11) % 12) + 1}:${m} ${hh < 12 ? 'AM' : 'PM'}`; };
+const eventCard = (e) => {
+  const date = new Date(`${e.event_date}T12:00:00`);
+  const when = ui.fmtDate(e.event_date) + (e.start_time ? ` · ${clock(e.start_time)}${e.end_time ? `–${clock(e.end_time)}` : ''}` : '');
+  const cover = ui.safeUrl(e.cover_image);
+  const details = e.description || cover ? `<details class="event-details"><summary aria-label="Details: ${esc(e.title)}">Details</summary>
+    ${cover ? `<img class="event-image" src="${esc(cover)}" alt="${esc(e.cover_settings?.alt || '')}">` : ''}
+    ${e.description ? `<div class="prose">${window.cpsBlocks.sanitizeToString(e.description)}</div>` : ''}</details>` : '';
+  return `<article class="event" id="event-${esc(e.id)}">
+    <div class="event-date" aria-hidden="true"><span class="event-date__month">${esc(date.toLocaleDateString('en-PH', { month: 'short' }))}</span><span class="event-date__day">${date.getDate()}</span></div>
+    <div class="event-body"><h3>${esc(e.title)}</h3>
+      <ul class="event-meta"><li><time datetime="${esc(e.event_date)}">${esc(when)}</time></li><li>${esc(e.location || 'Venue to be announced')}</li></ul>${details}</div></article>`;
+};
+
+export async function eventsPage() {
+  const db = window.cpsSupabase;
+  if (!db) throw new Error('The events service is not available right now.');
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const { data, error } = await db.from('events').select('*').in('status', ['published', 'scheduled']).gte('event_date', today)
+    .order('event_date', { ascending: true }).order('start_time', { ascending: true }).limit(200);
+  if (error) throw new Error('Events could not be loaded right now.');
+  const events = (data || []).filter((e) => window.cpsVisibility.isLive(e));
+  const body = ui.section({ body: events.length ? `<div class="events-list events-list--page">${events.map(eventCard).join('')}</div>` : ui.emptyState('No upcoming events', 'No upcoming events have been scheduled.') });
+  return page({ title: 'Upcoming Events', description: 'Upcoming events of the Center for Philippine Studies.', crumbs: [{ label: 'Upcoming Events' }], body,
+    after: (root) => {
+      // A link such as /events#event-123 (from search) opens that event.
+      const card = location.hash && root.querySelector(`#${CSS.escape(decodeURIComponent(location.hash.slice(1)))}`);
+      if (!card) return;
+      card.classList.add('is-linked');
+      const details = card.querySelector('details'); if (details) details.open = true;
+    } });
 }
+
 
 /* ================= Videos ================= */
 const VIDEOS = { label: 'Videos', href: '/videos' };
@@ -320,10 +380,9 @@ export async function programPage({ slug }) {
   return page({ title: p.title, lead: p.tagline, description: p.tagline || [].concat(p.description || [])[0], image: photos[0]?.src, crumbs: [{ label: 'Programs', href: '/programs' }, { label: p.title }], body, subnav, after: mountPhotoCarousel });
 }
 
-/* ================= Section index pages (/readings, /videos, /programs) ================= */
+/* ================= Section index pages (/videos, /programs) ================= */
 export function sectionIndex(key) {
   const cfg = {
-    readings: { title: 'Readings', file: 'readings', list: 'categories', base: '/readings', cta: 'Browse Articles', about: 'Readings from the Center for Philippine Studies, grouped by category.', text: (c) => c.description },
     videos: { title: 'Videos', file: 'videos', list: 'categories', base: '/videos', cta: 'Browse Videos', about: 'Video collections of the Center for Philippine Studies.', text: (c) => c.description },
     programs: { title: 'Programs', file: 'programs', list: 'programs', base: '/programs', cta: 'View Program', about: 'Programs of the Center for Philippine Studies.', text: (c) => c.tagline },
   }[key];
@@ -403,7 +462,7 @@ export const errorPage = ({ code = '404', heading = 'Page not found', text = "Th
       <div class="actions actions--center">
         <a class="btn btn-primary" href="/">Back to Home</a>
         <a class="btn btn-outline" href="/publication">Publication</a>
-        <a class="btn btn-outline" href="/readings">Readings</a>
+        <a class="btn btn-outline" href="/insights">Insights</a>
         <a class="btn btn-outline" href="/videos">Videos</a>
         <a class="btn btn-outline" href="/programs">Programs</a>
       </div>

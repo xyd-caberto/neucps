@@ -1,7 +1,7 @@
 /* =========================================================
    Client-side router (History API, no dependencies).
-   The server maps /publication, /readings, /videos and
-   /programs (and everything below them) to app.html – see
+   The server maps /publication, /research, /insights, /features,
+   /events, /readings (old address), /videos and /programs (and everything below them) to app.html – see
    server.js and _redirects.
    ========================================================= */
 import * as V from './views.js';
@@ -9,7 +9,7 @@ import { esc } from './components.js';
 
 const app = document.getElementById('app');
 const announcer = document.getElementById('routeAnnouncer');
-const SPA_PATH = /^\/(?:(?:publication|readings|videos|programs|search)(?:\/|$)|bulletin\/.)/;
+const SPA_PATH = /^\/(?:(?:publication|research|insights|features|events|readings|videos|programs|search)(?:\/|$)|bulletin\/.)/;
 
 /* Route table: pattern -> view. ":name" segments become params. */
 const ROUTES = [
@@ -23,9 +23,17 @@ const ROUTES = [
   ['/publication/volumes/:volumeId/:articleId', V.volumeArticle],
   ['/publication/books', V.booksIndex],
   ['/publication/books/:bookId', V.bookDetail],
-  ['/readings', V.sectionIndex('readings')],
-  ['/readings/:category', V.readingsCategory],
-  ['/readings/:category/:articleId', V.readingArticle],
+  ['/research', V.listIndex('research')],
+  ['/research/:id', V.listDetail('research')],
+  ['/insights', V.listIndex('insights')],
+  ['/insights/:id', V.listDetail('insights')],
+  ['/features', V.listIndex('features')],
+  ['/features/:id', V.listDetail('features')],
+  ['/events', V.eventsPage],
+  // Readings became Insights, which has no categories.
+  ['/readings', V.legacyReadings],
+  ['/readings/:category', V.legacyReadings],
+  ['/readings/:category/:articleId', V.legacyReadings],
   ['/videos', V.sectionIndex('videos')],
   ['/videos/:category', V.videoGallery],
   ['/videos/:category/:videoId', V.videoDetail],
@@ -77,6 +85,12 @@ async function render(pathname, { focus = true, scrollY = null } = {}) {
     view = found ? await found.view(found.params) : V.notFoundView();
   } catch (err) {
     view = err instanceof V.NotFound ? V.notFoundView() : (console.error(err), V.errorView(err));
+  }
+  if (view.redirect) {
+    clearTimeout(spinner);
+    if (token !== renderToken) return;
+    history.replaceState({}, '', view.redirect);
+    return render(view.redirect, { focus, scrollY });
   }
   if (view.notFound && await window.cpsRedirect?.follow()) return;
   clearTimeout(spinner);

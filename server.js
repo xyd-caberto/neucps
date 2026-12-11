@@ -3,7 +3,7 @@
    Zero-dependency static server with clean-URL routing.
      node server.js            -> http://localhost:3000
      PORT=8080 node server.js
-   - /publication, /readings, /videos, /programs, /search and single
+   - /publication, /research, /insights, /features, /events, /videos, /programs, /search and single
      bulletins (/bulletin/...) are answered with app.html; js/router.js renders them.
    - Direct links and browser refresh work on every route.
    - Unknown URLs get 404.html with a real 404 status.
@@ -15,10 +15,13 @@ const path = require('path');
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 3000;
-const SPA_ROUTE = /^\/(?:(?:publication|readings|videos|programs|search)(?:\/.*)?|bulletin\/.+)$/;
+const SPA_ROUTE = /^\/(?:(?:publication|research|insights|features|events|readings|videos|programs|search)(?:\/.*)?|bulletin\/.+)$/;
 // The live host also serves about.html and bulletin.html without the extension.
 const CLEAN_PAGES = { '/about': '/about.html', '/bulletin': '/bulletin.html' };
-const REDIRECTS = { '/app': '/publication', '/publications.html': '/publication', '/programs.html': '/programs/hamm' };
+// Readings became Insights. A single article (/readings/category/id) is mapped by js/router.js,
+// because the same id can exist in two categories.
+const REDIRECTS = { '/app': '/publication', '/publications.html': '/publication', '/programs.html': '/programs/hamm', '/readings': '/insights' };
+const READINGS_CATEGORY = /^\/readings\/[^/]+\/?$/;
 const PRIVATE = new Set(['server.js', '.htaccess', '_redirects', 'README.md', 'docs', 'supabase']); // also see .assetsignore
 
 const MIME = {
@@ -49,6 +52,7 @@ http.createServer((req, res) => {
   try { pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
   catch { res.writeHead(400); res.end('Bad request'); return; }
 
+  if (READINGS_CATEGORY.test(pathname)) { res.writeHead(301, { Location: '/insights' }); res.end(); return; }
   if (REDIRECTS[pathname]) { res.writeHead(301, { Location: REDIRECTS[pathname] }); res.end(); return; }
   if (SPA_ROUTE.test(pathname)) {
     if (pathname.length > 1 && pathname.endsWith('/')) { res.writeHead(301, { Location: pathname.replace(/\/+$/, '') }); res.end(); return; }

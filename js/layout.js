@@ -12,13 +12,12 @@
     'home': '/', 'about': '/about.html',
     'mission and vision': '/about.html#mission',
     'current board of advisors': '/about.html#board', 'timeline': '/about.html#timeline',
-    'bulletin': '/bulletin.html', 'news': '/bulletin.html#news', 'announcements': '/bulletin.html#announcements',
-    'publication': '/publication', 'about the journal': '/publication', 'kaningningan journal': '/publication',
+    'bulletin': '/bulletin.html', 'news': '/bulletin.html#news', 'announcements': '/bulletin.html#announcements', 'upcoming events': '/events',
+    'publication': '/publication', 'research and publication': '/publication', 'about the journal': '/publication', 'kaningningan journal': '/publication',
+    'research': '/research', 'insights': '/insights', 'features': '/features',
     'editorial board': '/publication/editorial-board', 'editorial policy': '/publication/editorial-policy',
     'volumes': '/publication/volumes', 'books': '/publication/books',
-    'readings': '/readings', 'history and culture': '/readings/history-and-culture',
-    'economy and governance': '/readings/economy-and-governance', 'literature': '/readings/literature',
-    'sports and leisure': '/readings/sports-and-leisure', 'feature articles': '/readings/feature-articles',
+    'readings': '/insights',
     'videos': '/videos', 'rizal lecture series': '/videos/rizal-lecture-series',
     'kasaysayan at kulturang pilipino': '/videos/kasaysayan-at-kulturang-pilipino',
     'programs': '/programs', 'hamm': '/programs/hamm', 'level up': '/programs/level-up',
@@ -30,12 +29,16 @@
     if (s === '/app' || s.startsWith('/app/') || s.startsWith('/app?') || s.startsWith('/app#')) {
       return LEGACY_APP_ROUTES[String(label).trim().toLowerCase()] || '/publication';
     }
-    return /^[a-z][a-z0-9+.-]*:/i.test(s) || s.startsWith('//') ? '' : '/' + s.replace(/^\/+/, '');
+    if (/^[a-z][a-z0-9+.-]*:/i.test(s) || s.startsWith('//')) return '';
+    const path = '/' + s.replace(/^\/+/, '');
+    // Readings is now Insights, which has no categories.
+    return /^\/readings(?:[/?#]|$)/.test(path) ? '/insights' : path;
   };
   const shown = (list) => (Array.isArray(list) ? list : []).filter((x) => x && !x.hidden && x.label);
 
   /* CMS menus: hidden and incomplete entries are dropped. Returns null if nothing usable. */
   function clean(menus) {
+    menus = window.CPS_UPGRADE_MENUS ? window.CPS_UPGRADE_MENUS(menus) : menus;
     const out = shown(menus).map((g) => {
       const items = shown(g.items).map((i) => ({ label: i.label, href: safeHref(i.href, i.label) })).filter((i) => i.href);
       return { key: g.key || '', label: g.label, href: safeHref(g.href, g.label), items: items.length ? items : null };
@@ -195,8 +198,8 @@
       });
     });
     if (best.href) currentKey = best.key;
-    // Section index pages (/readings, /videos, /programs)
-    NAV.forEach((g) => { if (g.href && g.href !== '/' && g.href.startsWith('/') && (path === samePage(g.href) || path.startsWith(`${samePage(g.href)}/`))) currentKey = g.key; });
+    // Top-level links and section index pages (/news, /events, /videos, /programs)
+    NAV.forEach((g) => { const base = g.href && samePage(g.href.split('#')[0]); if (base && base !== '/' && g.href.startsWith('/') && (path === base || path.startsWith(`${base}/`))) currentKey = g.key; });
 
     document.querySelectorAll('.dropdown-link').forEach((a) => {
       a.removeAttribute('aria-current');
@@ -224,7 +227,7 @@
     if (FILE_MODE) {
       const note = document.createElement('p');
       note.className = 'file-notice';
-      note.textContent = 'Preview mode: the Publication, Readings, Videos and Programs pages need the local server (run "node server.js", then open http://localhost:3000).';
+      note.textContent = 'Preview mode: the Research and Publication, Videos, Programs and Events pages need the local server (run "node server.js", then open http://localhost:3000).';
       document.getElementById('top').before(note);
     }
     setActive();

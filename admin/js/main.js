@@ -37,7 +37,7 @@ function buildNav() {
   $('navList').replaceChildren(...items.map((n) => {
     if (n.heading) return h('li', { class: 'nav-heading' }, h('span', {}, n.heading));
     if (!n.children) return h('li', {}, withTip(h('a', { class: 'nav-item-a', href: n.href, 'aria-label': n.label }, icon(n.icon), h('span', { class: 'nav-label' }, n.label)), n.label));
-    const sub = h('ul', { class: 'nav-sub', hidden: true }, n.children.map(([label, href]) => h('li', {}, h('a', { href }, label))));
+    const sub = h('ul', { class: 'nav-sub', hidden: true }, n.children.map(([label, href, nested]) => h('li', {}, h('a', { href }, label), nested ? h('ul', { class: 'nav-nested' }, nested.map(([l, hr]) => h('li', {}, h('a', { href: hr }, l)))) : null)));
     const toggle = withTip(h('button', { type: 'button', class: 'nav-item-a', 'aria-expanded': 'false', 'aria-label': n.label }, icon(n.icon), h('span', { class: 'nav-label' }, n.label), h('span', { class: 'nav-caret' }, icon('chevron'))), n.label);
     toggle.addEventListener('click', () => {
       tip.hidden = true;

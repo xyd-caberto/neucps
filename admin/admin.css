@@ -64,6 +64,8 @@
 .nav-caret{display:flex;transition:transform .2s}[aria-expanded=true] .nav-caret{transform:rotate(90deg)}
 .nav-sub{margin:.15rem 0 .35rem 1.55rem!important;border-left:1px solid rgba(255,255,255,.2)}
 .nav-sub a{display:block;padding:.5rem .8rem;border-radius:0 7px 7px 0;color:rgba(255,255,255,.82);font-size:.86rem;text-decoration:none}
+.nav-nested{margin:0 0 .2rem 1rem;padding:0;list-style:none}
+.nav-nested a{padding:.38rem .8rem;font-size:.8rem;opacity:.9}
 .nav-sub a[aria-current=page]{color:#fff;font-weight:700;background:rgba(255,255,255,.15);box-shadow:inset 3px 0 var(--gold)}
 .side-foot{padding:.6rem .5rem;border-top:1px solid rgba(255,255,255,.14)}
 .profile{display:flex;align-items:center;gap:.65rem;padding:.35rem .6rem .6rem;font-size:.85rem;font-weight:700;min-width:0}
