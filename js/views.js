@@ -306,7 +306,7 @@ export async function eventsPage() {
   if (error) throw new Error('Events could not be loaded right now.');
   const events = (data || []).filter((e) => window.cpsVisibility.isLive(e));
   const body = ui.section({ body: events.length ? `<div class="events-list events-list--page">${events.map(eventCard).join('')}</div>` : ui.emptyState('No upcoming events', 'No upcoming events have been scheduled.') });
-  return page({ title: 'Upcoming Events', description: 'Upcoming events of the Center for Philippine Studies.', crumbs: [{ label: 'Upcoming Events' }], body,
+  return page({ title: 'Upcoming Events', description: 'Upcoming events of the Center for Philippine Studies.', crumbs: [{ label: 'Bulletin', href: '/bulletin.html' }, { label: 'Upcoming Events' }], body,
     after: (root) => {
       // A link such as /events#event-123 (from search) opens that event.
       const card = location.hash && root.querySelector(`#${CSS.escape(decodeURIComponent(location.hash.slice(1)))}`);

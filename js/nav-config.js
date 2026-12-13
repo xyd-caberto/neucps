@@ -13,8 +13,13 @@ window.CPS_NAV = [
       { label: 'Timeline', href: '/about.html#timeline' },
     ],
   },
-  { key: 'news', label: 'News', href: '/bulletin.html#news' },
-  { key: 'events', label: 'Upcoming Events', href: '/events' },
+  {
+    key: 'bulletin', label: 'Bulletin',
+    items: [
+      { label: 'News', href: '/bulletin.html#news' },
+      { label: 'Upcoming Events', href: '/events' },
+    ],
+  },
   {
     key: 'research-publication', label: 'Research and Publication',
     items: [
@@ -41,21 +46,31 @@ window.CPS_NAV = [
   },
 ];
 
-/* Menus saved in the admin before this structure existed (Bulletin, Publication, Readings) are
-   moved to it when read. Other menus, and menus already saved in the new structure, are untouched.
+/* Menus saved in the admin in an earlier structure (Bulletin with News and Announcements, Publication,
+   Readings, or News and Upcoming Events as separate menus) are moved to the current one when read.
+   Other menus, and menus already in the current structure, are untouched.
    supabase/nav-research-publication.sql does the same once in the database. */
 window.CPS_UPGRADE_MENUS = (menus) => {
   if (!Array.isArray(menus)) return menus;
-  const legacy = menus.some((m) => m && (m.key === 'readings' || m.key === 'publication'));
-  if (!legacy || menus.some((m) => m && m.key === 'research-publication')) return menus;
+  const keys = menus.map((m) => m && m.key);
+  const hasRP = keys.includes('research-publication');
+  const bulletinDone = (m) => m.key === 'bulletin' && (m.items || []).some((i) => i.href === '/events');
+  const stale = keys.includes('readings') || keys.includes('news') || keys.includes('events')
+    || (keys.includes('publication') && !hasRP) || menus.some((m) => m && m.key === 'bulletin' && !bulletinDone(m));
+  if (!stale) return menus;
   const copy = (key) => JSON.parse(JSON.stringify(window.CPS_NAV.find((m) => m.key === key)));
   const out = [];
+  let bulletin = false;
   for (const m of menus) {
-    if (!m || m.key === 'readings') continue;
-    if (m.key === 'bulletin') out.push(copy('news'), copy('events'));
-    else if (m.key === 'publication') out.push(copy('research-publication'));
+    if (!m || m.key === 'readings' || m.key === 'events') continue;
+    if (m.key === 'news' || m.key === 'bulletin') {
+      if (bulletin) continue;
+      bulletin = true;
+      out.push(m.key === 'bulletin' && bulletinDone(m) ? m : copy('bulletin'));
+    } else if (m.key === 'publication' && !hasRP) out.push(copy('research-publication'));
+    else if (m.key === 'publication') continue;
     else out.push(m);
   }
-  if (!out.some((m) => m.key === 'research-publication')) out.push(copy('research-publication'));
+  if (!hasRP && !out.some((m) => m.key === 'research-publication')) out.push(copy('research-publication'));
   return out;
 };

@@ -115,8 +115,7 @@ export const NAV = [
   { label: 'Dashboard', icon: 'home', href: '#/' },
   { heading: 'Website Content' },
   { label: 'About', icon: 'info', href: '#/single/about' },
-  { label: 'News', icon: 'news', href: '#/bulletin' },
-  { label: 'Upcoming Events', icon: 'calendar', href: '#/events' },
+  { label: 'Bulletin', icon: 'news', children: [['News', '#/bulletin'], ['Upcoming Events', '#/events']] },
   { label: 'Research and Publication', icon: 'journal', children: [
     ['Research', '#/collection/research'],
     ['Kaningningan Journal', '#/single/journal', [['Volumes', '#/collection/volumes'], ['Editorial Board', '#/collection/editorial-board'], ['Board introduction', '#/single/board-intro'], ['Editorial Policy', '#/single/editorial-policy']]],
