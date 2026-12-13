@@ -1,6 +1,6 @@
 /* Renders schema fields into a form that edits `data` in place. */
 import { h, button, labelled, select, confirmDialog, busy, state, toast } from './ui.js';
-import { imageField, pickAsset, upload, TYPES, kindOf } from './media.js';
+import { shapeFor, imageField, pickAsset, upload, TYPES, kindOf } from './media.js';
 import { uniqueId, validUrl } from './model.js';
 import { richTextField, blocksField, validateBlocks } from './blocks-editor.js';
 
@@ -16,7 +16,7 @@ function field(f, data, changed, ctx) {
       data[f.name] = src;
       if (Object.keys(cfg).length) data[`${f.name}Settings`] = cfg; else delete data[`${f.name}Settings`];
       changed();
-    }, f.note);
+    }, f.note, { shape: shapeFor(f.name, f.shape) });
   }
   if (f.type === 'checkbox') {
     return h('div', { class: 'field' }, h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: data[f.name] === true, onChange: (e) => { if (e.target.checked) data[f.name] = true; else delete data[f.name]; changed(); } }), ' ', f.label), f.note ? h('small', {}, f.note) : null);
