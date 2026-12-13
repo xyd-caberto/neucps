@@ -35,10 +35,13 @@ p, li { text-wrap: pretty; }
 /* ---------- Header: compacts when scrolled ---------- */
 .header-inner { transition: height .3s var(--ease); }
 .brand-logo { transition: height .3s var(--ease), transform .3s var(--ease); }
-.site-header.is-scrolled .header-inner { height: var(--header-h-compact); }
-.site-header.is-scrolled .brand-logo { height: 52px; }
-.site-header.is-scrolled .brand-title { font-size: 1.45rem; }
-.brand-title { transition: font-size .3s var(--ease); }
+/* Desktop only: on phones and tablets the header keeps its normal size so the title never overflows. */
+@media (min-width: 1101px) {
+  .site-header.is-scrolled .header-inner { height: var(--header-h-compact); }
+  .site-header.is-scrolled .brand-logo { height: 52px; }
+  .site-header.is-scrolled .brand-title { font-size: 1.45rem; }
+  .brand-title { transition: font-size .3s var(--ease); }
+}
 .nav-link { font-size: .98rem; border-radius: 8px; }
 .dropdown { border-radius: 14px; box-shadow: var(--shadow-lg); }
 
