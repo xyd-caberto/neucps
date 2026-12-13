@@ -219,6 +219,9 @@
     text('.hero-overlay .hero-title', c.heroTitle); text('.hero-overlay .hero-tagline', c.heroTagline);
     const cta = q('.hero-overlay .btn-hero');
     if (cta) { text('.hero-overlay .btn-hero', c.heroButtonLabel); if (safe(c.heroButtonLink)) cta.href = safe(c.heroButtonLink); cta.hidden = Boolean(c.hideHeroButton); cta.style.display = c.hideHeroButton ? 'none' : ''; }
+    text('#introTitle', c.introTitle); text('#introText', c.introText); text('#intro .eyebrow', c.introEyebrow);
+    const more = q('#introLink'); if (more) { if (c.introLinkLabel) more.firstChild.textContent = `${c.introLinkLabel} `; if (safe(c.introLink)) more.href = safe(c.introLink); more.hidden = Boolean(c.hideIntroLink); }
+    q('#intro')?.classList.toggle('cms-hidden', Boolean(c.hideIntro));
     text('#bulletinTitle', c.bulletinTitle); text('#bulletin .eyebrow', c.bulletinEyebrow);
     text('#eventsTitle', c.eventsTitle); text('#events .eyebrow', c.eventsEyebrow);
     for (const [selector, hidden] of [['#home', c.hideCarousel], ['#bulletin', c.hideBulletin], ['#events', c.hideEvents], ['.section--content', c.hideBulletin && c.hideEvents]]) q(selector)?.classList.toggle('cms-hidden', Boolean(hidden));

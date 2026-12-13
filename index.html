@@ -15,6 +15,7 @@
   <link rel="canonical" href="https://neucps.roddneycaberto.workers.dev/">
   <link rel="icon" href="assets/logo.jpg">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="modern.css">
 </head>
 <body data-nav="home">
 
@@ -33,17 +34,17 @@
 
         <!-- Slide 1: uses the uploaded Philippine heritage banner -->
         <article class="slide slide--banner is-active" role="group" aria-roledescription="slide" aria-label="1 of 3">
-          <img src="assets/banner.png" srcset="assets/banner-960.webp 960w, assets/banner-1600.webp 1600w, assets/banner-2400.webp 2400w, assets/banner-3300.webp 3300w" sizes="(max-width: 768px) 750px, 100vw" alt="Illustration of Filipino heritage: a couple in traditional attire, rice terraces, a whale shark, a sailboat, the Rizal Monument, Mayon Volcano, a bahay kubo and a jeepney under the Philippine flag." class="slide-img slide-img--banner" fetchpriority="high">
+          <img src="assets/banner-1600.webp" srcset="assets/banner-960.webp 960w, assets/banner-1600.webp 1600w, assets/banner-2400.webp 2400w, assets/banner-3300.webp 3300w" sizes="(max-width: 768px) 750px, 100vw" alt="Illustration of Filipino heritage: a couple in traditional attire, rice terraces, a whale shark, a sailboat, the Rizal Monument, Mayon Volcano, a bahay kubo and a jeepney under the Philippine flag." class="slide-img slide-img--banner" fetchpriority="high">
         </article>
 
         <!-- Slide 2: placeholder – replace assets/hero-2.jpg with an uploaded photo -->
         <article class="slide" role="group" aria-roledescription="slide" aria-label="2 of 3">
-          <img src="assets/hero-2.jpg" alt="Placeholder: Center for Philippine Studies research and programs" class="slide-img" data-placeholder="Slide 2 placeholder · add assets/hero-2.jpg">
+          <img loading="lazy" decoding="async" src="assets/hero-2.jpg" alt="Placeholder: Center for Philippine Studies research and programs" class="slide-img" data-placeholder="Slide 2 placeholder · add assets/hero-2.jpg">
         </article>
 
         <!-- Slide 3: placeholder – replace assets/hero-3.jpg with an uploaded photo -->
         <article class="slide" role="group" aria-roledescription="slide" aria-label="3 of 3">
-          <img src="assets/hero-3.jpg" alt="Placeholder: Center for Philippine Studies community and heritage activities" class="slide-img" data-placeholder="Slide 3 placeholder · add assets/hero-3.jpg">
+          <img loading="lazy" decoding="async" src="assets/hero-3.jpg" alt="Placeholder: Center for Philippine Studies community and heritage activities" class="slide-img" data-placeholder="Slide 3 placeholder · add assets/hero-3.jpg">
         </article>
       </div>
 
@@ -72,6 +73,20 @@
         <div class="carousel-dots" id="carouselDots" role="group" aria-label="Choose slide"></div>
       </div>
       <div class="carousel-fade" aria-hidden="true"></div>
+    </section>
+
+    <!-- ============ ABOUT THE CENTER (text from Homepage sections in the admin) ============ -->
+    <section class="intro" id="intro" aria-labelledby="introTitle">
+      <div class="container intro-inner">
+        <div class="intro-head">
+          <p class="eyebrow eyebrow--blue">About the Center</p>
+          <h2 id="introTitle">Philippine history, culture and heritage, studied and shared</h2>
+        </div>
+        <div class="intro-body">
+          <p id="introText">The Center for Philippine Studies of New Era University carries out research, publishes scholarship, and runs programs that deepen understanding of the Philippines and its people.</p>
+          <a class="intro-link" id="introLink" href="/about">Learn more about the Center <span aria-hidden="true">&rarr;</span></a>
+        </div>
+      </div>
     </section>
 
     <!-- ============ BULLETIN (wide) + UPCOMING EVENTS (narrow) ============ -->
@@ -116,9 +131,10 @@
 
   <div id="siteFooter"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <script src="js/supabase-client.js"></script><script src="js/image-settings.js"></script><script src="js/visibility.js"></script><script src="js/blocks.js"></script><script src="js/cms-site.js"></script>
   <script src="js/post-card.js"></script><script src="js/home-cms.js"></script>
   <script src="script.js"></script>
+  <script src="/js/reveal.js" defer></script>
 </body>
 </html>

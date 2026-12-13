@@ -255,3 +255,33 @@ small.block{display:block}
 .matrix th small{display:block;font-weight:400;color:#55637a;max-width:44ch}
 .cms .matrix input[type=checkbox]{width:1.15rem;height:1.15rem}
 @media (max-width:640px){.matrix th,.matrix td{padding:.5rem .2rem;font-size:.85rem}.matrix th small{font-size:.75rem}}
+
+/* ---------- Modernization layer (same palette; refines feedback, density and touch use) ---------- */
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn-a{transition:background .2s,border-color .2s,transform .15s,box-shadow .2s}
+.btn-a:active:not(:disabled){transform:scale(.98)}
+.btn-a--primary:hover{box-shadow:0 4px 14px rgba(0,33,71,.25)}
+.stat{transition:transform .2s,box-shadow .2s}
+.stat:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.stat span{display:block;margin-top:.15rem}
+.card{transition:box-shadow .2s}
+.card:hover{box-shadow:var(--shadow-md)}
+/* Empty states read as quiet hints instead of headings */
+.state{padding:1.6rem 1rem;font-size:.92rem}
+.state strong{font-size:1rem;margin-bottom:.15rem}
+.card .state{background:var(--light-blue);border-radius:10px;border:1px dashed var(--border)}
+.card .state strong{color:var(--blue)}
+/* Lists and tables */
+.table tbody tr{transition:background .15s}
+.table tbody tr:hover{background:#f6fafd}
+.table{border-radius:var(--radius);overflow:hidden}
+/* Toasts slide in */
+.toast{animation:toast-in .25s cubic-bezier(.4,0,.2,1);box-shadow:var(--shadow-md)}
+@keyframes toast-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+/* Easier to hit on tablets and phones */
+@media (max-width:900px){
+  .btn-a{min-height:44px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
