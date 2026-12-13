@@ -219,23 +219,6 @@
     text('.hero-overlay .hero-title', c.heroTitle); text('.hero-overlay .hero-tagline', c.heroTagline);
     const cta = q('.hero-overlay .btn-hero');
     if (cta) { text('.hero-overlay .btn-hero', c.heroButtonLabel); if (safe(c.heroButtonLink)) cta.href = safe(c.heroButtonLink); cta.hidden = Boolean(c.hideHeroButton); cta.style.display = c.hideHeroButton ? 'none' : ''; }
-    const cta2 = q('#heroButton2');
-    if (cta2) { if (c.heroButton2Label) cta2.textContent = c.heroButton2Label; if (safe(c.heroButton2Link)) cta2.href = safe(c.heroButton2Link); cta2.hidden = Boolean(c.hideHeroButton2); cta2.style.display = c.hideHeroButton2 ? 'none' : ''; }
-    /* Quick links: built-in four tiles until the admin saves its own list */
-    const quick = q('#quickLinks');
-    if (quick) {
-      quick.classList.toggle('cms-hidden', Boolean(c.hideQuickLinks));
-      const rows = (Array.isArray(c.quickLinks) ? c.quickLinks : []).filter((r) => r && r.label && safe(r.href) && !r.hidden);
-      if (rows.length) import('/js/icons.js').then(({ iconSvg }) => {
-        const ul = quick.querySelector('ul');
-        ul.replaceChildren(...rows.map((r) => {
-          const li = el('li'); const a = el('a', 'quick-tile'); a.href = safe(r.href);
-          const icon = el('span', 'quick-icon'); icon.innerHTML = iconSvg(r.icon);
-          const body = el('span', 'quick-text'); body.append(el('strong', '', r.label)); if (r.text) body.append(el('small', '', r.text));
-          a.append(icon, body); li.append(a); return li;
-        }));
-      });
-    }
     /* At a glance: only shown when the admin has entered figures (no numbers are built in) */
     const glance = q('#glance');
     if (glance) {
