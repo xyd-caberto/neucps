@@ -89,7 +89,7 @@ export function section({ id, eyebrow, title, body, alt = false }) {
     </section>`;
 }
 
-export const emptyState = (title, text) => `<div class="empty-card"><span class="pillar-icon">${ICON.doc}</span><div><h3>${esc(title)}</h3><p>${esc(text)}</p></div></div>`;
+export const emptyState = (title, text) => `<div class="empty-card"><span class="pillar-icon">${ICON.doc}</span><div><p class="empty-card__title">${esc(title)}</p><p>${esc(text)}</p></div></div>`;
 export const placeholderNote = (text = 'This is a placeholder page. Real content and files will be added later.') =>
   `<p class="placeholder-note"><span aria-hidden="true">●</span> ${esc(text)}</p>`;
 export const paragraphs = (list) => (list || []).map((p) => `<p>${esc(p)}</p>`).join('');
