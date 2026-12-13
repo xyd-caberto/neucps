@@ -103,3 +103,21 @@ p, li { text-wrap: pretty; }
 .cards--people .card-media img { object-fit: cover; object-position: 50% 12%; }
 .cards--people .card:hover .card-media img { transform: none; }
 .cards--people { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+
+/* ---------- Footer on phones: compact, not a full screen tall ---------- */
+@media (max-width: 560px) {
+  .footer-inner { gap: 1.25rem; padding-block: 1.75rem 1.5rem; }
+  .footer-brand { flex-direction: row; align-items: center; gap: .8rem; }
+  .footer-logo { height: 52px; padding: 4px; }
+  .footer-name { font-size: 1.1rem; }
+  .footer-sub { font-size: .9rem; }
+  .footer-about { margin-top: .6rem; font-size: .88rem; line-height: 1.5; }
+  .footer-social { margin-top: .6rem; }
+  .footer-social a { min-height: 36px; }
+  .footer-links h2, .footer-contact h2 { margin-bottom: .45rem; font-size: .75rem; }
+  .footer-links--sections ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
+  .footer-links a { font-size: .92rem; padding: .3rem 0; min-height: 0; line-height: 1.3; }
+  .footer-contact p { font-size: .9rem; line-height: 1.5; margin-bottom: .2rem; }
+  .footer-bottom { padding: .8rem 0; font-size: .8rem; }
+  .footer-bottom .container { gap: .4rem 1rem; }
+}
