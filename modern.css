@@ -58,7 +58,6 @@ p, li { text-wrap: pretty; }
 .card { border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow-sm); overflow: hidden;
   transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s var(--ease); }
 .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: rgba(0, 59, 113, .28); }
-.card-media { aspect-ratio: 16 / 10; }
 .card h3 { font-size: var(--step-1); }
 .card-date { font-size: var(--step--1); color: var(--red); }
 .card:focus-within { box-shadow: var(--ring), var(--shadow-md); }
@@ -94,3 +93,10 @@ p, li { text-wrap: pretty; }
 /* ---------- Focus and touch targets ---------- */
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .nav-link, .dropdown-link, .btn, .btn-hero, .card-link { min-height: 40px; }
+
+/* Portraits: show the whole head and shoulders. The square/cover/wide frames from style.css apply again
+   because modern.css no longer forces a 16:10 frame on every card. */
+.cards--people .card-media { aspect-ratio: 4 / 5; background: var(--light-blue); }
+.cards--people .card-media img { object-fit: cover; object-position: 50% 12%; }
+.cards--people .card:hover .card-media img { transform: none; }
+.cards--people { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
