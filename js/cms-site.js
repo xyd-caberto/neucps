@@ -219,6 +219,14 @@
     text('.hero-overlay .hero-title', c.heroTitle); text('.hero-overlay .hero-tagline', c.heroTagline);
     const cta = q('.hero-overlay .btn-hero');
     if (cta) { text('.hero-overlay .btn-hero', c.heroButtonLabel); if (safe(c.heroButtonLink)) cta.href = safe(c.heroButtonLink); cta.hidden = Boolean(c.hideHeroButton); cta.style.display = c.hideHeroButton ? 'none' : ''; }
+    /* At a glance: only shown when the admin has entered figures (no numbers are built in) */
+    const glance = q('#glance');
+    if (glance) {
+      const rows = (Array.isArray(c.stats) ? c.stats : []).filter((r) => r && r.value && r.label && !r.hidden);
+      const show = rows.length >= 2 && !c.hideStats;
+      glance.classList.toggle('cms-hidden', !show);
+      if (show) q('#glanceList').replaceChildren(...rows.slice(0, 6).map((r) => { const li = el('li'); li.append(el('strong', '', r.value), el('span', '', r.label)); return li; }));
+    }
     text('#introTitle', c.introTitle); text('#introText', c.introText); text('#intro .eyebrow', c.introEyebrow);
     const more = q('#introLink'); if (more) { if (c.introLinkLabel) more.firstChild.textContent = `${c.introLinkLabel} `; if (safe(c.introLink)) more.href = safe(c.introLink); more.hidden = Boolean(c.hideIntroLink); }
     q('#intro')?.classList.toggle('cms-hidden', Boolean(c.hideIntro));

@@ -121,3 +121,17 @@ p, li { text-wrap: pretty; }
   .footer-bottom { padding: .8rem 0; font-size: .8rem; }
   .footer-bottom .container { gap: .4rem 1rem; }
 }
+
+/* =========================================================
+   Phase A: homepage first impression
+   ========================================================= */
+/* Hero: stronger gradient behind the text so the tagline reads over the artwork */
+.hero-overlay::before { height: 86%; background: linear-gradient(180deg, rgba(0,33,71,.62) 0%, rgba(0,40,82,.5) 30%, rgba(0,47,92,.34) 52%, rgba(0,55,105,.14) 75%, rgba(0,59,113,0) 100%); }
+.hero-tagline { text-shadow: 0 0 16px rgba(0,22,50,1), 0 1px 3px rgba(0,22,50,.9); }
+
+/* At a glance band */
+.glance { background: var(--navy); color: var(--white); border-top: 4px solid var(--gold); padding: clamp(1.75rem, 4vw, 2.75rem) 0; margin-top: var(--space-section); }
+.glance-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.5rem 2rem; text-align: center; }
+.glance-list strong { display: block; font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; color: var(--gold); }
+.glance-list span { display: block; margin-top: .3rem; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.85); }
+.intro { padding-top: clamp(2.5rem, 5vw, 4rem); }
