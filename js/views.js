@@ -160,7 +160,8 @@ export async function volumeArticle({ volumeId, articleId }) {
       <h2>Abstract</h2>
       <div class="prose">${contentText(a.abstract)}</div>
       ${ui.blocks(a.blocks)}
-      <div class="actions">${ui.docButton(a.pdf, 'Read article (PDF)')}<a class="btn btn-outline" href="${base}">Back to Volume ${esc(v.number)}</a>${ui.shareButton('article')}</div>
+      <div class="actions">${ui.docButton(a.pdf, 'Read article (PDF)')}<a class="btn btn-outline" href="${base}">Back to Volume ${esc(v.number)}</a></div>
+      ${ui.articleTools(ui.citation({ authors: ui.authorNames(a.authors, authors), year: String(v.year || ''), title: `${a.title}. Kaningningan Journal, Volume ${v.number}${a.pages ? `, ${a.pages}` : ''}` }))}
       ${(a.authors || []).length ? `<h2>About the author${a.authors.length > 1 ? 's' : ''}</h2>${ui.authorList(a.authors, authors)}` : ''}
       ${ui.pager(prev, next)}
     </div>`,
@@ -260,16 +261,17 @@ export const listDetail = (name) => async ({ id }) => {
     body: `<div class="article">
       ${a.placeholder ? ui.placeholderNote() : ''}
       ${ui.media({ src: a.thumbnail, settings: a.thumbnailSettings, alt: '', label: 'Thumbnail placeholder', kind: 'thumb' })}
-      ${ui.metaList([['Authors', ui.authorNames(a.authors, authors)], ['Date', ui.fmtDate(a.date) || 'Date placeholder'], ['Tags', (a.tags || []).join(', ')]])}
+      ${ui.byline({ authors: ui.authorNames(a.authors, authors), date: ui.fmtDate(a.date), tags: a.tags })}
       <div class="lead-text">${contentText(a.description)}</div>
       <div class="prose">${contentText(a.body)}</div>
       ${ui.blocks(a.blocks)}
-      <div class="actions">${ui.docButton(a.document, 'Open document')}<a class="btn btn-outline" href="${cfg.base}">More ${esc(cfg.title)}</a>${ui.shareButton('article')}</div>
+      ${a.document ? `<div class="actions">${ui.docButton(a.document, 'Open document')}</div>` : ''}
+      ${ui.articleTools(ui.citation({ authors: ui.authorNames(a.authors, authors), year: ui.yearOf(a.date), title: a.title }))}
       ${(a.authors || []).length ? `<h2>About the author${a.authors.length > 1 ? 's' : ''}</h2>${ui.authorList(a.authors, authors)}` : ''}
       ${ui.pager(prev, next)}
     </div>`,
   });
-  const related = relatedSection(`More ${cfg.title}`, cfg.title, relatedTo(items, { ...a, id: a.key }).map(listCard(cfg, authors)));
+  const related = ui.relatedList(`More ${cfg.title}`, relatedTo(items, { ...a, id: a.key }).map((x) => ({ href: `${cfg.base}/${encodeURIComponent(x.key)}`, title: x.title, date: ui.fmtDate(x.date) })));
   return page({ title: a.title, description: a.description, image: a.thumbnail, type: 'article', lead: ui.authorNames(a.authors, authors), crumbs: [PUBLICATION, { label: cfg.title, href: cfg.base }, { label: cfg.noun }], body: body + related, after: ui.bindShare });
 };
 
@@ -419,16 +421,14 @@ export async function bulletinArticle({ slug }) {
   const body = ui.section({
     body: `<article class="article">
       ${cover ? `<figure class="article-cover"><img src="${esc(cover)}" alt="${esc(post.cover_settings?.alt || '')}"${post.cover_settings && Object.keys(post.cover_settings).length ? ` data-cms-image="${esc(JSON.stringify(post.cover_settings))}"` : ''}></figure>` : ''}
-      ${ui.metaList([['Published', ui.fmtDate(post.published_at || post.publish_at)], ['Category', kind.label]])}
+      ${ui.byline({ date: ui.fmtDate(post.published_at || post.publish_at), tags: [kind.label] })}
       ${post.excerpt ? `<p class="lead-text">${esc(post.excerpt)}</p>` : ''}
       <div class="prose">${renderedPostContent}</div>
       ${ui.blocks(post.blocks)}
-      <div class="actions"><a class="btn btn-outline" href="${kind.href}">More ${kind.label.toLowerCase()}</a>${ui.shareButton('article', true)}</div>
+      <div class="actions"><a class="btn btn-outline" href="${kind.href}">More ${kind.label.toLowerCase()}</a></div>
+      ${ui.articleTools(ui.citation({ authors: '', year: ui.yearOf(post.published_at || post.publish_at), title: post.title }))}
     </article>`,
-  }) + (related.length ? ui.section({
-    id: 'related', eyebrow: 'Bulletin', title: `More ${kind.label}`, alt: true,
-    body: ui.grid(related.map((p) => ui.card({ href: postHref(p), media: p.cover_image ? postMedia(p) : null, kicker: ui.fmtDate(p.published_at), title: p.title, text: p.excerpt, cta: 'Read article' })), 'thumb'),
-  }) : '');
+  }) + ui.relatedList(`More ${kind.label}`, related.map((p) => ({ href: postHref(p), title: p.title, date: ui.fmtDate(p.published_at) })));
   return page({ title: post.title, description: post.excerpt || String(post.content || '').split(/\n\s*\n/)[0], image: post.cover_image, type: 'article', crumbs: [BULLETIN, kind, { label: 'Article' }], body, after: ui.bindShare });
 }
 

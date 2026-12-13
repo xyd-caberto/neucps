@@ -135,3 +135,40 @@ p, li { text-wrap: pretty; }
 .glance-list strong { display: block; font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; color: var(--gold); }
 .glance-list span { display: block; margin-top: .3rem; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.85); }
 .intro { padding-top: clamp(2.5rem, 5vw, 4rem); }
+
+/* =========================================================
+   Phase B: reading pages
+   ========================================================= */
+.article:not(.article--wide) { max-width: 46rem; margin-inline: auto; }
+.article .prose p, .article .lead-text p { max-width: none; color: var(--text); font-size: clamp(1.05rem, 1rem + .3vw, 1.2rem); line-height: 1.8; }
+.article .lead-text { font-size: clamp(1.15rem, 1.05rem + .5vw, 1.35rem); line-height: 1.6; color: var(--navy); }
+.article .prose h2, .article h2 { font-family: var(--font-display); color: var(--blue); }
+.article .prose li { font-size: clamp(1.05rem, 1rem + .3vw, 1.2rem); line-height: 1.75; }
+.article-cover img, .article .card-media { border-radius: var(--radius-lg); }
+.byline { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .4rem; margin-top: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);
+  font-size: var(--step--1); color: var(--text-muted); }
+.byline time { font-weight: 600; color: var(--navy); }
+.byline-tag { text-transform: uppercase; letter-spacing: .1em; font-weight: 700; font-size: .72rem; color: var(--red); }
+.article-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--text-muted); }
+.text-action { background: none; border: 0; padding: .35rem 0; min-height: 40px; font: inherit; font-weight: 700; color: var(--blue); cursor: pointer; border-bottom: 2px solid transparent; }
+.text-action:hover { color: var(--red); border-bottom-color: var(--gold); }
+.article-tools .share-status { font-size: var(--step--1); color: var(--text-muted); }
+.related-list { background: var(--light-blue); padding: clamp(2rem, 4vw, 3rem) 0; }
+.related-list h2 { font-family: var(--font-display); font-size: var(--step-2); color: var(--blue); margin-bottom: .75rem; }
+.related-list ul { list-style: none; max-width: 46rem; margin: 0; padding: 0; }
+.related-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .15rem 1rem; padding: .8rem 0; border-top: 1px solid var(--border); }
+.related-list li:last-child { border-bottom: 1px solid var(--border); }
+.related-list a { font-weight: 600; color: var(--navy); border-bottom: 1px solid transparent; }
+.related-list a:hover { color: var(--red); border-bottom-color: var(--gold); }
+.related-list span { font-size: var(--step--1); color: var(--text-muted); }
+
+/* Back to top: appears after scrolling, bottom right */
+.to-top { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 40; width: 44px; height: 44px; display: grid; place-items: center;
+  border: 2px solid var(--white); border-radius: 50%; background: var(--blue); color: var(--white); box-shadow: var(--shadow-md); cursor: pointer;
+  opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .25s var(--ease), transform .25s var(--ease), visibility .25s, background .2s; }
+.to-top.is-shown { opacity: 1; visibility: visible; transform: none; }
+.to-top:hover { background: var(--navy); }
+.to-top svg { width: 20px; height: 20px; }
+.article .byline { max-width: none; }
+.related-list .container { max-width: calc(46rem + 3rem); }
+.related-list ul { max-width: none; }
