@@ -184,6 +184,8 @@
 /* Image field and editors */
 .image-field-preview{display:grid;place-items:center;height:180px;max-width:360px;overflow:hidden;border:1px dashed #9dbbd6;border-radius:8px;background:var(--light-blue);color:var(--text-muted)}
 .image-field-preview img{width:100%;height:100%}
+.image-hint{display:block;margin-top:.4rem;color:var(--text-muted,#4a5d70)}
+.image-hint.is-warn{color:#7a4b00;background:#fff6e0;border:1px solid #f0d58c;border-radius:8px;padding:.45rem .6rem}
 .crop-stage{position:relative;justify-self:center;max-width:100%;line-height:0;overflow:hidden;touch-action:none;user-select:none}
 .crop-stage img{max-width:100%;max-height:52vh}
 .crop-box{position:absolute;border:2px solid var(--gold);box-shadow:0 0 0 2000px rgba(0,22,50,.55);cursor:move}

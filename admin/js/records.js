@@ -213,7 +213,7 @@ function editor(root, type, existing, action, recovery, restored = false) {
     return kind === 'richtext' ? el : labelled(label, el);
   }),
   imageField('Cover image', r.cover_image, r.cover_settings, (src, settings) => { r.cover_image = src || null; r.cover_settings = settings; changed(); },
-    state.setup.imageColumns ? '' : 'Run the database setup to save alt text, fit and focal point for this image.', { adjust: state.setup.imageColumns }),
+    state.setup.imageColumns ? '' : 'Run the database setup to save alt text, fit and focal point for this image.', { adjust: state.setup.imageColumns, shape: 'thumb' }),
   type !== 'bulletin' ? null : state.setup.postBlocks ? blocksField('Content blocks', r, 'blocks', changed, {}) : h('p', { class: 'notice' }, 'Run supabase/cms-blocks.sql to add rich text and content blocks to bulletin posts.'));
 
   const dateTime = (name, label, hint) => {

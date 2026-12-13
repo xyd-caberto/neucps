@@ -349,8 +349,39 @@ function adjustDialog(src, settings) {
   });
 }
 
+/* ---------- Recommended image shapes, shown beside every image field ---------- */
+export const SHAPES = {
+  portrait: { w: 800, h: 1000, label: 'Portrait photo', text: 'head and shoulders, face near the top' },
+  cover: { w: 900, h: 1200, label: 'Cover', text: 'tall cover (3:4)' },
+  thumb: { w: 1200, h: 750, label: 'Landscape photo', text: 'wide (16:10), shown on cards and above the article' },
+  wide: { w: 1920, h: 1080, label: 'Wide banner', text: 'wide (16:9), keep the subject near the middle' },
+  share: { w: 1200, h: 630, label: 'Sharing image', text: 'shown when the page is shared on Facebook or Messenger' },
+  square: { w: 800, h: 800, label: 'Square image', text: 'square (1:1)' },
+};
+const SHAPE_BY_NAME = { photo: 'portrait', cover: 'cover', cover_image: 'thumb', thumbnail: 'thumb', shareImage: 'share', src: 'wide' };
+export const shapeFor = (name, shape) => SHAPES[shape] ? shape : SHAPE_BY_NAME[name] || null;
+
+/* Reads the real size of the chosen image and says whether it will look right in the recommended shape. */
+function sizeCheck(shape, url, out) {
+  const want = SHAPES[shape]; out.className = 'image-hint'; out.textContent = '';
+  const tip = h('span', {}, `Recommended: ${want.label}, about ${want.w}×${want.h} px, ${want.text}.`);
+  if (!url) { out.replaceChildren(tip); return; }
+  const probe = new Image();
+  probe.onload = () => {
+    const { naturalWidth: w, naturalHeight: ht } = probe; if (!w || !ht) return;
+    const ratio = (w / ht) / (want.w / want.h);
+    const issues = [];
+    if (w < want.w * 0.6) issues.push('The image is small and may look blurry.');
+    if (ratio > 1.2) issues.push('It is wider than the recommended shape, so the sides will be cropped. Use Adjust to move the focus, or Crop / resize.');
+    else if (ratio < 0.8) issues.push('It is taller than the recommended shape, so the top and bottom will be cropped. Use Adjust to keep the face or subject in view.');
+    out.classList.toggle('is-warn', issues.length > 0);
+    out.replaceChildren(tip, h('span', {}, ` Your image is ${w}×${ht} px. ${issues.length ? issues.join(' ') : 'This fits well.'}`));
+  };
+  out.replaceChildren(tip); probe.src = url;
+}
+
 /* ---------- The image field used by all content forms ---------- */
-export function imageField(label, value, settings, onChange, note, { adjust = true } = {}) {
+export function imageField(label, value, settings, onChange, note, { adjust = true, shape = null } = {}) {
   let src = value || '';
   let cfg = { ...(settings || {}) };
   const host = h('fieldset', { class: 'image-field' });
@@ -378,6 +409,7 @@ export function imageField(label, value, settings, onChange, note, { adjust = tr
         src && state.setup.media ? button('Crop / resize', async () => { const a = await cropDialog(shownSrc, 'image'); if (a) { src = a.url; cfg = { ...cfg, x: 50, y: 50 }; emit(); } }) : null,
         src ? button('Remove', () => { src = ''; cfg = {}; emit(); }, 'danger') : null), file,
       src ? labelled('Alt text (describes the image)', h('input', { value: cfg.alt || '', maxlength: 300, onInput: (e) => { cfg.alt = e.target.value; onChange(src, cfg); } }), 'Leave empty only if the image is purely decorative or the title already describes it.') : null,
+      shape && SHAPES[shape] ? (() => { const out = h('small', { class: 'image-hint' }); sizeCheck(shape, shownSrc, out); return out; })() : null,
       note ? h('small', {}, note) : null].filter(Boolean));
   }
   draw();
