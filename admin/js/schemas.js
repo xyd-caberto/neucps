@@ -93,6 +93,14 @@ export const SINGLES = {
   homepage: { key: 'homepage', title: 'Homepage sections', route: '/index.html', lead: 'Show, hide and rename homepage sections. Empty text keeps what is built into the page. Carousel slides are under Homepage banner.', fields: [
     F('hideCarousel', 'Hide the banner carousel (including its heading and button)', 'checkbox'), F('heroTitle', 'Banner heading'), F('heroTagline', 'Banner tagline', 'textarea'),
     F('hideHeroButton', 'Hide the banner button', 'checkbox'), F('heroButtonLabel', 'Banner button label'), F('heroButtonLink', 'Banner button link', 'url'),
+    F('hideHeroButton2', 'Hide the second banner button', 'checkbox'), F('heroButton2Label', 'Second banner button label'), F('heroButton2Link', 'Second banner button link', 'url'),
+    F('hideQuickLinks', 'Hide the quick links under the banner', 'checkbox'),
+    F('quickLinks', 'Quick links', 'repeater', { noun: 'quick link', note: 'Tiles under the banner. Leave the list empty to keep the four built-in tiles (Research, Publications, Events, Videos).', fields: [
+      F('label', 'Title', 'text', { required: true }), F('text', 'Short description'), F('href', 'Link', 'url', { required: true }),
+      F('icon', 'Icon', 'select', { options: [['research', 'Search / research'], ['book', 'Book'], ['calendar', 'Calendar'], ['video', 'Video'], ['news', 'News'], ['people', 'People'], ['info', 'Information']] }), hidden] }),
+    F('hideStats', 'Hide the At a glance band', 'checkbox'),
+    F('stats', 'At a glance figures', 'repeater', { noun: 'figure', note: 'Shown in a navy band under About the Center when at least two are entered. Nothing is shown by default; enter only figures you can stand behind, such as “120 · Publications”.', fields: [
+      F('value', 'Figure', 'text', { required: true, note: 'For example 120, 35+ or 1975.' }), F('label', 'What it counts', 'text', { required: true }), hidden] }),
     F('hideIntro', 'Hide the About the Center section', 'checkbox'), F('introEyebrow', 'About small heading'), F('introTitle', 'About heading'), F('introText', 'About text', 'textarea'),
     F('hideIntroLink', 'Hide the About link', 'checkbox'), F('introLinkLabel', 'About link label'), F('introLink', 'About link', 'url'),
     F('hideBulletin', 'Hide the Bulletin section', 'checkbox'), F('bulletinEyebrow', 'Bulletin small heading'), F('bulletinTitle', 'Bulletin heading'),

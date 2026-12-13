@@ -54,7 +54,7 @@
           <img class="hero-logo" src="assets/neu-logo.png" alt="New Era University" data-fallback-text="New Era University" data-fallback-class="hero-eyebrow">
           <h1 class="hero-title">Center for Philippine Studies</h1>
           <p class="hero-tagline">Preserving, studying, and celebrating Philippine history, culture, and heritage.</p>
-          <a class="btn-hero" href="bulletin.html">Read the Bulletin</a>
+          <div class="hero-actions"><a class="btn-hero" href="bulletin.html">Read the Bulletin</a><a class="btn-hero btn-hero--ghost" id="heroButton2" href="/research">Explore Research</a></div>
         </div>
       </div>
 
@@ -75,6 +75,16 @@
       <div class="carousel-fade" aria-hidden="true"></div>
     </section>
 
+    <!-- ============ QUICK LINKS (editable under Homepage sections) ============ -->
+    <nav class="quick" id="quickLinks" aria-label="Quick links">
+      <ul class="container quick-list">
+        <li><a class="quick-tile" href="/research"><span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 105.2 11.7l4.4 4.4M8 11h6M11 8v6"/></svg></span><span class="quick-text"><strong>Research</strong><small>Studies and projects</small></span></a></li>
+        <li><a class="quick-tile" href="/publication"><span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h9a4 4 0 014 4v12H9a4 4 0 01-4-4zM5 16a4 4 0 014-4h9"/></svg></span><span class="quick-text"><strong>Publications</strong><small>Journal and books</small></span></a></li>
+        <li><a class="quick-tile" href="/events"><span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg></span><span class="quick-text"><strong>Events</strong><small>What is coming up</small></span></a></li>
+        <li><a class="quick-tile" href="/videos"><span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h11v12H4zM15 10l5-3v10l-5-3"/></svg></span><span class="quick-text"><strong>Videos</strong><small>Talks and features</small></span></a></li>
+      </ul>
+    </nav>
+
     <!-- ============ ABOUT THE CENTER (text from Homepage sections in the admin) ============ -->
     <section class="intro" id="intro" aria-labelledby="introTitle">
       <div class="container intro-inner">
@@ -86,6 +96,14 @@
           <p id="introText">The Center for Philippine Studies of New Era University carries out research, publishes scholarship, and runs programs that deepen understanding of the Philippines and its people.</p>
           <a class="intro-link" id="introLink" href="/about">Learn more about the Center <span aria-hidden="true">&rarr;</span></a>
         </div>
+      </div>
+    </section>
+
+    <!-- ============ AT A GLANCE (shown only when numbers are entered in the admin) ============ -->
+    <section class="glance cms-hidden" id="glance" aria-labelledby="glanceTitle">
+      <div class="container">
+        <h2 id="glanceTitle" class="visually-hidden">The Center at a glance</h2>
+        <ul class="glance-list" id="glanceList"></ul>
       </div>
     </section>
 
