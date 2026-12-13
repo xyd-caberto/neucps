@@ -248,13 +248,23 @@ export function bindFilter(root) {
   run();
 }
 
+/* ---------- Byline, citation, related list ---------- */
+export const byline = ({ authors = '', date = '', tags = [] }) => {
+  const bits = [authors && `By ${esc(authors)}`, date && `<time>${esc(date)}</time>`, ...(tags || []).slice(0, 3).map((t) => `<span class="byline-tag">${esc(t)}</span>`)].filter(Boolean);
+  return bits.length ? `<p class="byline">${bits.join('<span aria-hidden="true"> · </span>')}</p>` : '';
+};
+/* Plain-text citation: Author(s). (Year). Title. Publisher. Link */
+export const citation = ({ authors = '', year = '', title = '' }) =>
+  `${authors ? `${authors}. ` : ''}(${year || 'n.d.'}). ${title}. Center for Philippine Studies, New Era University. ${location.origin}${location.pathname}`;
+export const articleTools = (cite) => `<div class="article-tools"><button type="button" class="text-action" data-cite data-citation="${esc(cite)}">Cite this</button><span aria-hidden="true">·</span><button type="button" class="text-action" data-share>Copy link</button><span class="share-status" role="status" data-share-status></span></div>`;
+/* A quiet list of other articles: title and date, no cards */
+export const relatedList = (heading, rows) => (rows.length ? `<section class="related-list" id="related" aria-labelledby="relatedHeading"><div class="container"><h2 id="relatedHeading">${esc(heading)}</h2><ul>${rows.map((r) => `<li><a href="${esc(r.href)}">${esc(r.title)}</a>${r.date ? `<span>${esc(r.date)}</span>` : ''}</li>`).join('')}</ul></div></section>` : '');
+
 /* ---------- Share ---------- */
 export const shareButton = (noun, primary = false) => `<button type="button" class="btn ${primary ? 'btn-primary' : 'btn-outline'}" data-share>Copy link to this ${esc(noun)}</button><span class="share-status" role="status" data-share-status></span>`;
 export function bindShare(root) {
-  root.querySelector('[data-share]')?.addEventListener('click', async () => {
-    const status = root.querySelector('[data-share-status]');
-    const link = location.origin + location.pathname;
-    try { await navigator.clipboard.writeText(link); status.textContent = 'Link copied.'; }
-    catch { status.textContent = link; }
-  });
+  const status = root.querySelector('[data-share-status]');
+  const copy = async (text, done) => { try { await navigator.clipboard.writeText(text); status.textContent = done; } catch { status.textContent = text; } };
+  root.querySelector('[data-share]')?.addEventListener('click', () => copy(location.origin + location.pathname, 'Link copied.'));
+  root.querySelector('[data-cite]')?.addEventListener('click', (e) => copy(e.currentTarget.dataset.citation.replace(/ https?:\/\/\S*$/, ` ${location.origin}${location.pathname}`), 'Citation copied.'));
 }
