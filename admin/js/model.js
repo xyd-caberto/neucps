@@ -173,7 +173,6 @@ export function checkMenus({ menus = [], footerLinks = [] }) {
 export function checkHero({ slides = [], interval }) {
   const problems = [];
   const seconds = (v) => v === undefined || v === '' || (/^\d+$/.test(String(v).trim()) && Number(v) >= 3 && Number(v) <= 60);
-  if (!slides.some((s) => !s.hidden)) problems.push('Keep at least one slide visible.');
   if (slides.length > 8) problems.push('Use no more than 8 slides.');
   if (!seconds(interval)) problems.push('Seconds per slide must be a whole number from 3 to 60.');
   slides.forEach((s, i) => {
@@ -188,14 +187,11 @@ export function checkHero({ slides = [], interval }) {
 }
 
 /** Turn a saved banner, old (three fixed positions) or new, into editable slides. */
-export function heroSlides(doc, defaults) {
+export function heroSlides(doc, defaults = []) {
   if (doc?.version === 2) return clone(doc);
-  return { version: 2, slides: defaults.map((d, i) => {
-    const old = doc?.slides?.[i];
-    const base = { id: `slide-${i + 1}` };
-    if (!old?.src) return { ...base, src: d.src, imageSettings: { alt: old?.alt || d.alt } };
-    return { ...base, src: old.src, imageSettings: { ...old.imageSettings, alt: old.alt || old.imageSettings?.alt || '', fit: old.imageSettings?.fit ?? old.fit } };
-  }) };
+  // A banner saved before slides could be added or removed keeps its pictures, in order.
+  const old = Array.isArray(doc?.slides) && doc.slides.length ? doc.slides : defaults;
+  return { version: 2, slides: old.map((o, i) => ({ id: `slide-${i + 1}`, src: o.src, imageSettings: { ...o.imageSettings, alt: o.alt || o.imageSettings?.alt || '', fit: o.imageSettings?.fit ?? o.fit } })) };
 }
 
 export function checkDates({ startDate, endDate, enabled, message }) {

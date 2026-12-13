@@ -47,11 +47,9 @@ export async function dashboard(root) {
   } catch (e) { root.lastChild.replaceWith(failure(e, () => dashboard(root))); }
 }
 
-const DEFAULT_SLIDES = [
-  { src: '/assets/banner.png', alt: 'Illustration of Filipino heritage: a couple in traditional attire, rice terraces, a whale shark, a sailboat, the Rizal Monument, Mayon Volcano, a bahay kubo and a jeepney under the Philippine flag.' },
-  { src: '/assets/hero-2.jpg', alt: 'Placeholder: Center for Philippine Studies research and programs' },
-  { src: '/assets/hero-3.jpg', alt: 'Placeholder: Center for Philippine Studies community and heritage activities' },
-];
+/* No photos are built in. The heritage artwork is the fixed frame at the bottom of the banner, not a slide. */
+const DEFAULT_SLIDES = [];
+const isArtwork = (src) => /^\/?assets\/banner(-\d+)?\.(png|webp)$/.test(String(src || ''));
 const SLIDE_FIELDS = [
   { name: 'src', label: 'Slide image', type: 'image', note: 'Alt text, cropping, focus point and a separate phone image are set here.' },
   { name: 'title', label: 'Slide heading (optional)', type: 'text', note: 'Leave empty to show the shared heading, tagline and button from Homepage sections.' },
@@ -63,12 +61,13 @@ const SLIDE_FIELDS = [
 ];
 const HERO_FIELDS = [
   { name: 'interval', label: 'Seconds per slide', type: 'text', note: 'From 3 to 60. Empty means 6.' },
+  { name: 'frameOff', label: 'Hide the heritage frame at the bottom of the banner', type: 'checkbox' },
   { name: 'autoplayOff', label: 'Do not change slides automatically', type: 'checkbox' },
   { name: 'slides', label: 'Slides', type: 'repeater', noun: 'slide', idKey: 'id', max: 8, fields: SLIDE_FIELDS },
 ];
 
 /* The form keeps image settings beside the image as "srcSettings"; the saved banner calls them "imageSettings". */
-const toForm = (doc) => ({ ...doc, slides: doc.slides.map(({ imageSettings, alt, fit, ...s }) => ({ ...s, srcSettings: { ...(alt ? { alt } : {}), ...imageSettings } })) });
+const toForm = (doc) => ({ ...doc, slides: doc.slides.filter((s) => !isArtwork(s.src)).map(({ imageSettings, alt, fit, ...s }) => ({ ...s, srcSettings: { ...(alt ? { alt } : {}), ...imageSettings } })) });
 const fromForm = (data) => ({ ...data, version: 2, slides: data.slides.map(({ srcSettings = {}, ...s }) => ({ ...s, src: s.src || '', imageSettings: srcSettings, alt: srcSettings.alt || '', fit: srcSettings.fit === 'contain' ? 'contain' : 'cover' })) });
 
 export async function heroPage(root) {
@@ -89,8 +88,12 @@ export async function heroPage(root) {
       state.dirty = false; saved.textContent = 'Published'; toast('Homepage banner published.');
     });
   };
-  root.replaceChildren(pageHead('Homepage banner', 'The slides in the carousel at the top of the homepage. Open a slide to edit it; use Move up and Move down to reorder.'),
-    h('div', { class: 'card editor' }, renderFields(HERO_FIELDS, data, changed)), problems,
+  const empty = h('div', { class: 'notice' }, h('p', {}, h('strong', {}, 'No photos yet. '), 'The banner shows the empty frame until you add photos. Add a slide below, then press Publish.'));
+  const syncEmpty = () => { empty.hidden = data.slides.some((s) => s.src && !s.hidden); };
+  syncEmpty();
+  const changedAndSync = () => { changed(); syncEmpty(); };
+  root.replaceChildren(pageHead('Homepage banner', 'Photos that rotate above the fixed heritage frame at the top of the homepage. Open a slide to edit it; use Move up and Move down to reorder.'), empty,
+    h('div', { class: 'card editor' }, renderFields(HERO_FIELDS, data, changedAndSync)), problems,
     h('div', { class: 'action-bar' }, h('div', {}, saved), h('div', { class: 'row' }, button('Preview', () => previewPage('/index.html', { 'homepage-hero': fromForm(data) })), button('Publish', publish, 'primary'))));
 }
 

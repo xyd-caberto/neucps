@@ -14,17 +14,14 @@
   const { image, post: postCard } = window.cpsCards;
 
   /* ---------- Carousel slides ---------- */
-  /* Smaller copies of the built-in banner, so phones do not download the full-size file. */
-  const BANNER_SET = '/assets/banner-960.webp 960w, /assets/banner-1600.webp 1600w, /assets/banner-2400.webp 2400w, /assets/banner-3300.webp 3300w';
+  /* The heritage artwork is the fixed frame now, so a saved slide that points at it is not shown as a photo. */
+  const isArtwork = (src) => /^\/?assets\/banner(-\d+)?\.(png|webp)$/.test(String(src || ''));
   function slideNode(slide) {
     const node = el('div', 'slide');
     node.setAttribute('role', 'group');
     node.setAttribute('aria-roledescription', 'slide');
     if (slide.duration) node.dataset.duration = slide.duration;
-    const banner = /^\/?assets\/banner\.png$/.test(slide.src);
-    if (banner) node.classList.add('slide--banner');
-    const img = el('img', `slide-img${banner ? ' slide-img--banner' : ''}`);
-    if (banner) { img.sizes = '(max-width: 768px) 750px, 100vw'; img.srcset = BANNER_SET; }
+    const img = el('img', 'slide-img');
     img.src = safe(slide.src);
     img.alt = slide.imageSettings?.alt || slide.alt || '';
     if (slide.fit === 'contain') img.style.objectFit = 'contain';
@@ -48,25 +45,12 @@
     const carousel = document.querySelector('.carousel');
     const track = document.getElementById('carouselTrack');
     if (!carousel || !track || !Array.isArray(doc?.slides)) return;
-    if (doc.version === 2) {
-      const slides = doc.slides.filter((s) => s && !s.hidden && safe(s.src));
-      if (!slides.length) return; // keep the built-in slides
-      carousel.dataset.interval = doc.interval || '';
-      carousel.dataset.autoplay = doc.autoplayOff ? 'off' : '';
-      track.replaceChildren(...slides.map(slideNode));
-    } else {
-      // Banners saved before slides could be added or removed: three fixed positions.
-      const nodes = track.querySelectorAll('.slide');
-      doc.slides.forEach((item, index) => {
-        const img = nodes[index]?.querySelector('img');
-        if (!img || !item.src) return;
-        img.removeAttribute('srcset'); // the chosen picture replaces the built-in banner and its copies
-        img.src = item.src; if (item.alt) img.alt = item.alt;
-        img.style.objectFit = item.fit === 'contain' ? 'contain' : 'cover';
-        img.removeAttribute('data-placeholder'); delete img.dataset.desktopSrc;
-        window.cpsApplyImage?.(img, item.imageSettings);
-      });
-    }
+    const slides = doc.slides.filter((s) => s && !s.hidden && safe(s.src) && !isArtwork(s.src));
+    carousel.dataset.interval = doc.interval || '';
+    carousel.dataset.autoplay = doc.autoplayOff ? 'off' : '';
+    carousel.classList.toggle('no-frame', Boolean(doc.frameOff));
+    carousel.classList.toggle('is-empty', !slides.length);
+    track.replaceChildren(...slides.map(slideNode));
     document.dispatchEvent(new CustomEvent('cps:slides-changed'));
   }
 
