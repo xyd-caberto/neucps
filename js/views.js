@@ -293,7 +293,7 @@ const eventCard = (e) => {
     ${e.description ? `<div class="prose">${window.cpsBlocks.sanitizeToString(e.description)}</div>` : ''}</details>` : '';
   return `<article class="event" id="event-${esc(e.id)}">
     <div class="event-date" aria-hidden="true"><span class="event-date__month">${esc(date.toLocaleDateString('en-PH', { month: 'short' }))}</span><span class="event-date__day">${date.getDate()}</span></div>
-    <div class="event-body"><h3>${esc(e.title)}</h3>
+    <div class="event-body"><h2>${esc(e.title)}</h2>
       <ul class="event-meta"><li><time datetime="${esc(e.event_date)}">${esc(when)}</time></li><li>${esc(e.location || 'Venue to be announced')}</li></ul>${details}</div></article>`;
 };
 
