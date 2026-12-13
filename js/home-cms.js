@@ -17,7 +17,7 @@
   /* Smaller copies of the built-in banner, so phones do not download the full-size file. */
   const BANNER_SET = '/assets/banner-960.webp 960w, /assets/banner-1600.webp 1600w, /assets/banner-2400.webp 2400w, /assets/banner-3300.webp 3300w';
   function slideNode(slide) {
-    const node = el('article', 'slide');
+    const node = el('div', 'slide');
     node.setAttribute('role', 'group');
     node.setAttribute('aria-roledescription', 'slide');
     if (slide.duration) node.dataset.duration = slide.duration;
