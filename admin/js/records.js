@@ -5,7 +5,7 @@ import { slugify, uniqueId } from './model.js';
 import { previewCard } from './preview.js';
 import { blocksField, richTextField, validateBlocks } from './blocks-editor.js';
 import { createAutosave } from './autosave.js';
-import { showHistory } from './history.js';
+import { showHistory, confirmPublish } from './history.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 export const localDate = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -267,6 +267,14 @@ function editor(root, type, existing, action, recovery, restored = false) {
     return Object.fromEntries(keys.map((k) => [k, row[k]]));
   }, onRestore: (old, row) => restoreFrom(old, row.created_at) });
 
+  // What the website shows now, so publishing can list exactly what will change.
+  let live = existing && storedStatus === 'published' ? content(existing) : null;
+  const publishNow = async (e) => {
+    const b = e.target;
+    if (!await confirmPublish({ before: live, after: content(r), first: !live })) return;
+    await save('published', b);
+    if (storedStatus === 'published') live = content(r);
+  };
   const main = storedStatus === 'published' ? ['Update published', 'published'] : storedStatus === 'scheduled' ? ['Update schedule', 'scheduled'] : ['Publish', 'published'];
 
   const offer = publisher && recovery?.record && !restored ? h('div', { class: 'notice' }, h('p', {}, `There are autosaved changes from ${new Date(recovery.at).toLocaleString()} that were never published.`),
@@ -276,12 +284,12 @@ function editor(root, type, existing, action, recovery, restored = false) {
     ? button('Send for review', (e) => save('in_review', e.target), publisher ? 'secondary' : 'primary') : null;
   const actions = locked() ? [button('Preview', preview)] : [
     state.setup.publishing && id ? button('History', history) : null, button('Preview', preview),
-    button('Save as draft', async (e) => { const b = e.target; if (committed(storedStatus) && !await confirmDialog('Take off the website?', 'This item is public or scheduled. Saving it as a draft stops that.', 'Save as draft')) return; save('draft', b); }),
+    button('Save as draft', async (e) => { const b = e.target; if (committed(storedStatus) && !await confirmDialog('Take off the website?', 'This item is public or scheduled. Saving it as a draft stops that.', 'Save as draft')) return; save('draft', b); }, 'secondary', { 'data-shortcut': 'save', title: 'Save draft (Ctrl+S)' }),
     review,
     ...(publisher ? [
       state.setup.publishing && storedStatus !== 'scheduled' ? button('Schedule', async (e) => { const b = e.target; if (storedStatus === 'published' && !await confirmDialog('Hide until the scheduled time?', 'This item is public now. Scheduling it hides it until the new time.', 'Schedule')) return; save('scheduled', b); }) : null,
-      storedStatus === 'scheduled' ? button('Publish now', (e) => save('published', e.target)) : null,
-      button(main[0], (e) => save(main[1], e.target), 'primary')] : [])];
+      storedStatus === 'scheduled' ? button('Publish now', publishNow) : null,
+      button(main[0], (e) => (main[1] === 'published' ? publishNow(e) : save(main[1], e.target)), 'primary', { 'data-shortcut': 'publish', title: 'Publish (Ctrl+Enter)' })] : [])];
   // A disabled fieldset also disables the buttons inside image and block editors.
   const body = locked() ? h('fieldset', { class: 'readonly', disabled: true }, form) : form;
   const notice = publisher ? '' : h('p', { class: 'notice' }, locked() ? 'You can view this item. Changing it needs publishing permission.' : 'You can save drafts and send them for review. Someone with publishing permission publishes them.');

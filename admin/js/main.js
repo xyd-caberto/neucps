@@ -201,6 +201,18 @@ function init() {
   $('drawerClose').addEventListener('click', () => { setDrawer(false); $('menuBtn').focus(); });
   mobile.addEventListener('change', () => setDrawer(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setDrawer(false); $('navTooltip').hidden = true; } });
+  // Ctrl/Cmd+S saves the draft and Ctrl/Cmd+Enter publishes, by pressing the page's own buttons,
+  // so every check, confirmation and permission still applies. Ignored while a dialog is open.
+  document.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+    const which = e.key.toLowerCase() === 's' ? 'save' : e.key === 'Enter' ? 'publish' : '';
+    if (!which) return;
+    const target = document.querySelector(`#view .action-bar [data-shortcut="${which}"]`);
+    if (!target) { if (which === 'save') e.preventDefault(); return; }
+    e.preventDefault();
+    if (document.querySelector('dialog[open]') || target.disabled) return;
+    target.click();
+  });
   document.addEventListener('click', (e) => document.querySelectorAll('details.menu[open]').forEach((d) => { if (!d.contains(e.target) || e.target.closest('button')) d.open = false; }));
   window.addEventListener('hashchange', route);
   window.addEventListener('beforeunload', (e) => { if (state.dirty) e.preventDefault(); });

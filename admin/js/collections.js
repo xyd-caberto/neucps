@@ -7,7 +7,7 @@ import { loadDoc, update } from './store.js';
 import { renderFields, validate } from './forms.js';
 import { previewPage } from './preview.js';
 import { createAutosave } from './autosave.js';
-import { showHistory } from './history.js';
+import { showHistory, confirmPublish } from './history.js';
 
 const TITLES = { volumes: 'Volumes', books: 'Books', readings: 'Insights', research: 'Research', features: 'Features', videos: 'Videos', 'editorial-board': 'Editorial Board', authors: 'Authors', programs: 'Programs' };
 const titleOf = (def, x) => x[def.titleKey || 'title'] || '(untitled)';
@@ -182,6 +182,10 @@ async function entryEditor(root, def, key, id, restore) {
   async function save(publish, btn, flag) {
     const issues = validate(def.fields, item);
     if (issues.length) return problems(issues);
+    if (publish) {
+      const live = isNew ? null : M.find(current.published, def, item[def.idKey]);
+      if (!await confirmPublish({ before: live && { ...live.item, _category: live.group }, after: { ...item, _category: group }, first: !live })) return undefined;
+    }
     return busy(btn, () => auto.exclusive(async () => {
       const wasNew = isNew;
       current = await update(key, ({ published, working }) => {
@@ -228,8 +232,8 @@ async function entryEditor(root, def, key, id, restore) {
       renderFields(def.fields, item, changed, { authors }),
       item.placeholder ? h('label', {}, h('input', { type: 'checkbox', checked: true, onChange: (e) => { item.placeholder = e.target.checked; changed(); } }), ' Show the “Placeholder” label on the website') : null),
     h('div', { class: 'action-bar' }, h('div', {}, status, saved),
-      h('div', { class: 'row' }, state.setup.publishing && !isNew ? button('History', history) : null, button('Preview', preview), state.setup.drafts ? button('Save draft', (e) => save(false, e.target)) : null,
-        can('content.publish') ? button('Publish', (e) => save(true, e.target), 'primary') : button('Send for review', (e) => save(false, e.target, 'in_review'), 'primary'))));
+      h('div', { class: 'row' }, state.setup.publishing && !isNew ? button('History', history) : null, button('Preview', preview), state.setup.drafts ? button('Save draft', (e) => save(false, e.target), 'secondary', { 'data-shortcut': 'save', title: 'Save draft (Ctrl+S)' }) : null,
+        can('content.publish') ? button('Publish', (e) => save(true, e.target), 'primary', { 'data-shortcut': 'publish', title: 'Publish (Ctrl+Enter)' }) : button('Send for review', (e) => save(false, e.target, 'in_review'), 'primary'))));
   showStatus(doc);
   if (restore) { changed(); saved.textContent = 'Restored. Publish to update the website.'; }
 }
@@ -273,6 +277,7 @@ export async function singlePage(root, name, restore) {
     const issues = check(data);
     if (issues.length) return problems(issues);
     if (publish && def.check === 'seo' && data.hideSite && !await confirmDialog('Hide the whole website from search engines?', 'Search engines that read this setting will remove the site from their results.', 'Publish')) return undefined;
+    if (publish && !await confirmPublish({ before: filled(mine(withDefaults(doc.published))), after: filled(mine(withDefaults(data))) })) return undefined;
     return busy(btn, () => auto.exclusive(async () => {
       doc = await update(def.key, ({ published, working }) => ({ working: merge(working), published: publish ? merge(published) : published }));
       saved.textContent = `Saved at ${new Date().toLocaleTimeString()}`; showStatus();
@@ -299,7 +304,7 @@ export async function singlePage(root, name, restore) {
     mayPublish ? '' : h('p', { class: 'notice' }, 'You can save a draft. Someone with publishing permission must publish it.'),
     h('form', { class: 'card editor', onSubmit: (e) => e.preventDefault() }, renderFields(def.fields, data, touched)), share?.node || '',
     h('div', { class: 'action-bar' }, h('div', {}, status, saved), h('div', { class: 'row' }, state.setup.publishing ? button('History', history) : null, mayPublish && state.setup.drafts ? button('Discard draft', discard) : null, def.noPreview ? null : button('Preview', preview),
-      state.setup.drafts ? button('Save draft', (e) => save(false, e.target), mayPublish ? 'secondary' : 'primary') : null, mayPublish ? button('Publish', (e) => save(true, e.target), 'primary') : null)));
+      state.setup.drafts ? button('Save draft', (e) => save(false, e.target), mayPublish ? 'secondary' : 'primary', { 'data-shortcut': 'save', title: 'Save draft (Ctrl+S)' }) : null, mayPublish ? button('Publish', (e) => save(true, e.target), 'primary', { 'data-shortcut': 'publish', title: 'Publish (Ctrl+Enter)' }) : null)));
   showStatus();
   if (restore) { touched(); saved.textContent = 'Restored. Publish to update the website.'; }
 }
