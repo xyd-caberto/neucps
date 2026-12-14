@@ -30,7 +30,7 @@
     body.append(labels, date, el('h3', '', record.title), el('p', 'card-summary', record.excerpt || ''));
     if (href) {
       const link = el('a', 'card-link', `${action} `);
-      const arrow = el('span', '', '→'); arrow.setAttribute('aria-hidden', 'true'); link.append(arrow);
+      const arrow = el('span', 'arrow'); arrow.setAttribute('aria-hidden', 'true'); arrow.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'; link.append(arrow);
       link.href = href;
       link.setAttribute('aria-label', `${action}: ${record.title}`);
       body.append(link);

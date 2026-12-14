@@ -180,7 +180,7 @@ export function bindSearch(root) {
       chips.innerHTML = [['', 'All', matches.length], ...[...counts].map(([name, n]) => [name, name, n])]
         .map(([value, label, n]) => `<button type="button" class="chip" data-type="${esc(value)}" aria-pressed="${value === type}">${esc(label)} (${n})</button>`).join('');
     }
-    list.innerHTML = shown.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((m) => `<li><a class="list-row" href="${esc(m.href)}"><span class="list-row__main"><small>${esc(m.type)}</small><strong>${esc(m.title)}</strong>${m.summary ? `<span>${esc(clip(m.summary))}</span>` : ''}</span><span class="list-row__aside" aria-hidden="true">→</span></a></li>`).join('');
+    list.innerHTML = shown.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((m) => `<li><a class="list-row" href="${esc(m.href)}"><span class="list-row__main"><small>${esc(m.type)}</small><strong>${esc(m.title)}</strong>${m.summary ? `<span>${esc(clip(m.summary))}</span>` : ''}</span><span class="list-row__aside arrow" aria-hidden="true">${ui.ICON.arrow}</span></a></li>`).join('');
     if (last > 1) {
       pages.innerHTML = `<button type="button" class="btn btn-outline" data-page="${page - 1}"${page === 1 ? ' disabled' : ''}>Previous</button><span>Page ${page} of ${last}</span><button type="button" class="btn btn-outline" data-page="${page + 1}"${page === last ? ' disabled' : ''}>Next</button>`;
     }

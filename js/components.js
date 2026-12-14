@@ -29,6 +29,8 @@ export const ICON = {
   person: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),
   search: svg('<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>'),
   download: svg('<path d="M12 3v12M7 11l5 5 5-5M5 21h14"/>'),
+  arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  arrowLeft: svg('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
   external: svg('<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>'),
 };
 
@@ -49,7 +51,7 @@ export function media({ src, alt = '', label = 'Image placeholder', kind = 'thum
 /* ---------- Card + grid ---------- */
 export function card({ href, external = false, media: m, kicker, title, meta, text, cta, flash = false, search = '', year = '' }) {
   const link = href && cta
-    ? `<a class="card-link" href="${esc(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(cta)} <span aria-hidden="true">→</span></a>`
+    ? `<a class="card-link" href="${esc(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(cta)} <span class="arrow" aria-hidden="true">${ICON.arrow}</span></a>`
     : '';
   return `<article class="card${link ? ' card--link' : ''} reveal${flash ? ' reveal--flash' : ''}"${search ? ` data-search="${esc(search.toLowerCase())}"` : ''}${year ? ` data-year="${esc(year)}"` : ''}>
       ${m ? media(m) : ''}
@@ -129,12 +131,12 @@ export function metaList(pairs) {
 }
 
 export function listRow({ href, title, sub, aside }) {
-  return `<a class="list-row reveal" href="${esc(href)}"><span class="list-row__main"><strong>${esc(title)}</strong>${sub ? `<span>${esc(sub)}</span>` : ''}</span><span class="list-row__aside">${aside ? esc(aside) + ' ' : ''}<span aria-hidden="true">→</span></span></a>`;
+  return `<a class="list-row reveal" href="${esc(href)}"><span class="list-row__main"><strong>${esc(title)}</strong>${sub ? `<span>${esc(sub)}</span>` : ''}</span><span class="list-row__aside">${aside ? esc(aside) + ' ' : ''}<span class="arrow" aria-hidden="true">${ICON.arrow}</span></span></a>`;
 }
 
 export function pager(prev, next) {
   if (!prev && !next) return '';
-  const side = (item, dir) => (item ? `<a class="pager__${dir}" href="${esc(item.href)}"><span class="pager__label">${dir === 'prev' ? '← Previous' : 'Next →'}</span>${esc(item.label)}</a>` : '<span></span>');
+  const side = (item, dir) => (item ? `<a class="pager__${dir}" href="${esc(item.href)}"><span class="pager__label">${dir === 'prev' ? `<span class="arrow" aria-hidden="true">${ICON.arrowLeft}</span> Previous` : `Next <span class="arrow" aria-hidden="true">${ICON.arrow}</span>`}</span>${esc(item.label)}</a>` : '<span></span>');
   return `<nav class="pager" aria-label="Previous and next">${side(prev, 'prev')}${side(next, 'next')}</nav>`;
 }
 
