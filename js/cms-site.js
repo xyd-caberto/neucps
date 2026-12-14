@@ -227,7 +227,10 @@
       glance.classList.toggle('cms-hidden', !show);
       if (show) q('#glanceList').replaceChildren(...rows.slice(0, 6).map((r) => { const li = el('li'); li.append(el('strong', '', r.value), el('span', '', r.label)); return li; }));
     }
-    text('#introTitle', c.introTitle); text('#introText', c.introText);
+    const oldIntroTitle = 'Philippine history, culture and heritage, studied and shared';
+    const oldIntroText = 'The Center for Philippine Studies of New Era University carries out research, publishes scholarship, and runs programs that deepen understanding of the Philippines and its people.';
+    text('#introTitle', c.introTitle === oldIntroTitle ? 'Research and publications on Philippine history and culture' : c.introTitle);
+    text('#introText', c.introText === oldIntroText ? 'Explore research, scholarly publications, and resources that deepen understanding of Philippine history, culture, and society.' : c.introText);
     const eyebrow = q('#intro .eyebrow');
     if (eyebrow) eyebrow.textContent = c.introEyebrow && c.introEyebrow !== 'About the Center' ? c.introEyebrow : 'Research and Publication';
     const introImage = q('#introImage');
