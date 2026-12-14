@@ -3,7 +3,7 @@ import { db, h, button, modal, run, loading, empty, failure, confirmDialog } fro
 import { changes, describe } from './model.js';
 
 const LABELS = { cover_image: 'Cover image', cover_settings: 'Image settings', show_on_home: 'Show on homepage', event_date: 'Date', start_time: 'Start time', end_time: 'End time' };
-const nice = (k) => LABELS[k] || k.replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase());
+const nice = (k) => LABELS[k] || k.replace(/^_/, '').replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase());
 
 /** `pick` extracts the comparable object from a revision (or null to skip it). */
 export function showHistory({ source, recordKey, current, pick, onRestore, note }) {
@@ -42,4 +42,23 @@ export function showHistory({ source, recordKey, current, pick, onRestore, note 
     } catch (e) { body.replaceChildren(failure(e, load)); }
   }
   load();
+}
+
+/** "What will change" before publishing. Resolves true to go ahead. Nothing to compare,
+    or no differences, resolves true straight away so a plain re-publish is never slowed. */
+export function confirmPublish({ before, after, label = 'Publish', first = false }) {
+  const diff = changes(before || {}, after || {});
+  if (!diff.length) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    let ok = false;
+    const rows = diff.map((d) => h('tr', {}, h('td', { 'data-label': 'Field' }, nice(d.field)),
+      h('td', { 'data-label': 'On the website now' }, h('pre', {}, first ? '(not on the website yet)' : describe(d.before))),
+      h('td', { 'data-label': 'After publishing' }, h('pre', {}, describe(d.after)))));
+    const m = modal({
+      title: 'Review before publishing', wide: true, onClose: () => resolve(ok),
+      body: h('div', {}, h('p', {}, `${diff.length} ${diff.length === 1 ? 'field' : 'fields'} will change on the public website.`),
+        h('table', { class: 'table diff' }, h('thead', {}, h('tr', {}, h('th', {}, 'Field'), h('th', {}, 'On the website now'), h('th', {}, 'After publishing'))), h('tbody', {}, rows))),
+      actions: [button('Cancel', () => m.close()), button(label, () => { ok = true; m.close(); }, 'primary')],
+    });
+  });
 }
