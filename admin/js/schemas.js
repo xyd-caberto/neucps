@@ -94,10 +94,10 @@ export const SINGLES = {
     F('hideCarousel', 'Hide the banner carousel (including its heading and button)', 'checkbox'), F('heroTitle', 'Banner heading'), F('heroTagline', 'Banner tagline', 'textarea'),
     F('hideHeroButton', 'Hide the banner button', 'checkbox'), F('heroButtonLabel', 'Banner button label'), F('heroButtonLink', 'Banner button link', 'url'),
     F('hideStats', 'Hide the At a glance band', 'checkbox'),
-    F('stats', 'At a glance figures', 'repeater', { noun: 'figure', note: 'Shown in a navy band under About the Center when at least two are entered. Nothing is shown by default; enter only figures you can stand behind, such as “120 · Publications”.', fields: [
+    F('stats', 'At a glance figures', 'repeater', { noun: 'figure', note: 'Shown in a navy band below the Research and Publication section when at least two are entered. Nothing is shown by default; enter only figures you can stand behind, such as “120 · Publications”.', fields: [
       F('value', 'Figure', 'text', { required: true, note: 'For example 120, 35+ or 1975.' }), F('label', 'What it counts', 'text', { required: true }), hidden] }),
-    F('hideIntro', 'Hide the About the Center section', 'checkbox'), F('introEyebrow', 'About small heading'), F('introTitle', 'About heading'), F('introText', 'About text', 'textarea'),
-    F('hideIntroLink', 'Hide the About link', 'checkbox'), F('introLinkLabel', 'About link label'), F('introLink', 'About link', 'url'),
+    F('hideIntro', 'Hide the Research and Publication section', 'checkbox'), F('introEyebrow', 'Section label'), F('introTitle', 'Section heading'), F('introText', 'Description', 'textarea'), F('introImage', 'Section image', 'image', { note: 'Optional. Upload or choose an image from the Media Library; crop, resize and set alt text in the image editor.' }),
+    F('hideIntroLink', 'Hide the section link', 'checkbox'), F('introLinkLabel', 'Link label'), F('introLink', 'Destination link', 'url'),
     F('hideBulletin', 'Hide the Bulletin section', 'checkbox'), F('bulletinEyebrow', 'Bulletin small heading'), F('bulletinTitle', 'Bulletin heading'),
     F('hideEvents', 'Hide the Upcoming Events section', 'checkbox'), F('eventsEyebrow', 'Events small heading'), F('eventsTitle', 'Events heading')] },
   announcement: { key: 'announcement', title: 'Announcement bar', route: '/', check: 'dates', lead: 'A short notice shown above the header on every public page.', fields: [
