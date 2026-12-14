@@ -238,3 +238,8 @@ html:has(.subnav.is-sticky) { scroll-padding-top: calc(var(--header-h) + 64px); 
 .subnav.is-sticky a { min-height: 44px; display: flex; align-items: center; }
 .subnav li[hidden] { display: none; }
 .search-form .search-input:focus-visible { outline: none; }
+
+
+/* Optional homepage Research and Publication image, configured in Homepage sections. */
+.intro-image { display: block; width: 100%; max-height: 19rem; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-lg); margin-top: 1.25rem; }
+.intro-image[hidden] { display: none; }
