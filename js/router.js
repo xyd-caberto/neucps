@@ -77,7 +77,7 @@ async function render(pathname, { focus = true, scrollY = null } = {}) {
   onScreen = here();
   const found = match(pathname);
   const spinner = setTimeout(() => {
-    if (token === renderToken) app.innerHTML = '<div class="loading" role="status"><span class="loading__dot"></span><span class="loading__dot"></span><span class="loading__dot"></span><span class="visually-hidden">Loading…</span></div>';
+    if (token === renderToken) app.innerHTML = '<div class="page-skeleton" role="status" aria-busy="true"><span class="visually-hidden">Loading…</span><div class="page-skeleton__hero" aria-hidden="true"><div class="container"><i class="sk sk--crumb"></i><i class="sk sk--title"></i></div></div><div class="container page-skeleton__body" aria-hidden="true"><i class="sk sk--line"></i><i class="sk sk--line sk--short"></i><div class="page-skeleton__cards"><i class="sk sk--card"></i><i class="sk sk--card"></i><i class="sk sk--card"></i></div></div></div>';
   }, 150);
 
   let view;

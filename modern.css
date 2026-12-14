@@ -172,3 +172,39 @@ p, li { text-wrap: pretty; }
 .article .byline { max-width: none; }
 .related-list .container { max-width: calc(46rem + 3rem); }
 .related-list ul { max-width: none; }
+
+/* =========================================================
+   Phase D: polish
+   ========================================================= */
+/* Arrows are drawn icons, so they look the same in every browser and nudge on hover */
+.arrow { display: inline-flex; vertical-align: -.15em; }
+.arrow svg { width: 1.05em; height: 1.05em; }
+.card-link .arrow, .list-row__aside.arrow, .list-row__aside .arrow, .pager .arrow, .intro-link .arrow { transition: transform .25s var(--ease); }
+.card:hover .card-link .arrow, .card-link:hover .arrow, .list-row:hover .arrow, .intro-link:hover .arrow, .pager__next:hover .arrow { transform: translateX(4px); }
+.pager__prev:hover .arrow { transform: translateX(-4px); }
+.list-row { transition: background .2s var(--ease), border-color .2s var(--ease), transform .2s var(--ease); }
+.list-row:hover { transform: translateX(2px); }
+
+/* Page loading placeholder (replaces the three dots between pages) */
+.page-skeleton { min-height: 70vh; }
+.page-skeleton__hero { background: linear-gradient(135deg, var(--navy), var(--blue)); padding: clamp(2.5rem, 6vw, 4.5rem) 0; }
+.page-skeleton__body { padding-block: clamp(2rem, 5vw, 3.5rem); display: grid; gap: 1rem; }
+.page-skeleton__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+.sk { display: block; border-radius: 10px; background: linear-gradient(90deg, var(--light-blue) 25%, #f5f9fc 50%, var(--light-blue) 75%) 0 0 / 200% 100%; animation: shimmer 1.4s linear infinite; }
+.page-skeleton__hero .sk { background: linear-gradient(90deg, rgba(255,255,255,.12) 25%, rgba(255,255,255,.24) 50%, rgba(255,255,255,.12) 75%) 0 0 / 200% 100%; animation: shimmer 1.4s linear infinite; }
+.sk--crumb { width: min(18rem, 60%); height: 14px; margin-bottom: 1.1rem; }
+.sk--title { width: min(30rem, 85%); height: clamp(2rem, 5vw, 3rem); }
+.sk--line { height: 16px; width: min(46rem, 100%); }
+.sk--short { width: min(30rem, 70%); }
+.sk--card { height: 230px; border-radius: var(--radius-lg); }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+
+/* Keyboard focus: one clear, consistent ring on every kind of control */
+a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+.site-footer a:focus-visible, .page-hero a:focus-visible, .hero-overlay a:focus-visible { outline-color: var(--gold); }
+.btn:focus-visible, .btn-hero:focus-visible, .chip:focus-visible { box-shadow: 0 0 0 3px var(--navy); outline-offset: 3px; }
+.card-link:focus-visible { outline-offset: 4px; }
+.search-form .search-input:focus-visible { outline: none; }
+.chip { transition: background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease), transform .15s var(--ease); }
+.chip:active { transform: scale(.97); }
