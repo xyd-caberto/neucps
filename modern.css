@@ -208,3 +208,33 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .search-form .search-input:focus-visible { outline: none; }
 .chip { transition: background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease), transform .15s var(--ease); }
 .chip:active { transform: scale(.97); }
+
+   Phase C: navigation
+   ========================================================= */
+/* Search suggestions */
+.search-suggest { list-style: none; max-width: 780px; margin: .6rem auto 0; padding: .35rem; background: var(--white); border: 1px solid var(--border);
+  border-radius: 14px; box-shadow: var(--shadow-md); max-height: min(60vh, 26rem); overflow-y: auto; }
+.search-suggest li { border-radius: 10px; }
+.search-suggest a { display: flex; align-items: baseline; gap: .75rem; padding: .7rem .8rem; min-height: 44px; color: var(--navy); }
+.search-suggest li.is-active, .search-suggest li:hover { background: var(--light-blue); }
+.search-suggest .sg-type { flex: none; min-width: 4.2rem; font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
+.search-suggest .sg-title { font-weight: 600; line-height: 1.35; }
+.search-suggest mark { background: rgba(252, 209, 22, .55); color: inherit; border-radius: 3px; padding: 0 .1em; }
+.search-suggest .sg-all a { color: var(--blue); font-weight: 700; border-top: 1px solid var(--border); border-radius: 0 0 10px 10px; }
+.search-suggest .sg-all .sg-title { font-weight: 700; }
+
+/* Mobile and tablet menu: larger, easier targets */
+@media (max-width: 1180px) {
+  .nav-link { min-height: 56px; padding-block: 1rem; font-size: 1.08rem; align-items: center; }
+  .dropdown-link { min-height: 48px; display: flex; align-items: center; font-size: 1rem; }
+  .nav-list { padding-bottom: 1.5rem; }
+  .primary-nav.is-open { box-shadow: 0 18px 40px rgba(0, 22, 50, .28); }
+}
+
+/* "On this page" bar (the page's own subnav, made sticky) */
+html:has(.subnav.is-sticky) { scroll-padding-top: calc(var(--header-h) + 64px); }
+.subnav.is-sticky { position: sticky; top: var(--header-h); z-index: 30; box-shadow: 0 6px 16px rgba(0, 33, 71, .07); }
+@media (min-width: 1101px) { .subnav.is-sticky { top: var(--header-h-compact); } }
+.subnav.is-sticky a { min-height: 44px; display: flex; align-items: center; }
+.subnav li[hidden] { display: none; }
+.search-form .search-input:focus-visible { outline: none; }
