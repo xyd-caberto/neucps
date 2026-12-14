@@ -227,8 +227,24 @@
       glance.classList.toggle('cms-hidden', !show);
       if (show) q('#glanceList').replaceChildren(...rows.slice(0, 6).map((r) => { const li = el('li'); li.append(el('strong', '', r.value), el('span', '', r.label)); return li; }));
     }
-    text('#introTitle', c.introTitle); text('#introText', c.introText); text('#intro .eyebrow', c.introEyebrow);
-    const more = q('#introLink'); if (more) { if (c.introLinkLabel) more.firstChild.textContent = `${c.introLinkLabel} `; if (safe(c.introLink)) more.href = safe(c.introLink); more.hidden = Boolean(c.hideIntroLink); }
+    text('#introTitle', c.introTitle); text('#introText', c.introText);
+    const eyebrow = q('#intro .eyebrow');
+    if (eyebrow) eyebrow.textContent = c.introEyebrow && c.introEyebrow !== 'About the Center' ? c.introEyebrow : 'Research and Publication';
+    const introImage = q('#introImage');
+    if (introImage) {
+      const imageSrc = safe(c.introImage);
+      introImage.hidden = !imageSrc;
+      if (imageSrc) { introImage.src = imageSrc; introImage.alt = c.introImageSettings?.alt || 'Research and Publication'; window.cpsApplyImage?.(introImage, c.introImageSettings); }
+      else introImage.removeAttribute('src');
+    }
+    const more = q('#introLink'); if (more) {
+      const oldLabel = c.introLinkLabel === 'Learn more about the Center';
+      if (c.introLinkLabel && !oldLabel) more.firstChild.textContent = `${c.introLinkLabel} `;
+      else more.firstChild.textContent = 'Explore Research and Publication ';
+      const destination = safe(c.introLink);
+      more.href = !destination || /^\/(?:about(?:\.html)?)(?:[?#].*)?$/.test(destination) ? '/publication' : destination;
+      more.hidden = Boolean(c.hideIntroLink);
+    }
     q('#intro')?.classList.toggle('cms-hidden', Boolean(c.hideIntro));
     text('#bulletinTitle', c.bulletinTitle); text('#bulletin .eyebrow', c.bulletinEyebrow);
     text('#eventsTitle', c.eventsTitle); text('#events .eyebrow', c.eventsEyebrow);
