@@ -33,7 +33,9 @@ temp/
 
 # Common dependency and build directories
 node_modules/
-vendor/
+/vendor/*
+!/vendor/pdfjs/
+!/vendor/page-flip/
 dist/
 build/
 coverage/
