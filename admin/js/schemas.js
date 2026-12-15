@@ -127,6 +127,7 @@ export const NAV = [
     ['Books', '#/collection/books'],
     ['Insights', '#/collection/readings'],
     ['Features', '#/collection/features']] },
+  { label: 'Digital Publications', icon: 'journal', href: '#/publications' },
   { label: 'Authors', icon: 'info', href: '#/collection/authors' },
   { label: 'Videos', icon: 'video', href: '#/collection/videos' },
   { label: 'Programs', icon: 'program', href: '#/collection/programs' },
