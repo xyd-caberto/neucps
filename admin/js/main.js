@@ -7,6 +7,7 @@ import { collectionPage, singlePage } from './collections.js';
 import { recordsPage } from './records.js';
 import { mediaPage } from './media.js';
 import { publicationsPage } from './publications.js';
+import { readersPage } from './readers.js';
 
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -17,7 +18,7 @@ const mobile = window.matchMedia('(max-width: 900px)');
 const allowed = (need) => !need || (need === 'super' ? isSuper() : can(need));
 function needFor(page, a) {
   if (page === 'hero' || page === 'image-display' || (page === 'single' && SETTING_PAGES.includes(a))) return 'site.settings';
-  if (page === 'users') return 'super';
+  if (page === 'users' || page === 'readers') return 'super';
   return page === 'activity' ? 'activity.view' : null;
 }
 
@@ -99,6 +100,7 @@ async function route() {
     else if (page === 'collection') await collectionPage(view, a, b, c);
     else if (page === 'single') await singlePage(view, a);
     else if (page === 'bulletin' || page === 'events') await recordsPage(view, page, a, b);
+    else if (page === 'readers') await readersPage(view);
     else if (page === 'publications') await publicationsPage(view, a, b);
     else if (page === 'media') mediaPage(view);
     else if (page === 'hero') await heroPage(view);
