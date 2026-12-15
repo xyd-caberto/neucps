@@ -1034,3 +1034,20 @@ section[hidden] { display: none; }
   .program-copy { font-size: 1rem; line-height: 1.8; }
   .program-list li { font-size: 1rem; }
 }
+
+
+/* Homepage banner tagline: keep the full statement on one line on desktop. */
+body[data-nav="home"] .hero-overlay .hero-tagline {
+  width: max-content;
+  max-width: calc(100vw - 3rem);
+  white-space: nowrap;
+  font-size: clamp(.72rem, 1.2vw, 1.05rem);
+  line-height: 1.35;
+}
+@media (max-width: 768px) {
+  body[data-nav="home"] .hero-overlay .hero-tagline {
+    width: auto;
+    white-space: normal;
+    font-size: clamp(.78rem, 2.2vw, .92rem);
+  }
+}
