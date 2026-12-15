@@ -1,112 +1,102 @@
-# Center for Philippine Studies – New Era University
+# Center for Philippine Studies
 
-Static site: HTML5, CSS3, vanilla JavaScript. No frameworks, no build step.
+**New Era University · Website and content management system**
 
-## Run
-```
-node server.js          # http://localhost:3000  (PORT=8080 node server.js)
-```
-Routed pages (`/publication`, `/research`, `/insights`, `/features`, `/events`, `/videos`, `/programs`) need an HTTP server because they use clean URLs and `fetch` JSON. Opening `index.html` via `file://` works for the static pages; routed links show a notice.
+The official website of the Center for Philippine Studies (CPS), with a private admin dashboard for staff to publish and manage content without writing code.
 
-## Structure
-- `index.html`, `about.html`, `bulletin.html` – static pages.
-- `app.html` – shell for all routed pages; `js/router.js` (History API router), `js/views.js` (page views), `js/components.js` (reusable cards, buttons, players, filters), `js/content.js` (JSON loader).
-- `js/nav-config.js` – single source for the header menu and footer; `js/layout.js` injects them.
-- `content/*.json` – ALL content (authors, journal, editorial board/policy, volumes, books, readings, videos, programs). Each file has a `_help` key describing its fields. Entries are placeholders (`"placeholder": true`); replace them and set it to `false`.
-- `assets/{covers,thumbnails,authors,programs,videos}` and `documents/{volumes,books,articles,programs}` – drop files here and reference them by path in the JSON.
-- `404.html` – custom 404.
+**Live site:** https://neucps.roddneycaberto.workers.dev  
+**Admin dashboard:** `/admin/` (sign-in required)
 
-## Routes
-| Route | View |
+---
+
+## What the website offers
+
+| Section | Description |
 |---|---|
-| `/publication` | About the Journal |
-| `/publication/editorial-board`, `/publication/editorial-policy` | Board, policy |
-| `/publication/volumes`, `/:volumeId`, `/:volumeId/:articleId` | Volumes, volume, article |
-| `/publication/books`, `/:bookId` | Books, book |
-| `/research`, `/:id` | Research |
-| `/insights`, `/:id` | Insights (the saved Readings articles, in one list; no categories) |
-| `/features`, `/:id` | Features |
-| `/events` | Upcoming Events |
-| `/readings…` | Old addresses: sent to `/insights` (`/readings/:category/:id` goes to the same article) |
-| `/videos`, `/videos/{rizal-lecture-series,kasaysayan-at-kulturang-pilipino}`, `/videos/:category/:videoId` | Videos |
-| `/programs`, `/programs/hamm`, `/programs/level-up` | Programs |
+| **Home** | Banner carousel, latest bulletins and upcoming events |
+| **Bulletin** | News and announcements, with search and filters |
+| **Research and Publication** | Research, the Kaningningan Journal, books, insights and features |
+| **Digital Publications** | A searchable archive of PDF publications with an in-browser reader (page-flip and scroll views). Items can be public or limited to approved readers |
+| **Videos** | Lecture series and video collections |
+| **Programs** | Center programs |
+| **About** | Mission, advisors and timeline |
+| **Search** | Site-wide search across bulletins, events and pages |
 
-## Header, search and bulletin pages
+## What staff can do in the admin
 
-- **Menus** come from *Website Content → Navigation* in the admin once saved there; until then, from `content/navigation.json`. A menu saved earlier keeps its old entries until you edit it. Under Publication the intended items are *Kaningningan Journal* (`/publication`) and *Books* (`/publication/books`); the journal pages link to one another in a second row.
-- **Search** (header button, results at `/search?q=…`) looks through published bulletins, upcoming events shown on the homepage, and the site's content documents. It runs in the browser and needs no database changes. It reads up to 1,000 bulletins and 1,000 events. An event result opens that event on the homepage.
-- **Bulletins** have their own pages at `/bulletin/<slug>`. `/bulletin` is the list.
-- `_redirects` (live host) and `server.js` (local) must both send `/search` and `/bulletin/*` to the application page.
+- Create, edit, schedule and publish bulletins, events and page content
+- Review a summary of changes before anything goes live
+- Save drafts automatically and restore earlier versions
+- Upload and manage images, PDFs and other media
+- Edit menus, the homepage banner, footer, contact details and SEO settings
+- Manage Digital Publications and approved readers
+- Assign roles (Super Admin, Editor, Author) and view an activity log
 
-## Homepage and footer
-- **Carousel** (admin: Appearance → Homepage banner): up to 8 slides that can be added, hidden, removed and reordered. Each has an image (alt text, cropping, focus point, optional phone image), an optional heading, text and button, and an optional time on screen. Without its own heading, a slide shows the shared heading, tagline and button from Homepage sections. Rotation can be switched off; visitors can pause it, and it starts paused when their device asks for reduced motion. A banner saved before this change still displays; publishing it again saves the new format.
-- **Bulletin** shows three posts, pinned and featured first. **Upcoming Events** shows the next three, with a button for the rest. Search lists the events the homepage shows and links to each one.
-- **Footer**: address, email, telephone (left out when empty) and social links come from Contact Information (social links must start with `https://`); the short description comes from Site information; footer links come from Navigation, or the main menu sections when none are set.
+Keyboard shortcuts: `Ctrl/Cmd + S` saves, `Ctrl/Cmd + Enter` publishes.
 
-## Bulletin and About pages
-- **Bulletin** (`bulletin.html`): news and announcements with search (title, summary, text and content blocks) and a category filter. The choice stays in the address (`?q=`, `?category=news|announcement`, `?page=`) so it can be shared. With both categories shown, each lists its first six posts (seven when the first is pinned or featured); one category shows nine per page. `js/post-card.js` draws the cards here and on the homepage.
-- **About** (`about.html`): the timeline follows the order set in the admin. An advisor without a usable photo shows initials. A link to a section (such as `/about.html#timeline`) is re-aligned after saved content loads.
+## Built with
 
-## Research and Publication, Videos and Programs
-- The header menu is Bulletin (News, Upcoming Events), Research and Publication (Research, Kaningningan Journal, Books, Insights, Features), Videos and Programs. **Insights** reads the saved *Readings* document (`content_key = readings`), so no record was moved or deleted; its categories are kept in the data but not shown. New Insights articles join the first saved category. Menus saved in the admin before this change are moved to the new structure when read, and once in the database by `supabase/nav-research-publication.sql`.
-- Insights, Research, Features, video collections and Books have search, a year filter (once items are dated) and 12 items per page. The choice stays in the address (`?q=`, `?year=`, `?page=`).
-- Insight, research, feature, video and book pages list up to three related items from the same list, those sharing the most tags first. These pages and journal articles have a "Copy link" button.
-- Videos: an ordinary `https://` YouTube or Vimeo link works as the embed link. The **Video** content block places a video inside any page that has content blocks; only YouTube and Vimeo play in the page, an uploaded file plays in the browser's player, and other addresses appear as a link.
+- HTML, CSS and vanilla JavaScript. No framework and no build step
+- [Supabase](https://supabase.com) for the database, file storage and sign-in
+- [Cloudflare Workers](https://workers.cloudflare.com) for hosting
+- [PDF.js](https://mozilla.github.io/pdf.js/) and [page-flip](https://github.com/Nodlik/StPageFlip) for the publication reader (included in `vendor/`)
 
-## Adding content
-Add an object to the relevant JSON array with a unique `id`; its page and card appear automatically. Fill `cover`/`thumbnail`/`pdf` with paths, `video.embed` (https URL) or `video.file`. Empty fields render as clearly labelled "not yet uploaded" placeholders.
+## Run it locally
 
-## Admin CMS (`/admin/`)
-One dashboard with a collapsible sidebar (`admin/index.html`, code in `admin/js/`). The old `news.html`, `events.html` and `content.html` addresses redirect to it.
+Requires [Node.js](https://nodejs.org).
 
-**One-time setup:** run `supabase/cms-upgrade.sql` in the Supabase SQL Editor (after `schema.sql`, `events.sql`, `site-content.sql`). It only adds things: `content_drafts` (admin-only), `media_assets` (admin-only) and a `cover_settings` column on `posts` and `events`. Until it has run, the dashboard shows a notice, section content can only be published directly, and the media library is off.
+```bash
+node server.js              # http://localhost:3000
+PORT=8080 node server.js    # use another port
+```
 
-- **Sections:** published content lives in `site_content`; unpublished work lives in `content_drafts`. Publishing one entry leaves other drafts private. Delete, unpublish and reordering take effect on the live site immediately.
-- **Forms:** fields are defined in `admin/js/schemas.js`.
-- **Images:** display settings (alt text, fit, focal point, ratio, size, mobile image) are saved beside each image and applied by `js/cms-site.js`. Crop and resize save a new file and keep the original. JPG, PNG and WebP uploads longer than 2560 px on a side are saved at 2560 px (moving images, and any whose smaller copy would not be a smaller file, are kept as they are); files already uploaded are unchanged. If a phone image cannot load, the main image is shown. Missing pictures in article covers and content blocks are removed or, in galleries, replaced by a quiet frame.
-- **Built-in banner:** browsers pick one of `assets/banner-960.webp`, `-1600`, `-2400` or `-3300`; `assets/banner.png` is the fallback. After changing the artwork, remake the four copies.
-- **Media library:** use *Import earlier uploads* once to list files uploaded before the upgrade. Files referenced by content or drafts cannot be deleted.
-- **Content blocks:** run `supabase/cms-blocks.sql` once (after `cms-upgrade.sql`) to enable blocks on bulletin posts. Section pages need no extra SQL. All blocks are drawn by `js/blocks.js`, which rebuilds rich text from an allow-list. A *Hidden* block is not shown, but its text is still in the published data, so don't use it for private material.
-- **Publishing (run `supabase/cms-publishing.sql` once, after `cms-blocks.sql`):** bulletins and events get In review, Scheduled and Expired states, publish and removal times, homepage visibility and revision history; bulletins can be pinned or featured. Database rules apply the times when pages are read, so no cron job is needed (an already open page needs a reload). Section entries support In review and Archived but not timed publishing. Section history covers published versions only. History is kept indefinitely, including for deleted items (there is no screen to recover deleted items yet). Who may publish depends on roles (see below); until `supabase/cms-roles.sql` has run, any admin can publish.
-- **Autosave:** saves drafts after a pause and never publishes. For published bulletins and events it keeps a private recovery copy. New items are autosaved only after the first manual save.
-- Once a section has been published from the CMS, `site_content` takes priority over the matching `content/*.json` file.
+Use the local server rather than opening files directly, because pages use clean URLs and load content over HTTP.
 
-## Website settings (admin: Website Appearance and SEO and Settings)
-Navigation menus and footer links, homepage sections, the announcement bar, site information, SEO and redirects are stored in `site_content`, so they need no extra SQL. Until one is published, the pages keep what is built into the HTML (defaults are in `content/*.json`).
+## Project layout
 
-- Changes apply after the page loads, so on a first visit the built-in wording can show briefly. Menus are cached in the browser to reduce this.
-- **Search engine details:** every public page gets a description, a canonical address and social sharing tags. Articles, books, videos and bulletin posts use their own summary and picture. Rules saved in the admin SEO page take priority. Search results and unknown addresses are marked `noindex`.
-- **SEO limits:** per-page details are added by JavaScript. Google usually reads them; Facebook, Messenger and most chat apps do not, so they see only the tags written into the pages: their own summary for the homepage, About and Bulletin, a general one for routed pages, and the banner picture (`assets/share.jpg`) for all of them. Showing each article in link previews needs a server step. `robots.txt` keeps the admin area out of search. The website address, https://neucps.roddneycaberto.workers.dev, is written into `robots.txt`, `sitemap.xml` and the head tags of `index.html`, `about.html`, `bulletin.html` and `app.html`; change it in all of them if the address changes. The sitemap is a fixed list of the main section pages; it does not list individual articles, books, videos or posts.
-- **Redirects** run in the browser, and only for addresses that would otherwise show "Page not found". They are not HTTP 301 redirects. For those, use the host's redirect rules (`_redirects`, `.htaccess`). The host must serve `404.html` for unknown addresses.
-- Video categories can be added, renamed, reordered and (when empty) deleted. Changing a URL slug adds a redirect. Update menu links and per-page SEO settings that use the old address. Bulletin types stay News and Announcements.
-- Tags are available on books, insights, research, features and videos (not bulletins or events).
+```
+index.html, about.html, bulletin.html   Main pages
+app.html                                Shell for all other pages
+js/                                     Router, views, components, search, reader
+admin/                                  Admin dashboard (admin/js holds its code)
+content/                                Default content (JSON), used until edited in the admin
+assets/                                 Images and media
+vendor/                                 PDF.js and page-flip
+supabase/                               Database scripts and Edge Functions
+docs/                                   Guides and technical reference
+style.css, modern.css, library.css      Styles
+_redirects                              Page routing for the host
+```
 
-## Roles and activity log (admin: Administration)
+## Setup and deployment
 
-**Setup:** back up the database, then run `supabase/cms-roles.sql` once in the **website** project's SQL Editor, after `cms-publishing.sql`. It runs in one transaction and stops without changes if the earlier tables are missing. Until it has run, every admin keeps full access.
+The site is deployed to Cloudflare Workers from the `main` branch. Database changes are applied by hand in the Supabase SQL Editor, in this order:
 
-- Everyone who is already in `admin_users` becomes a **super admin**. Rows added later default to **author**. On a fresh install, add your first admin before running the script, or set that row's `role` to `super_admin`.
-- **Super admin:** everything, including accounts and permissions. **Editor** (default): create, edit, publish and delete content and media. **Author** (default): create and edit drafts, upload media and send work for review. Super admins can change what Editor and Author may do under *Users and Roles*.
-- The database enforces these rules; the dashboard only hides what a role cannot use. An open session updates its buttons after a reload.
-- **Accounts and passwords stay in Supabase Authentication.** Turn off public sign-ups. Create or invite the person there, wait until their email is confirmed, then give them access under *Users and Roles*.
-- If no super admin remains (for example, the account was deleted in Supabase), run in the SQL Editor: `update public.admin_users set role = 'super_admin' where email = 'person@example.com';`
+1. `supabase/schema.sql`, `events.sql`, `site-content.sql`
+2. `supabase/cms-upgrade.sql`
+3. `supabase/cms-blocks.sql`
+4. `supabase/cms-publishing.sql`
+5. `supabase/cms-roles.sql`
+6. `supabase/publications.sql` (Digital Publications)
 
-Limits:
+Back up the database before running any script. Admin and reader invitations use Supabase Edge Functions, deployed from GitHub Actions. See [`supabase/ADMIN-INVITATIONS-SETUP.md`](supabase/ADMIN-INVITATIONS-SETUP.md) and [`docs/DIGITAL-PUBLICATIONS.md`](docs/DIGITAL-PUBLICATIONS.md).
 
-- All admins can read unpublished content and version history, including who saved each version.
-- Authors can edit other people's drafts and the shared section and page drafts, so review a draft before publishing it. Publishing a single page publishes all of its draft fields. Authors can view, but not edit, published and scheduled bulletins and events.
-- Authors' uploads go to the public storage bucket: anyone who has a file's address can open it.
-- *Publish content* includes unpublishing, so it can take section entries off the website without *Delete content*.
-- Editors do not have *Website settings* (menus, homepage, contact details, SEO and so on) by default.
-- If a section has neither a draft nor a published version in the database, the first save cannot be checked for removed entries, and may be logged under the section name only. The live website is not changed by a draft.
-- The activity log starts when the script runs and does not record sign-ins. Repeated draft edits by one person within 10 minutes count as one entry. People with SQL Editor access can change it.
+## Security
 
-**Explore cards:** *Publication → About the Journal → Explore cards* controls the cards on `/publication`. Hide, remove, add, edit or reorder them, then publish. With every card hidden or removed, the section disappears. This does not remove the linked page, its menu link or its search results.
+- Only the Supabase publishable key is used in website code. Never place a service-role key or access token in the front end.
+- Database rules enforce who can read and edit each item. The admin only hides what a role cannot use.
+- Public sign-ups are off. Admins and readers are invited.
+- Accounts and passwords are managed in Supabase Authentication.
 
-## Deployment
-- Cloudflare Workers (current host) and Netlify: `_redirects` included. `.assetsignore` stops Cloudflare publishing `supabase/`, `docs/`, `server.js` and this README. Other hosts need their own rule for these.
-- After deploying, check that `/supabase/schema.sql` returns "not found" and that `/publication` still loads.
-- Apache: needs rewrite rules matching `_redirects` (no `.htaccess` file is in this repository).
-- nginx: `location ~ ^/(publication|research|insights|features|events|readings|videos|programs)(/|$) { try_files /app.html =404; }` and `error_page 404 /404.html;`
-- GitHub Pages: no rewrites; copy `app.html` to `404.html` as a workaround (routes work, but with a 404 status).
-- On static hosts, unknown IDs inside valid sections show the in-app 404 with HTTP 200 (marked `noindex`).
+## Documentation
+
+| Guide | Contents |
+|---|---|
+| [`docs/REFERENCE.md`](docs/REFERENCE.md) | Routes, content, admin CMS, roles, SEO, hosting and known limits |
+| [`docs/DIGITAL-PUBLICATIONS.md`](docs/DIGITAL-PUBLICATIONS.md) | Digital Publications setup, deployment and checklist |
+| [`supabase/ADMIN-INVITATIONS-SETUP.md`](supabase/ADMIN-INVITATIONS-SETUP.md) | Inviting administrators |
+| [`docs/ADMIN-DASHBOARD-DEVLOG.md`](docs/ADMIN-DASHBOARD-DEVLOG.md) | Admin dashboard development log |
+
+## Contributing
+
+Make each change on its own branch and open a pull request. Changes reach the live site only when the pull request is merged into `main`.
