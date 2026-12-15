@@ -6,6 +6,7 @@ import { dashboard, heroPage, imageDisplayPage } from './pages.js';
 import { collectionPage, singlePage } from './collections.js';
 import { recordsPage } from './records.js';
 import { mediaPage } from './media.js';
+import { publicationsPage } from './publications.js';
 
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -98,6 +99,7 @@ async function route() {
     else if (page === 'collection') await collectionPage(view, a, b, c);
     else if (page === 'single') await singlePage(view, a);
     else if (page === 'bulletin' || page === 'events') await recordsPage(view, page, a, b);
+    else if (page === 'publications') await publicationsPage(view, a, b);
     else if (page === 'media') mediaPage(view);
     else if (page === 'hero') await heroPage(view);
     else if (page === 'image-display') await imageDisplayPage(view);

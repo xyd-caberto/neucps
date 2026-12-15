@@ -287,3 +287,11 @@ small.block{display:block}
   .table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Digital Publications */
+.thumb{display:block;width:40px;height:52px;object-fit:cover;border-radius:3px;border:1px solid var(--border,#d7e0ea)}
+.dropzone{display:grid;gap:.2rem;justify-items:center;text-align:center;padding:1.4rem 1rem;border:2px dashed var(--border,#b8c6d6);border-radius:10px;cursor:pointer;background:#f7fafd}
+.dropzone:hover,.dropzone.is-over,.dropzone:focus-visible{border-color:#003B71;background:#EAF2F8;outline:none}
+.pdf-upload{display:grid;gap:.6rem}
+.pdf-upload progress{width:min(360px,70%);vertical-align:middle}
+.field-error{color:#b00020;margin:0}
