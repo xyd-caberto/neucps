@@ -542,20 +542,6 @@ address { font-style: normal; }
 /* =========================================================
    5. FOOTER
    ========================================================= */
-.site-footer { background: var(--navy); color: rgba(255,255,255,.88); border-top: 4px solid var(--gold); }
-.footer-inner {
-  display: grid; grid-template-columns: 1.3fr 1fr; gap: 2.5rem; align-items: start;
-  padding: 3.25rem 0 2.5rem;
-}
-.footer-brand { display: flex; align-items: center; gap: 1.1rem; }
-.footer-logo { height: 84px; width: auto; background: var(--white); padding: 6px; border-radius: 8px; }
-.footer-name { font-family: var(--font-display); font-size: 1.5rem; color: var(--white); line-height: 1.2; }
-.footer-sub { color: var(--gold); font-weight: 600; letter-spacing: .06em; }
-.footer-contact h2 { font-size: .85rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: .8rem; }
-.footer-contact p { margin-bottom: .3rem; }
-.footer-contact a { color: var(--white); border-bottom: 1px solid rgba(255,255,255,.35); transition: border-color .25s var(--ease), color .25s var(--ease); }
-.footer-contact a:hover { color: var(--gold); border-color: var(--gold); }
-.footer-bottom { border-top: 1px solid rgba(255,255,255,.14); padding: 1.1rem 0; font-size: .88rem; color: rgba(255,255,255,.7); }
 
 /* =========================================================
    CONTENT PAGES (router views: Publication, Readings, Videos, Programs)
@@ -806,7 +792,6 @@ address { font-style: normal; }
   .btn-hero { padding: .8rem 1.9rem; }
   .bulletin-grid { grid-template-columns: 1fr; }
   .about-layout { grid-template-columns: 1fr; gap: 2rem; }
-  .footer-inner { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 480px) {
@@ -819,7 +804,6 @@ address { font-style: normal; }
   .brand-logo { height: 48px; }
   .brand-eyebrow { font-size: .56rem; }
   .brand-title { font-size: 1.05rem; }
-  .footer-brand { flex-direction: column; align-items: flex-start; }
   .hero-overlay { padding-inline: 3.1rem; }
   .hero-eyebrow { font-size: .64rem; padding: .3rem .75rem; }
   .hero-title { font-size: 1.95rem; }
@@ -877,10 +861,6 @@ body[data-site-image-fit="contain"] img:not(.brand-logo):not(.footer-logo):not(.
 .site-announcement p { margin: 0; overflow-wrap: anywhere; }
 .site-announcement a { color: var(--navy); text-decoration: underline; }
 .site-announcement button { border: 0; background: none; color: var(--navy); font-size: 1.35rem; line-height: 1; cursor: pointer; padding: 0 .4rem; }
-.footer-links h2 { font-size: .85rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: .8rem; }
-.footer-links ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
-.footer-links a { color: var(--white); }
-.footer-links a:hover { color: var(--gold); }
 
 /* ---------- Journal sub-navigation ---------- */
 .subnav { background: var(--light-blue); border-bottom: 1px solid var(--border); }
@@ -956,18 +936,6 @@ button.btn { font: inherit; font-weight: 600; cursor: pointer; }
 .bulletin-grid > .empty-note { grid-column: 1 / -1; }
 .events-list > .empty-note { grid-column: 1 / -1; background: var(--white); }
 
-/* ---------- Footer ---------- */
-.footer-inner { grid-template-columns: 1.4fr .8fr 1fr; }
-.footer-brand { align-items: flex-start; }
-.footer-about { max-width: 26rem; margin-top: .8rem; font-size: .95rem; color: rgba(255,255,255,.78); }
-.footer-social { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
-.footer-social a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 1rem; color: var(--white); font-weight: 600; font-size: .9rem; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; }
-.footer-social a:hover { color: var(--gold); border-color: var(--gold); }
-.footer-links a { display: inline-block; padding: .15rem 0; }
-.footer-links--sections ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
-.footer-contact { overflow-wrap: anywhere; }
-@media (max-width: 900px) { .footer-inner { grid-template-columns: 1fr 1fr; } .footer-brand { grid-column: 1 / -1; } }
-@media (max-width: 560px) { .footer-inner { grid-template-columns: 1fr; } }
 
 /* ---------- Page filters ---------- */
 .filters { padding: 1.25rem 0; background: var(--white); border-bottom: 1px solid var(--border); }
