@@ -128,6 +128,7 @@ export const NAV = [
     ['Insights', '#/collection/readings'],
     ['Features', '#/collection/features']] },
   { label: 'Digital Publications', icon: 'journal', href: '#/publications' },
+  { label: 'Approved Readers', need: 'super', icon: 'users', href: '#/readers' },
   { label: 'Authors', icon: 'info', href: '#/collection/authors' },
   { label: 'Videos', icon: 'video', href: '#/collection/videos' },
   { label: 'Programs', icon: 'program', href: '#/collection/programs' },
