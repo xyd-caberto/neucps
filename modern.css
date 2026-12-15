@@ -54,6 +54,9 @@ p, li { text-wrap: pretty; }
 .intro-link { display: inline-flex; align-items: center; gap: .5rem; margin-top: 1.25rem; font-weight: 700; color: var(--blue);
   border-bottom: 2px solid var(--gold); padding-bottom: .15rem; transition: color .25s var(--ease), gap .25s var(--ease); }
 .intro-link:hover { color: var(--red); gap: .8rem; }
+.intro-body .btn-bulletin { margin-top: 1.6rem; max-width: 100%; }
+.intro-body .btn-bulletin > span { min-width: 0; }
+@media (max-width: 560px) { .intro-body .btn-bulletin { padding-inline: 1.4rem; } }
 .intro + .section { padding-top: clamp(2.5rem, 5vw, 4rem); }
 @media (max-width: 820px) { .intro-inner { grid-template-columns: 1fr; } }
 

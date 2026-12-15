@@ -242,8 +242,8 @@
     }
     const more = q('#introLink'); if (more) {
       const oldLabel = c.introLinkLabel === 'Learn more about the Center';
-      if (c.introLinkLabel && !oldLabel) more.firstChild.textContent = `${c.introLinkLabel} `;
-      else more.firstChild.textContent = 'Explore Research and Publication ';
+      if (c.introLinkLabel && !oldLabel) more.firstChild.textContent = c.introLinkLabel;
+      else more.firstChild.textContent = 'Explore Research and Publication';
       const destination = safe(c.introLink);
       more.href = !destination || /^\/(?:about(?:\.html)?)(?:[?#].*)?$/.test(destination) ? '/publication' : destination;
       more.hidden = Boolean(c.hideIntroLink);
