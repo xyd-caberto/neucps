@@ -218,6 +218,23 @@ function init() {
     target.click();
   });
   document.addEventListener('click', (e) => document.querySelectorAll('details.menu[open]').forEach((d) => { if (!d.contains(e.target) || e.target.closest('button')) d.open = false; }));
+  // "More" menus open over the page, placed from their button, so a table or scroll area can never clip them.
+  let menuOpenedAt = 0;
+  document.addEventListener('click', (e) => { if (e.target.closest?.('details.menu > summary')) menuOpenedAt = Date.now(); }, true);
+  document.addEventListener('toggle', (e) => {
+    const d = e.target;
+    if (!(d instanceof HTMLDetailsElement) || !d.matches('details.menu')) return;
+    const panel = d.querySelector(':scope > div'); if (!panel) return;
+    if (!d.open) { panel.removeAttribute('style'); return; }
+    menuOpenedAt = Date.now();
+    const r = d.querySelector('summary').getBoundingClientRect();
+    Object.assign(panel.style, { position: 'fixed', zIndex: '60', right: 'auto', left: '0', top: '0', visibility: 'hidden' });
+    const w = panel.offsetWidth; const hgt = panel.offsetHeight;
+    const below = r.bottom + 4; const top = below + hgt > innerHeight - 8 && r.top - 4 - hgt >= 8 ? r.top - 4 - hgt : below;
+    Object.assign(panel.style, { left: `${Math.max(8, Math.min(r.right - w, innerWidth - w - 8))}px`, top: `${Math.max(8, top)}px`, visibility: '' });
+  }, true);
+  window.addEventListener('scroll', (e) => { if (Date.now() - menuOpenedAt > 600 && !e.target.closest?.('details.menu')) document.querySelectorAll('details.menu[open]').forEach((d) => { d.open = false; }); }, true);
+  window.addEventListener('resize', () => document.querySelectorAll('details.menu[open]').forEach((d) => { d.open = false; }));
   window.addEventListener('hashchange', route);
   window.addEventListener('beforeunload', (e) => { if (state.dirty) e.preventDefault(); });
   $('skipLink').addEventListener('click', (e) => { e.preventDefault(); $('view').focus(); });
