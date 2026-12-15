@@ -6,6 +6,7 @@
    ========================================================= */
 import * as V from './views.js';
 import { esc } from './components.js';
+import { libraryIndex, libraryDetail } from './library.js';
 
 const app = document.getElementById('app');
 const announcer = document.getElementById('routeAnnouncer');
@@ -16,6 +17,8 @@ const ROUTES = [
   ['/search', V.searchPage],
   ['/bulletin/:slug', V.bulletinArticle],
   ['/publication', V.publicationHome],
+  ['/publication/library', libraryIndex],
+  ['/publication/library/:slug', libraryDetail],
   ['/publication/editorial-board', V.editorialBoard],
   ['/publication/editorial-policy', V.editorialPolicy],
   ['/publication/volumes', V.volumesIndex],
