@@ -292,3 +292,19 @@ html:has(.subnav.is-sticky) { scroll-padding-top: calc(var(--header-h) + 64px); 
   .footer-bottom { padding: 1rem 0; font-size: .8rem; }
 }
 @media (prefers-reduced-motion: reduce) { .footer-links a, .footer-contact a, .footer-social a, .admin-entry { transition: none; } }
+
+/* ---------- Homepage: single-column linear sections ----------
+   Research and Publication, Bulletin and Upcoming Events are stacked, in that order,
+   at one shared content width. Only layout changes; content and data are untouched. */
+.intro-inner { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.intro-head h2 { max-width: 30ch; }
+.intro-body { margin-top: 1rem; }
+.intro-body p { max-width: 62ch; }
+.intro-image { max-width: 100%; }
+.content-layout { grid-template-columns: minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 3.5rem); }
+.content-layout > .bulletin { padding-bottom: clamp(2rem, 4vw, 3rem); border-bottom: 1px solid var(--border); }
+.events-panel { position: static; }
+.events-list { grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 700px) { .events-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1025px) { .events-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .events-panel { padding: 1.25rem; } }
