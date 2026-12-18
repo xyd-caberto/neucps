@@ -16,7 +16,7 @@ The official website of the Center for Philippine Studies (CPS), with a private 
 | **Home** | Banner carousel, latest bulletins and upcoming events |
 | **Bulletin** | News and announcements, with search and filters |
 | **Research and Publication** | Research, the Kaningningan Journal, books, insights and features |
-| **Digital Publications** | A searchable archive of PDF publications with an in-browser reader (page-flip and scroll views). Items can be public or limited to approved readers |
+| **PDF reading** | Any uploaded PDF (volumes, articles, books, research, policies, resources) opens in an in-browser reader (scroll and page-flip views) with **Read Online** and **Download PDF** |
 | **Videos** | Lecture series and video collections |
 | **Programs** | Center programs |
 | **About** | Mission, advisors and timeline |
@@ -29,7 +29,7 @@ The official website of the Center for Philippine Studies (CPS), with a private 
 - Save drafts automatically and restore earlier versions
 - Upload and manage images, PDFs and other media
 - Edit menus, the homepage banner, footer, contact details and SEO settings
-- Manage Digital Publications and approved readers
+- Upload, replace and preview PDFs, and add an optional DOI to journal, book and research entries
 - Assign roles (Super Admin, Editor, Author) and view an activity log
 
 Keyboard shortcuts: `Ctrl/Cmd + S` saves, `Ctrl/Cmd + Enter` publishes.
@@ -77,15 +77,14 @@ The site is deployed to Cloudflare Workers from the `main` branch. Database chan
 3. `supabase/cms-blocks.sql`
 4. `supabase/cms-publishing.sql`
 5. `supabase/cms-roles.sql`
-6. `supabase/publications.sql` (Digital Publications)
 
-Back up the database before running any script. Admin and reader invitations use Supabase Edge Functions, deployed from GitHub Actions. See [`supabase/ADMIN-INVITATIONS-SETUP.md`](supabase/ADMIN-INVITATIONS-SETUP.md) and [`docs/DIGITAL-PUBLICATIONS.md`](docs/DIGITAL-PUBLICATIONS.md).
+Back up the database before running any script. Admin invitations use a Supabase Edge Function, deployed from GitHub Actions. See [`supabase/ADMIN-INVITATIONS-SETUP.md`](supabase/ADMIN-INVITATIONS-SETUP.md).
 
 ## Security
 
 - Only the Supabase publishable key is used in website code. Never place a service-role key or access token in the front end.
 - Database rules enforce who can read and edit each item. The admin only hides what a role cannot use.
-- Public sign-ups are off. Admins and readers are invited.
+- Public sign-ups are off. Admins are invited.
 - Accounts and passwords are managed in Supabase Authentication.
 
 ## Documentation
@@ -93,7 +92,7 @@ Back up the database before running any script. Admin and reader invitations use
 | Guide | Contents |
 |---|---|
 | [`docs/REFERENCE.md`](docs/REFERENCE.md) | Routes, content, admin CMS, roles, SEO, hosting and known limits |
-| [`docs/DIGITAL-PUBLICATIONS.md`](docs/DIGITAL-PUBLICATIONS.md) | Digital Publications setup, deployment and checklist |
+| [`docs/PDF-READER-AND-DOI.md`](docs/PDF-READER-AND-DOI.md) | Online PDF reading, DOI, and the retired Digital Publications |
 | [`supabase/ADMIN-INVITATIONS-SETUP.md`](supabase/ADMIN-INVITATIONS-SETUP.md) | Inviting administrators |
 | [`docs/ADMIN-DASHBOARD-DEVLOG.md`](docs/ADMIN-DASHBOARD-DEVLOG.md) | Admin dashboard development log |
 

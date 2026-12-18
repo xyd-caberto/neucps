@@ -91,7 +91,7 @@ export async function editorialPolicy() {
   const d = await load('editorial-policy');
   const toc = d.sections.map((s) => `<li><a href="#${esc(s.id)}">${esc(s.title)}</a></li>`).join('');
   const blocks = d.sections.map((s) => `<section class="policy-block" id="${esc(s.id)}" aria-labelledby="${esc(s.id)}Title"><h2 id="${esc(s.id)}Title">${esc(s.title)}</h2>${contentText(s.body)}</section>`).join('');
-  const docs = (d.documents || []).map((doc) => ui.docButton(doc.file, doc.label)).join('');
+  const docs = (d.documents || []).map((doc) => `<div class="doc-item"><span>${esc(doc.label || 'Document')}</span>${ui.docButton(doc.file, doc.label || 'Document', { title: doc.label || 'Document' })}</div>`).join('');
   const body = ui.section({
     title: 'Policies', eyebrow: 'Editorial Policy',
     body: `<div class="policy-layout">
@@ -133,8 +133,8 @@ export async function volumeDetail({ volumeId }) {
           <p class="eyebrow eyebrow--blue">Volume ${esc(v.number)} · ${esc(v.year)}</p>
           <h2>${esc(v.title)}</h2>
           <div>${contentText(v.description)}</div>
-          ${ui.metaList([['Volume', v.number], ['Year', v.year], ['Articles', String((v.articles || []).length)]])}
-          <div class="actions">${ui.docButton(v.pdf, 'Download full volume (PDF)')}</div>
+          ${ui.metaList([['Volume', v.number], ['Year', v.year], ['Articles', String((v.articles || []).length)], ['DOI', ui.doiValue(v.doi)]])}
+          <div class="actions">${ui.docButton(v.pdf, 'Full volume (PDF)', { title: v.title })}</div>
         </div>
       </div>
     </div></section>
@@ -156,11 +156,11 @@ export async function volumeArticle({ volumeId, articleId }) {
   const body = ui.section({
     body: `<div class="article">
       ${a.placeholder ? ui.placeholderNote() : ''}
-      ${ui.metaList([['Authors', ui.authorNames(a.authors, authors)], ['Volume', `${v.number} (${v.year})`], ['Pages', a.pages]])}
+      ${ui.metaList([['Authors', ui.authorNames(a.authors, authors)], ['Volume', `${v.number} (${v.year})`], ['Pages', a.pages], ['DOI', ui.doiValue(a.doi)]])}
       <h2>Abstract</h2>
       <div class="prose">${contentText(a.abstract)}</div>
       ${ui.blocks(a.blocks)}
-      <div class="actions">${ui.docButton(a.pdf, 'Read article (PDF)')}<a class="btn btn-outline" href="${base}">Back to Volume ${esc(v.number)}</a></div>
+      <div class="actions">${ui.docButton(a.pdf, 'Article (PDF)', { title: a.title })}<a class="btn btn-outline" href="${base}">Back to Volume ${esc(v.number)}</a></div>
       ${ui.articleTools(ui.citation({ authors: ui.authorNames(a.authors, authors), year: String(v.year || ''), title: `${a.title}. Kaningningan Journal, Volume ${v.number}${a.pages ? `, ${a.pages}` : ''}` }))}
       ${(a.authors || []).length ? `<h2>About the author${a.authors.length > 1 ? 's' : ''}</h2>${ui.authorList(a.authors, authors)}` : ''}
       ${ui.pager(prev, next)}
@@ -201,9 +201,9 @@ export async function bookDetail({ bookId }) {
         <div class="detail__body">
           <p class="eyebrow eyebrow--blue">Book</p>
           <h2>${esc(b.title)}</h2>
-          ${ui.metaList([['Authors', ui.authorNames(b.authors, authors)], ['Publication date', ui.fmtDate(b.date) || 'Date placeholder'], ['Tags', (b.tags || []).join(', ')]])}
+          ${ui.metaList([['Authors', ui.authorNames(b.authors, authors)], ['Publication date', ui.fmtDate(b.date) || 'Date placeholder'], ['DOI', ui.doiValue(b.doi)], ['Tags', (b.tags || []).join(', ')]])}
           <div>${contentText(b.description)}</div>
-          <div class="actions">${ui.docButton(b.pdf, 'Read / download (PDF)')}${ui.linkButton(b.purchaseUrl, 'Get a copy')}${ui.shareButton('book')}</div>
+          <div class="actions">${ui.docButton(b.pdf, 'Book (PDF)', { title: b.title })}${ui.linkButton(b.purchaseUrl, 'Get a copy')}${ui.shareButton('book')}</div>
         </div>
       </div>
     </div></section>
@@ -262,10 +262,11 @@ export const listDetail = (name) => async ({ id }) => {
       ${a.placeholder ? ui.placeholderNote() : ''}
       ${ui.media({ src: a.thumbnail, settings: a.thumbnailSettings, alt: '', label: 'Thumbnail placeholder', kind: 'thumb' })}
       ${ui.byline({ authors: ui.authorNames(a.authors, authors), date: ui.fmtDate(a.date), tags: a.tags })}
+      ${ui.metaList([['DOI', ui.doiValue(a.doi)]])}
       <div class="lead-text">${contentText(a.description)}</div>
       <div class="prose">${contentText(a.body)}</div>
       ${ui.blocks(a.blocks)}
-      ${a.document ? `<div class="actions">${ui.docButton(a.document, 'Open document')}</div>` : ''}
+      ${a.document ? `<div class="actions">${ui.docButton(a.document, 'Document (PDF)', { title: a.title })}</div>` : ''}
       ${ui.articleTools(ui.citation({ authors: ui.authorNames(a.authors, authors), year: ui.yearOf(a.date), title: a.title }))}
       ${(a.authors || []).length ? `<h2>About the author${a.authors.length > 1 ? 's' : ''}</h2>${ui.authorList(a.authors, authors)}` : ''}
       ${ui.pager(prev, next)}
@@ -283,6 +284,9 @@ export const legacyReadings = async ({ category, articleId } = {}) => {
   const hit = insightItems(doc).find((x) => x.categorySlug === category && (x.id === articleId));
   return { redirect: hit ? `/insights/${encodeURIComponent(hit.key)}` : '/insights' };
 };
+
+/* The separate Digital Publications archive was folded into the journal, books and research pages. */
+export const legacyLibrary = () => ({ redirect: '/publication' });
 
 /* ================= Upcoming Events ================= */
 const clock = (t) => { const [h, m] = String(t).split(':'); const hh = Number(h); return `${((hh + 11) % 12) + 1}:${m} ${hh < 12 ? 'AM' : 'PM'}`; };
@@ -367,7 +371,7 @@ export async function programPage({ slug }) {
   const photos = visiblePhotos(p.photos);
   const resources = (p.resources || []).map((r) => {
     const url = ui.safeUrl(r.file) || ui.safeUrl(r.url);
-    return url ? `<li class="resource-row"><span>${esc(r.label)}</span>${ui.docButton(url, 'Open', { primary: false })}</li>` : '';
+    return url ? `<li class="resource-row"><span>${esc(r.label)}</span>${ui.docButton(url, 'Open', { primary: false, title: r.label })}</li>` : '';
   }).filter(Boolean).join('');
   const body = [
     photoCarousel(p, photos),

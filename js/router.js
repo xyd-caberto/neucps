@@ -6,7 +6,6 @@
    ========================================================= */
 import * as V from './views.js';
 import { esc } from './components.js';
-import { libraryIndex, libraryDetail } from './library.js';
 
 const app = document.getElementById('app');
 const announcer = document.getElementById('routeAnnouncer');
@@ -17,8 +16,6 @@ const ROUTES = [
   ['/search', V.searchPage],
   ['/bulletin/:slug', V.bulletinArticle],
   ['/publication', V.publicationHome],
-  ['/publication/library', libraryIndex],
-  ['/publication/library/:slug', libraryDetail],
   ['/publication/editorial-board', V.editorialBoard],
   ['/publication/editorial-policy', V.editorialPolicy],
   ['/publication/volumes', V.volumesIndex],
@@ -26,6 +23,9 @@ const ROUTES = [
   ['/publication/volumes/:volumeId/:articleId', V.volumeArticle],
   ['/publication/books', V.booksIndex],
   ['/publication/books/:bookId', V.bookDetail],
+  // Old Digital Publications addresses lead to the Publication home.
+  ['/publication/library', V.legacyLibrary],
+  ['/publication/library/:slug', V.legacyLibrary],
   ['/research', V.listIndex('research')],
   ['/research/:id', V.listDetail('research')],
   ['/insights', V.listIndex('insights')],

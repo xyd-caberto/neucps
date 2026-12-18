@@ -12,7 +12,7 @@ const hidden = F('hidden', 'Hide from the website', 'checkbox');
 const link = [F('label', 'Label', 'text', { required: true }), F('href', 'Link', 'text', { note: 'For example /about.html#mission or https://…' }), hidden];
 
 const ARTICLE_FIELDS = [title, F('authors', 'Authors', 'authors'), F('date', 'Date', 'date'), F('description', 'Description', 'richtext'),
-  F('body', 'Article text', 'richtext'), F('thumbnail', 'Thumbnail', 'image'), F('document', 'Document (PDF)', 'file'), tags, blocks];
+  F('body', 'Article text', 'richtext'), F('thumbnail', 'Thumbnail', 'image'), F('document', 'Document (PDF)', 'file'), F('doi', 'DOI (Optional)', 'doi'), tags, blocks];
 
 export const COLLECTIONS = {
   volumes: {
@@ -20,14 +20,14 @@ export const COLLECTIONS = {
     route: (id) => `/publication/volumes/${id}`,
     summary: (x) => [`Volume ${x.number || '?'}`, x.year].filter(Boolean).join(' · '), image: 'cover', ratio: 'cover',
     fields: [title, F('number', 'Volume number', 'text', { required: true }), F('year', 'Year'), F('description', 'Description', 'richtext'),
-      F('cover', 'Cover image', 'image'), F('pdf', 'Full volume (PDF)', 'file'),
-      F('articles', 'Articles', 'repeater', { noun: 'article', idKey: 'id', fields: [title, F('authors', 'Authors', 'authors'), F('pages', 'Pages'), F('abstract', 'Abstract', 'richtext'), F('pdf', 'Article (PDF)', 'file'), blocks] }), blocks],
+      F('cover', 'Cover image', 'image'), F('pdf', 'Full volume (PDF)', 'file'), F('doi', 'DOI (Optional)', 'doi'),
+      F('articles', 'Articles', 'repeater', { noun: 'article', idKey: 'id', fields: [title, F('authors', 'Authors', 'authors'), F('pages', 'Pages'), F('abstract', 'Abstract', 'richtext'), F('pdf', 'Article (PDF)', 'file'), F('doi', 'DOI (Optional)', 'doi'), blocks] }), blocks],
   },
   books: {
     key: 'books', list: 'books', idKey: 'id', noun: 'book', route: (id) => `/publication/books/${id}`,
     summary: (x) => x.date, image: 'cover', ratio: 'cover',
     fields: [title, F('authors', 'Authors', 'authors'), F('date', 'Publication date', 'date'), F('description', 'Description', 'richtext'),
-      F('cover', 'Cover image', 'image'), F('pdf', 'Book file (PDF)', 'file'), F('purchaseUrl', 'Purchase link', 'url'), tags, blocks],
+      F('cover', 'Cover image', 'image'), F('pdf', 'Book file (PDF)', 'file'), F('doi', 'DOI (Optional)', 'doi'), F('purchaseUrl', 'Purchase link', 'url'), tags, blocks],
   },
   // Insights. Stored in the existing "readings" document so no saved article moves; the saved
   // categories are not shown or edited (flat). New articles join the first stored category.
@@ -127,8 +127,6 @@ export const NAV = [
     ['Books', '#/collection/books'],
     ['Insights', '#/collection/readings'],
     ['Features', '#/collection/features']] },
-  { label: 'Digital Publications', icon: 'journal', href: '#/publications' },
-  { label: 'Approved Readers', need: 'super', icon: 'users', href: '#/readers' },
   { label: 'Authors', icon: 'info', href: '#/collection/authors' },
   { label: 'Videos', icon: 'video', href: '#/collection/videos' },
   { label: 'Programs', icon: 'program', href: '#/collection/programs' },

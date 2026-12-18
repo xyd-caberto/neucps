@@ -1,0 +1,52 @@
+/* PDF reader and the Read Online / Download PDF actions. Uses the site's existing colours and fonts. */
+
+/* Reader */
+.reader-host{margin-top:2rem}
+.reader{border:1px solid var(--border);border-radius:var(--radius);background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.reader.is-full{border:0;border-radius:0;height:100%}
+.reader-bar{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;padding:.55rem .75rem;background:var(--navy);color:#fff}
+.reader-group{display:flex;align-items:center;gap:.35rem}.reader-group--end{margin-left:auto}
+.reader-btn{min-width:40px;min-height:40px;padding:.2rem .65rem;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:transparent;color:#fff;font:inherit;font-size:.9rem;cursor:pointer}
+.reader-btn:hover{background:rgba(255,255,255,.14)}.reader-btn[aria-pressed=true]{background:#fff;color:var(--navy);border-color:#fff}
+.reader-btn:disabled{opacity:.5;cursor:default}.reader-btn--sm{min-width:34px}
+.reader-btn:focus-visible,.reader-page:focus-visible,.reader-search:focus-visible,.reader-stage:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.reader-page{width:4.2rem;min-height:40px;text-align:center;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:#fff;color:var(--text);font:inherit}
+.reader-search{min-height:40px;width:11rem;padding:.2rem .6rem;border:1px solid rgba(255,255,255,.35);border-radius:8px;font:inherit}
+.reader-searchwrap{display:flex;gap:.3rem;align-items:center}
+.reader-count,.reader-zoom{font-size:.9rem;min-width:2.6rem;text-align:center}
+.reader-stage{position:relative;height:min(78vh,900px);overflow:auto;background:#e4ebf3;padding:12px;display:block}
+.reader.is-full .reader-stage{height:auto;flex:1}
+.rs-pages{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:min-content}
+.rp,.fp{position:relative;background:#fff;box-shadow:var(--shadow-sm)}
+.rp canvas,.fp canvas{display:block}
+.rp-wait{position:absolute;inset:0;display:none;place-items:center;color:var(--text-muted);font-size:.9rem}
+.is-loading>.rp-wait{display:grid}
+.rf-holder{max-width:none}
+.reader-status{margin:0;padding:.6rem .9rem;font-size:.9rem;color:var(--text-muted);min-height:2.2rem}
+.reader-status:empty{display:none}.reader-status.is-error{color:#8a1020;background:#fdf0f2;border-left:4px solid var(--red)}
+@media (max-width:700px){.reader-bar{gap:.35rem .5rem;padding:.45rem}.reader-btn{min-width:36px;min-height:36px;padding:.1rem .5rem;font-size:.85rem}.reader-page{min-height:36px;width:3.4rem}.reader-group--end{margin-left:0}.reader-search{width:8rem}.reader-stage{height:72vh}}
+@media (prefers-reduced-motion:reduce){.reader *{scroll-behavior:auto!important}}
+
+/* Read Online / Download PDF */
+.doc-actions{display:inline-flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.actions .doc-actions{display:contents}
+.doc-item{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between;padding:.75rem 0;border-top:1px solid var(--border)}
+.doc-item>span{font-weight:600;color:var(--navy)}
+button.btn{font:inherit;cursor:pointer;border:0}
+button.btn.btn-outline{border:2px solid var(--blue)}
+
+/* Reader window shared by every section */
+.pdf-modal{width:min(1200px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;margin:auto;padding:0;border:0;background:#fff;display:none;flex-direction:column;overflow:hidden}
+.pdf-modal[open]{display:flex}
+.pdf-modal::backdrop{background:rgba(0,33,71,.75)}
+.pdf-modal__head{display:flex;align-items:center;gap:1rem;padding:.6rem 1rem;background:#fff;border-bottom:3px solid var(--gold)}
+.pdf-modal__title{margin:0;flex:1;min-width:0;font-family:var(--font-display,Georgia,'Times New Roman',serif);font-size:1.2rem;font-weight:700;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdf-modal__close{min-height:40px;padding:.3rem 1rem;border:2px solid var(--blue);border-radius:999px;background:#fff;color:var(--blue);font:inherit;font-weight:700;cursor:pointer}
+.pdf-modal__close:hover{background:var(--blue);color:#fff}
+.pdf-modal__close:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pdf-modal__body{flex:1;min-height:0;display:flex;flex-direction:column}
+.pdf-modal .reader{flex:1;min-height:0;border:0;border-radius:0}
+.pdf-modal .reader-stage{height:auto;flex:1;min-height:0}
+@media (min-width:1240px){.pdf-modal{height:94dvh;max-height:94dvh;border-radius:14px}}
+body.pdf-open{overflow:hidden}
+.doi-link{overflow-wrap:anywhere}
