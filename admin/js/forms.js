@@ -2,6 +2,8 @@
 import { h, button, labelled, select, confirmDialog, busy, state, toast } from './ui.js';
 import { shapeFor, imageField, pickAsset, upload, TYPES, kindOf } from './media.js';
 import { uniqueId, validUrl } from './model.js';
+import { openPdf } from '../../js/pdf-viewer.js';
+import { normalizeDoi } from '../../js/doi.js';
 import { richTextField, blocksField, validateBlocks } from './blocks-editor.js';
 
 export function renderFields(fields, data, changed, ctx = {}) {
@@ -24,14 +26,25 @@ function field(f, data, changed, ctx) {
   if (f.type === 'richtext') return richTextField(label, data[f.name] || '', set);
   if (f.type === 'blocks') return blocksField(label, data, f.name, changed, ctx);
   if (f.type === 'select') return labelled(label, select(f.options, data[f.name] || f.options[0][0], set));
+  if (f.type === 'doi') {
+    const hint = h('small', { class: 'field-error', role: 'status' });
+    const input = h('input', { value: data[f.name] || '', placeholder: '10.1234/example or https://doi.org/10.1234/example', inputmode: 'url', autocomplete: 'off', spellcheck: 'false',
+      onInput: (e) => { const v = normalizeDoi(e.target.value); hint.textContent = v === null ? 'This does not look like a DOI. It should start with 10. and contain a slash.' : ''; set(v === null ? e.target.value.trim() : v); },
+      onChange: (e) => { const v = normalizeDoi(e.target.value); if (v !== null) e.target.value = v; } });
+    const box = labelled(label, input, 'Leave empty if there is none. Both 10.1234/abc and https://doi.org/10.1234/abc are accepted; it is saved as 10.1234/abc. Never invent a DOI.'); box.append(hint); return box;
+  }
   if (f.type === 'file') {
     const kind = f.accept || 'document';
     const input = h('input', { value: data[f.name] || '', placeholder: 'No file selected', onInput: (e) => set(e.target.value.trim()) });
     const picker = h('input', { type: 'file', hidden: true, accept: Object.keys(TYPES).filter((t) => kindOf(t) === kind).join(',') });
-    const put = (url) => { input.value = url; set(url); };
+    const isPdfValue = () => /\.pdf$/i.test(String(input.value).split(/[?#]/)[0]);
+    const preview = button('Preview PDF', () => openPdf({ url: input.value, title: f.label, trigger: preview }), 'secondary', { hidden: !isPdfValue() });
+    const sync = () => { preview.hidden = !isPdfValue(); };
+    input.addEventListener('input', sync);
+    const put = (url) => { input.value = url; set(url); sync(); };
     picker.addEventListener('change', () => busy(null, async () => { if (picker.files[0]) { put((await upload(picker.files[0], kind)).url); toast('File uploaded. Save to apply it.'); } picker.value = ''; }));
     return h('div', { class: 'field-group' }, labelled(label, input), h('div', { class: 'row' }, button('Upload', () => picker.click()),
-      state.setup.media ? button('Media library', async () => { const a = await pickAsset(kind); if (a) put(a.url); }) : null, button('Clear', () => put(''))), picker);
+      state.setup.media ? button('Media library', async () => { const a = await pickAsset(kind); if (a) put(a.url); }) : null, button('Clear', () => put('')), preview), picker);
   }
   if (f.type === 'authors') {
     const chosen = new Set(data[f.name] || []);
@@ -86,6 +99,7 @@ export function validate(fields, data, prefix = '') {
     const v = data[f.name];
     if (f.required && !String(v ?? '').trim()) problems.push(`${prefix}${f.label} is required.`);
     if ((f.type === 'url' || f.type === 'file') && v && !validUrl(v, f)) problems.push(`${prefix}${f.label} is not a valid link.`);
+    if (f.type === 'doi' && v && normalizeDoi(v) === null) problems.push(`${prefix}${f.label} is not a valid DOI. Use the form 10.1234/example, or leave it empty.`);
     if (f.type === 'blocks') problems.push(...validateBlocks(v, prefix));
     if (f.type === 'repeater') (v || []).forEach((row, i) => problems.push(...validate(f.fields, row, `${prefix}${f.label} ${i + 1}: `)));
   }

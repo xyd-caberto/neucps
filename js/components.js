@@ -2,6 +2,8 @@
    Reusable UI components (return HTML strings).
    Every piece of content is escaped before it reaches the page.
    ========================================================= */
+import { downloadUrl } from './pdf-viewer.js';
+import { doiUrl } from './doi.js';
 
 export const esc = (value) =>
   String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -98,12 +100,19 @@ export const paragraphs = (list) => (list || []).map((p) => `<p>${esc(p)}</p>`).
 export const bullets = (list) => `<ul class="bullets">${(list || []).map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
 
 /* ---------- Files, links, people ---------- */
-/** Download/view button for a PDF or document. Shows a disabled state until a file path is provided. */
-export function docButton(file, label, { primary = true } = {}) {
+/** Actions for an uploaded file. A PDF gets "Read Online" (the shared reader) and "Download PDF";
+ *  any other file keeps a single Open button. Shows a disabled state until a file is uploaded.
+ *  `title` names the document in the reader. */
+export const isPdf = (url) => /\.pdf$/i.test(String(url || '').split(/[?#]/)[0]);
+export function docButton(file, label, { primary = true, title = label } = {}) {
   const url = safeUrl(file);
-  return url
-    ? `<a class="btn ${primary ? 'btn-primary' : 'btn-outline'}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`
-    : `<span class="btn btn-disabled" aria-disabled="true">${esc(label)} – not yet uploaded</span>`;
+  if (!url) return `<span class="btn btn-disabled" aria-disabled="true">${esc(label)} – not yet uploaded</span>`;
+  if (isPdf(url)) {
+    const name = esc(title);
+    return `<span class="doc-actions"><button type="button" class="btn btn-primary" data-read-pdf data-src="${esc(url)}" data-title="${name}" aria-label="Read online: ${name}">Read Online</button>`
+      + `<a class="btn btn-outline" href="${esc(downloadUrl(url, title))}" download aria-label="Download PDF: ${name}">Download PDF</a></span>`;
+  }
+  return `<a class="btn ${primary ? 'btn-primary' : 'btn-outline'}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
 }
 export function linkButton(url, label) {
   const u = safeUrl(url);
@@ -125,8 +134,9 @@ export const authorList = (ids, map) => {
   return boxes ? `<div class="author-list">${boxes}</div>` : '';
 };
 
+/** Values are text; a value of { html } is trusted markup built by the site (such as the DOI link). */
 export function metaList(pairs) {
-  const items = pairs.filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+  const items = pairs.filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v.html ?? esc(v)}</dd></div>`).join('');
   return items ? `<dl class="meta-list">${items}</dl>` : '';
 }
 
@@ -269,4 +279,10 @@ export function bindShare(root) {
   const copy = async (text, done) => { try { await navigator.clipboard.writeText(text); status.textContent = done; } catch { status.textContent = text; } };
   root.querySelector('[data-share]')?.addEventListener('click', () => copy(location.origin + location.pathname, 'Link copied.'));
   root.querySelector('[data-cite]')?.addEventListener('click', (e) => copy(e.currentTarget.dataset.citation.replace(/ https?:\/\/\S*$/, ` ${location.origin}${location.pathname}`), 'Citation copied.'));
+}
+
+/** A clickable DOI for a publication, or nothing when it has none. */
+export function doiValue(doi) {
+  const url = doiUrl(doi);
+  return url ? { html: `<a class="doi-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>` } : '';
 }
