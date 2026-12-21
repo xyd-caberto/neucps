@@ -392,3 +392,11 @@ html:has(.subnav.is-sticky) { scroll-padding-top: calc(var(--header-h) + 64px); 
   .hero-title { font-size: 1.55rem; }
   .btn-bulletin { padding-inline: 1.1rem; }
 }
+
+/* ---------- Mobile menu: flat, uniform rows ----------
+   modern.css rounds .nav-link and .dropdown for the desktop menu and, loading after style.css,
+   overrode the flat mobile rules for every item except the last two. Make all rows alike. */
+@media (max-width: 1180px) {
+  .nav-link, .dropdown, .nav-item .dropdown, .nav-item:nth-last-child(-n+2) .dropdown, .dropdown-link { border-radius: 0; }
+  .dropdown, .nav-item .dropdown, .nav-item:nth-last-child(-n+2) .dropdown { box-shadow: none; background: transparent; border: 0; }
+}
