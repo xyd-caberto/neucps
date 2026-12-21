@@ -488,9 +488,7 @@ address { font-style: normal; }
 .page-hero {
   position: relative; overflow: hidden; color: var(--white);
   padding: clamp(2.75rem, 7vw, 4.5rem) 0 clamp(2.5rem, 6vw, 3.75rem);
-  background:
-    radial-gradient(circle at 88% 15%, rgba(252, 209, 22, .2), transparent 42%),
-    linear-gradient(135deg, var(--navy) 0%, var(--blue) 68%, #1f5f9c 100%);
+  background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 68%, #1f5f9c 100%); /* the moving glow is added in modern.css */
 }
 .page-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, var(--gold), var(--red)); }
 .page-hero h1 { font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.1; text-shadow: 0 2px 14px rgba(0, 22, 50, .4); }
