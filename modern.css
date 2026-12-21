@@ -411,3 +411,48 @@ html:has(.subnav.is-sticky) { scroll-padding-top: calc(var(--header-h) + 64px); 
   .nav-link, .dropdown, .nav-item .dropdown, .nav-item:nth-last-child(-n+2) .dropdown, .dropdown-link { border-radius: 0; }
   .dropdown, .nav-item .dropdown, .nav-item:nth-last-child(-n+2) .dropdown { box-shadow: none; background: transparent; border: 0; }
 }
+
+/* ---------- Ambient light ----------
+   Slowly drifting soft gradients behind page banners, the home banner sky, light-blue bands, the home
+   intro and the footer. Only brand colours (navy, blue, #1f5f9c, light blue, gold) at low opacity.
+   One decorative layer per section (a pseudo-element behind the content); only transform is animated,
+   so it runs on the GPU with no blur or filters. Still when the visitor prefers reduced motion. */
+.page-hero, .section--alt, .intro, .site-footer, .slide--banner { position: relative; isolation: isolate; overflow: hidden; overflow: clip; }
+.slide--banner { position: absolute; }
+.page-hero::before, .section--alt::before, .intro::before, .site-footer::before, .slide--banner::before {
+  content: ""; position: absolute; inset: -25%; z-index: -1; pointer-events: none;
+  background: var(--ambient); animation: ambient-drift var(--ambient-time, 56s) ease-in-out infinite alternate; will-change: transform;
+}
+@keyframes ambient-drift {
+  0%   { transform: translate3d(-5%, -3%, 0) scale(1); }
+  100% { transform: translate3d(5%, 4%, 0) scale(1.14); }
+}
+.page-hero { --ambient-time: 46s; --ambient:
+  radial-gradient(circle at 80% 28%, rgba(252, 209, 22, .24), transparent 34%),
+  radial-gradient(circle at 16% 78%, rgba(31, 95, 156, .75), transparent 40%),
+  radial-gradient(circle at 52% 40%, rgba(234, 242, 248, .13), transparent 34%); }
+.slide--banner { --ambient-time: 44s; --ambient:
+  radial-gradient(circle at 30% 26%, rgba(31, 95, 156, .85), transparent 40%),
+  radial-gradient(circle at 74% 44%, rgba(252, 209, 22, .20), transparent 32%),
+  radial-gradient(circle at 52% 12%, rgba(234, 242, 248, .16), transparent 30%); }
+.section--alt { --ambient-time: 64s; --ambient:
+  radial-gradient(circle at 10% 8%, rgba(255, 255, 255, .95), transparent 38%),
+  radial-gradient(circle at 92% 92%, rgba(31, 95, 156, .16), transparent 42%),
+  radial-gradient(circle at 72% 12%, rgba(252, 209, 22, .09), transparent 30%); }
+.intro { --ambient-time: 72s; --ambient:
+  radial-gradient(circle at 88% 34%, rgba(234, 242, 248, 1), transparent 42%),
+  radial-gradient(circle at 98% 78%, rgba(31, 95, 156, .10), transparent 36%),
+  radial-gradient(circle at 70% 14%, rgba(252, 209, 22, .11), transparent 28%); }
+.site-footer { --ambient-time: 60s; --ambient:
+  radial-gradient(circle at 10% 6%, rgba(31, 95, 156, .75), transparent 40%),
+  radial-gradient(circle at 92% 96%, rgba(252, 209, 22, .08), transparent 34%),
+  radial-gradient(circle at 56% 40%, rgba(234, 242, 248, .06), transparent 36%); }
+/* the banner sky is only visible when the picture is shown whole, on phones */
+@media (min-width: 641px) { .slide--banner::before { display: none; } }
+/* phones: a softer, slower, smaller light */
+@media (max-width: 640px) {
+  .page-hero::before, .section--alt::before, .intro::before, .site-footer::before, .slide--banner::before { inset: -15%; opacity: .75; animation-duration: calc(var(--ambient-time, 56s) * 1.4); }
+}
+@media (prefers-reduced-motion: reduce), (prefers-reduced-data: reduce) {
+  .page-hero::before, .section--alt::before, .intro::before, .site-footer::before, .slide--banner::before { animation: none; will-change: auto; transform: none; }
+}
