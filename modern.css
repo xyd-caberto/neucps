@@ -392,3 +392,14 @@ html:has(.subnav.is-sticky) { scroll-padding-top: calc(var(--header-h) + 64px); 
   .hero-title { font-size: 1.55rem; }
   .btn-bulletin { padding-inline: 1.1rem; }
 }
+
+/* ---------- Home banner on phones: show the whole picture ----------
+   On a narrow screen "cover" cut the artwork down to about half its width. Phones now show each
+   slide's image in full along the bottom, on the same navy sky as the banner, with the title and
+   button above it. The banner's upper half is empty navy, so the title sits over it. */
+@media (max-width: 640px) {
+  .carousel:not(.program-hero) { height: calc(100vw * .425 + 19.5rem); min-height: 0; }
+  .carousel:not(.program-hero) .slide { background: linear-gradient(180deg, var(--navy) 0%, var(--blue) 55%, #1f5f9c 100%); }
+  .carousel:not(.program-hero) .slide-img { position: absolute; inset: auto 0 0 0; width: 100%; height: auto; max-height: 100%; object-fit: contain !important; object-position: center bottom; }
+  .carousel:not(.program-hero) .slide:not(.slide--banner) .slide-img { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%); mask-image: linear-gradient(180deg, transparent 0, #000 22%); }
+}
