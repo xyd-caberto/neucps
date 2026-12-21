@@ -356,6 +356,11 @@ html:has(.subnav.is-sticky) { scroll-padding-top: calc(var(--header-h) + 64px); 
   .cards, .cards--cover, .cards--people, .bulletin-grid { gap: 1rem; }
   .card-media { aspect-ratio: 16 / 9; }
   .card-media--wide { aspect-ratio: 16 / 10; }
+  .card-media--cover { aspect-ratio: 3 / 4; }
+  /* a real cover is shown whole, in its own proportions, whatever they are */
+  .card-media--cover:not(.is-missing) { aspect-ratio: auto; }
+  .card-media--cover:not(.is-missing) img { height: auto; object-fit: contain; }
+  .detail__media .card-media--cover { max-width: 300px; }
   .cards--cover, .cards--people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
   .cards--cover .card-body, .cards--people .card-body { padding: .8rem .85rem 1rem; }
   .cards--cover .card h3, .cards--people .card h3 { font-size: 1rem; }
